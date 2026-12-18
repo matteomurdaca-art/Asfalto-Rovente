@@ -2,15 +2,18 @@
 
 ## Da decidere
 - [ ] Nome del progetto
-- [ ] Ambientazione e tono
+- [ ] Ambientazione e tono definitivi
 - [ ] Nome GitHub di Stefano per l'invito
+- [ ] Creazione del repository su GitHub (serve collegare GitHub a claude.ai)
 
-## Prototipo 1 (2D dall'alto)
-- [ ] Mappa della città a tessere
-- [ ] Auto con guida semplice
-- [ ] Traffico e pedoni
-- [ ] Una missione di prova
-- [ ] Tasti Indietro e Pausa
+## Prototipo 3D (citta-3d)
+- [x] Città a blocchi con strade e palazzi
+- [x] Guida dell'auto e salita/discesa con E
+- [x] Pedoni e colpi con spazio
+- [x] Polizia che insegue dopo i colpi
+- [x] Pausa con Esc e Indietro
+- [ ] Correggere la grafica: i palazzi non si vedono ancora nella visuale dell'auto
+- [ ] Controllare il gioco su iPad (controlli a schermo)
 
 ## Dopo il prototipo
-- [ ] Valutare la versione 3D in prima persona
+- [ ] Decidere se continuare in 3D o tornare a un prototipo più semplice
