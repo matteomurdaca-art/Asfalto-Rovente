@@ -52,7 +52,7 @@ function makeCar(color){ var g=new THREE.Group(); var body=new THREE.Mesh(new TH
   var wm=new THREE.MeshLambertMaterial({color:0x111111}); [[-1,1.5],[1,1.5],[-1,-1.5],[1,-1.5]].forEach(function(p){ var w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,10),wm); w.rotation.z=Math.PI/2; w.position.set(p[0],.4,p[1]); g.add(w); });
   scene.add(g); return g; }
 var cars=[]; for(var k=0;k<8;k++){ var li=Math.floor(Math.random()*(N+1)), along=(Math.random()-.5)*SPAN*.8, cx2=(k%2?along:li*(BLOCK+ROAD)-SPAN/2), cz2=(k%2?li*(BLOCK+ROAD)-SPAN/2:along); cars.push({mesh:makeCar([0xe63946,0x457b9d,0xffd166,0x06d6a0][k%4]),x:cx2,z:cz2,a:0,sp:0,ai:true}); }
-var car={x:0,z:-SPAN/2+ROAD*.5,a:0,sp:0,mesh:makeCar(0x222222)};
+var car={x:26,z:-20,a:0,sp:0,mesh:makeCar(0x222222)};
 var player={x:car.x+3,z:car.z,y:1.7,yaw:0,pitch:0,vy:0,hp:100,inCar:null,wanted:0,hitTimer:0};
  cars.push({mesh:car.mesh,x:20,z:0,a:0,sp:0,ai:false,player:true});
 var peds=[]; for(var p=0;p<40;p++){ var pm=new THREE.Group(); var bodyP=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.8,8),new THREE.MeshLambertMaterial({color:[0xffb4a2,0x8ecae6,0xa8dadc,0xf1faee][p%4]})); bodyP.position.y=1; pm.add(bodyP); scene.add(pm);
@@ -117,8 +117,8 @@ function update(dt){
   if(msgT>0){ msgT-=dt; if(msgT<=0) msgEl.style.display='none'; }
 }
 function draw(){
-  var px=player.x, pz=player.z, py=player.inCar?6:player.y;
-  if(player.inCar){ camera.position.set(px-Math.sin(player.inCar.a)*12, py, pz-Math.cos(player.inCar.a)*12); camera.lookAt(px,1.4,pz); }
+  var px=player.x, pz=player.z, py=player.inCar?4:player.y;
+  if(player.inCar){ camera.position.set(px-Math.sin(player.inCar.a)*10, py, pz-Math.cos(player.inCar.a)*10); camera.lookAt(px,1.4,pz); }
   else { camera.position.set(px,py,pz); camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch; }
   renderer.render(scene,camera);
   hud.innerHTML='Salute: '+Math.round(player.hp)+'<br>Ricercato: '+'*'.repeat(player.wanted)+(player.wanted?'':'nessuno')+(player.inCar?'<br>Velocità: '+Math.round(Math.abs(player.inCar.sp)*3.6)+' km/h':'');
