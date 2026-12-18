@@ -17,6 +17,7 @@ button{font-size:18px;padding:10px 22px;border:0;border-radius:8px;background:#e
 <div id="touch"><div><button id="tl">&larr;</button><button id="tu">&uarr;</button><button id="td">&darr;</button><button id="tr">&rarr;</button></div><div><button id="tE">E</button><button id="tA">Colpisci</button></div></div>
 <script src="vendor/three.min.js"></script>
 <script>
+window.addEventListener('error',function(e){ var h=document.querySelector('#menu h2'); if(h){ h.textContent='Errore nel gioco'; } var d=document.getElementById('errbox'); if(!d){ d=document.createElement('div'); d.id='errbox'; d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;background:#fff;color:#000;padding:8px;font-size:14px;z-index:9;border-radius:6px'; document.body.appendChild(d); } d.textContent='Dettagli: '+(e.message||'sconosciuto'); });
 window.addEventListener('load',function(){
   if(typeof THREE==='undefined'){ var h=document.querySelector('#menu h2'); if(h) h.textContent='Errore: motore 3D non caricato (manca vendor/three.min.js)'; var b=document.getElementById('start'); if(b) b.disabled=true; }
 });
