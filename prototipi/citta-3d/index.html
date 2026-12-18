@@ -17,6 +17,11 @@ button{font-size:18px;padding:10px 22px;border:0;border-radius:8px;background:#e
 <div id="touch"><div><button id="tl">&larr;</button><button id="tu">&uarr;</button><button id="td">&darr;</button><button id="tr">&rarr;</button></div><div><button id="tE">E</button><button id="tA">Colpisci</button></div></div>
 <script src="vendor/three.min.js"></script>
 <script>
+window.addEventListener('load',function(){
+  if(typeof THREE==='undefined'){ var h=document.querySelector('#menu h2'); if(h) h.textContent='Errore: motore 3D non caricato (manca vendor/three.min.js)'; var b=document.getElementById('start'); if(b) b.disabled=true; }
+});
+</script>
+<script>
 (function(){
 var scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,400);
 var renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); document.body.appendChild(renderer.domElement);
