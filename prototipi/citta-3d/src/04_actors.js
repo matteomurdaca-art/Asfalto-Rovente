@@ -301,7 +301,7 @@ function chasePolice(c,dt){
  var vmax=d<5?3:16;vmax*=(1-Math.min(.5,Math.abs(da)*.6));
  c.sp+=G.clamp(vmax-c.sp,-14*dt,8*dt);
  var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
- if(G.carHit(c,nx,nz,c.a)){c.sp*=-.2;c.stuck+=dt;}else{c.x=nx;c.z=nz;if(Math.abs(c.sp)>2)c.stuck=Math.max(0,c.stuck-dt);}
+ c.x=nx;c.z=nz;if(G.carSlide(c,dt)&&Math.abs(c.sp)<2)c.stuck+=dt;else if(Math.abs(c.sp)>2)c.stuck=Math.max(0,c.stuck-dt);
  if(c.stuck>2.5){c.stuck=0;var t=G.spawnPolice(true,true);G.removeCar(c);return;}
  if(d<3.2){
   if(pl.mode==='foot')G.hurt(22*dt);
