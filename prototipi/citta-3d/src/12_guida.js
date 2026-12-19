@@ -77,12 +77,12 @@ function hintText(){
  var where=t?dirTo(t.x,t.z):'';
  switch(st.t){
  case 'robAll':{var all=G.pois.filter(function(p){return p.type===(st.type||'market');}),k=all.filter(function(p){return S.robbed[p.id];}).length;
-  return 'Ti mancano '+(all.length-k)+' market su '+all.length+'. Il più vicino è il '+t.name+', '+where+'.'+seeIt(t)+' Lì, a piedi, tieni in mano un\'arma ('+K('arma')+' per cambiarla), entra nel cerchio verde e premi '+K('E')+'. Resta nel cerchio finché finisce il conto alla rovescia, poi scappa: arriva la polizia.';}
+  return 'Ti mancano '+(all.length-k)+' market su '+all.length+'. Il più vicino è il '+t.name+', '+where+'.'+seeIt(t)+' Lì, a piedi, entra nel cerchio verde e premi '+K('E')+' per entrare nel market. Dentro avvicinati alla cassa: se il cassiere alza le mani o scappa premi il pulsante Prendi la refurtiva, se reagisce colpiscilo con '+K('atk')+' e spostati quando compare il punto esclamativo. Poi esci con '+K('E')+' e scappa.';}
  case 'goto':return 'Raggiungi '+t.name+', '+where+'.'+seeIt(t)+(st.veh==='foot'?' L\'ultimo tratto va fatto a piedi: dentro il cerchio scendi dal veicolo con '+K('Escendi')+'.':'')+(S.timeLeft>0?' Hai solo '+Math.ceil(S.timeLeft)+' secondi: prendi un\'auto veloce.':'');
  case 'buy':{var a=G.poiById.armi,da=Math.hypot(a.x-pl.x,a.z-pl.z),pr={pistola:450,fucile:1300}[st.what]||0;
   return (da>4?'Vai all\'ARMERIA TONI, '+dirTo(a.x,a.z)+'. A piedi, nel cerchio rosso, premi '+K('E')+'.':'Sei all\'armeria: premi '+K('E')+' per entrare.')+' Nel negozio compra '+(WN[st.what]||st.what)+(pr?' ($'+pr+(pl.money<pr?': ti mancano $'+(pr-pl.money)+', fai qualche consegna al punto giallo':'')+')':'')+'.';}
  case 'rob':{var need=st.poi==='banca'?'il fucile':'un\'arma';
-  return 'Vai a '+t.name+', '+where+'.'+seeIt(t)+' A piedi, con '+need+' in mano ('+K('arma')+'), entra nel cerchio e premi '+K('E')+'. Resta dentro finché il colpo è finito.';}
+  return 'Vai a '+t.name+', '+where+'.'+seeIt(t)+' A piedi entra nel cerchio e premi '+K('E')+'. Dentro vai alla cassa e prendi la refurtiva; se chi sta al bancone reagisce, lotta ('+K('atk')+'): meglio con '+need+' in mano ('+K('arma')+').';}
  case 'kill':return (t?'Il bersaglio è il punto rosso, '+where+'. ':'')+'Avvicinati e colpiscilo con '+K('atk')+' (con la pistola puoi farlo da lontano).';
  case 'clean':return 'Hai '+pl.wanted+' stell'+(pl.wanted===1?'a':'e')+'. Allontanati dalle auto della polizia (lampeggiano sulla minimappa) e non commettere altri reati: ogni 25 secondi circa senza guai perdi una stella.';
  case 'getcar':return 'Avvicinati a un\'auto o a una moto (i quadratini grigi sulla minimappa) e premi '+K('Esali')+'.';

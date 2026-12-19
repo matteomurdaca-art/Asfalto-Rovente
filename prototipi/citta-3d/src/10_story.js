@@ -13,7 +13,7 @@ var CH=[
  'Mi hanno parlato di te. Dicono che hai le mani svelte e la lingua corta. Bene: la prima qualità mi serve, la seconda mi serve di più.',
  'Io sono Aurelio Ferrante. Da trent\'anni in questa città la gente dorme tranquilla perché io decido che può farlo. È un servizio. E i servizi, {ragazzo|ragazza}, si pagano.',
  'Cinque negozianti se ne sono dimenticati. Il MARKET ALFA, il BETA, il GAMMA, il DELTA e l\'OMEGA. Mesi senza una busta, e la settimana scorsa uno di loro ha perfino riso, quando ha sentito il mio nome.',
- 'Non voglio sangue: il sangue sporca i tappeti e porta i giornalisti. Voglio che capiscano. Prendi questa mazza. Entri, la fai vedere, apri la cassa e prendi tutto. Una cassa vuota spiega le cose meglio di cento parole.',
+ 'Non voglio sangue: il sangue sporca i tappeti e porta i giornalisti. Voglio che capiscano. Prendi questa mazza. Entri, la fai vedere, apri la cassa e prendi tutto. Una cassa vuota spiega le cose meglio di cento parole. Qualcuno alzerà le mani, qualcuno scapperà dal retro, e qualcuno vorrà fare l\'eroe: con quelli, usa la mazza.',
  'I market li trovi segnati sulla mappa, l\'ordine lo scegli tu. La polizia si farà viva: tu sii più svelt{o|a} di lei.',
  'Quando li avrai visitati tutti, torni qui al Bar Sciarra e mi porti ogni centesimo. Ogni centesimo. Poi io ti darò la tua parte, perché chi è leale con me non resta mai a mani vuote.'],
  accept:'Accetta il lavoro',steps:[
@@ -51,7 +51,7 @@ var CH=[
  'Sai cosa c\'è dietro le vetrine di GIOIELLI ORO? I soldi dei nostri rivali, lavati e stirati come camicie.',
  'Entraci con l\'arma in mano e svuota la cassaforte. Non è un furto: è restituire l\'ordine naturale delle cose.',
  'Poi semina la polizia e nascondi tutto al garage. E stavolta, niente regali ai commessi.'],steps:[
- {t:'rob',poi:'gioi',txt:'Rapina GIOIELLI ORO: arma in mano, premi E nel cerchio'},
+ {t:'rob',poi:'gioi',txt:'Rapina GIOIELLI ORO: entra (E nel cerchio) e prendi la refurtiva'},
  {t:'clean',txt:'Scappa e semina la polizia'},
  go('garage','Nasconditi al GARAGE FERRANTE',{r:7,pay:300}),
  say('Salvo','Ti sei tenut{o|a} la cassa, ma hai mandato un bel messaggio.')]},
@@ -81,7 +81,7 @@ var CH=[
  {t:'give',money:1500},
  {t:'buy',what:'fucile',txt:'Compra il fucile a pompa da Toni (ARMERIA TONI)'},
  go('banca','Raggiungi la BANCA DEL LAGO (cerchio arancione)',{r:5,veh:'any'}),
- {t:'rob',poi:'banca',txt:'Rapina la banca: fucile in mano, premi E nel cerchio'},
+ {t:'rob',poi:'banca',txt:'Rapina la banca: entra (E nel cerchio), la guardia può reagire'},
  go('garage','FUGGI! Raggiungi il GARAGE FERRANTE',{r:7}),
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:5000},
