@@ -11,12 +11,12 @@ G.pl.outfit=0;G.pl.owned=[0];
 G.applyOutfit=function(){
  var pl=G.pl,o=G.OUTFITS[pl.outfit]||G.OUTFITS[0],old=pl.model.g,vis=old.visible;
  G.scene.remove(old);
- var pm=G.makePerson({skin:0xd9a37c,shirt:o.shirt,pants:o.pants,hair:0x111111,hat:'fedora',band:0x9e1b1b});
+ var pm=G.makeHero({gender:pl.gender,shirt:o.shirt,pants:o.pants});
  pm.g.visible=vis;pm.g.position.copy(old.position);pm.g.rotation.y=old.rotation.y;
  pl.model=pm;G.scene.add(pm.g);if(G.refreshWeaponMesh)G.refreshWeaponMesh();};
 var DEF=[
  {id:'bar',type:'bar',name:'BAR SCIARRA',bi:3,bj:3,side:'W',off:0,col:0xff8a3b},
- {id:'moda1',type:'abiti',name:'MODA UOMO',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
+ {id:'moda1',type:'abiti',name:'MODA UOMO DONNA',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
  {id:'moda2',type:'abiti',name:'VESTITI & CO',bi:1,bj:4,side:'S',off:8,col:0x3bd1ff},
  {id:'armi',type:'armeria',name:'ARMERIA TONI',bi:4,bj:3,side:'W',off:0,col:0xff3b3b},
  {id:'m1',type:'market',name:'MINIMARKET 24',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},

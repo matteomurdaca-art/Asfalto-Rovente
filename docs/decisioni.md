@@ -10,3 +10,4 @@
 - Nome del gioco: Asfalto Rovente (scelto il 19 dicembre 2026). Da controllare la disponibilità su itch.io prima di pubblicare.
 - Il gioco pubblicato sta in `docs/` (GitHub Pages serve solo la radice o `docs/`); il repository va reso pubblico perché Pages è gratuito solo per i repository pubblici.
 - Storia di mafia di fantasia: Famiglia Ferrante, nessun nome o fatto reale. Violenza stilizzata, niente sangue.
+- Dicembre 2026: il protagonista ha un modello tutto suo, più dettagliato e con forme arrotondate (`src/07_personaggio.js`). Nel menù, "Nuova partita" apre la scelta tra uomo e donna; la scelta resta nel salvataggio e i dialoghi si accordano al genere (`{o|a}` nei testi della storia). I pedoni restano col modello di prima.
