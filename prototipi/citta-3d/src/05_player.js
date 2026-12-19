@@ -1,5 +1,5 @@
 G.pl={x:8.7,z:8.7,a:Math.PI/2,mode:'foot',car:null,hp:100,money:0,wanted:0,lastCrime:-99,crimeCool:0,vx:0,vz:0,punchT:0,model:null,down:0};
-G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99};
+G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99,hold:false};
 G.msgT=0;
 G.msg=function(t,s){var e=document.getElementById('msg');e.textContent=t;e.style.display='block';G.msgT=s||2.5;};
 G.hurt=function(n){G.pl.hp-=n;G.pl.hurtT=0.3;};
@@ -115,8 +115,15 @@ G.die=function(){
 // camera
 G.updateCamera=function(dt){
  var pl=G.pl,cam=G.cam,c=G.camera,drive=pl.mode==='car';
+ // di default la camera torna alle spalle del personaggio mentre si muove;
+ // se il giocatore la gira (trascinando) resta dove l'ha messa finché la tiene e per qualche secondo dopo
+ var free=!cam.hold&&G.t-cam.lastDrag>2.5;
  if(drive){var sp=Math.abs(pl.car.sp);
-  if(G.t-cam.lastDrag>1.6&&sp>2)cam.yaw+=G.wrap(pl.car.a-(pl.car.sp<0?Math.PI:0)-cam.yaw)*Math.min(1,dt*2.2);}
+  if(free&&sp>2)cam.yaw+=G.wrap(pl.car.a-(pl.car.sp<0?Math.PI:0)-cam.yaw)*Math.min(1,dt*2.2);}
+ else{var ws=Math.hypot(pl.vx,pl.vz),d=G.wrap(pl.a-cam.yaw);
+  // non segue chi cammina verso la camera, altrimenti l'inquadratura si girerebbe di colpo
+  if(free&&ws>1&&G.in.fwd>-0.2&&Math.abs(d)<2.3)cam.yaw+=d*Math.min(1,dt*(1.2+ws*0.25));}
+ if(free&&(drive?Math.abs(pl.car.sp)>2:Math.hypot(pl.vx,pl.vz)>1))cam.pitch+=(0.35-cam.pitch)*Math.min(1,dt*1.5);
  var want=drive?9.5+Math.min(4,Math.abs(pl.car.sp)*.14):6;
  var ty=drive?1.5:1.6;
  var cp=Math.cos(cam.pitch),sp2=Math.sin(cam.pitch);

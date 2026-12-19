@@ -16,8 +16,8 @@ addEventListener('keyup',function(e){K[e.code]=false;});
 addEventListener('blur',function(){for(var k in K)K[k]=false;});
 // mouse: trascina per girare la camera
 var drag=false;
-document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;});
-addEventListener('mouseup',function(){drag=false;});
+document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;G.cam.hold=true;});
+addEventListener('mouseup',function(){drag=false;G.cam.hold=false;});
 addEventListener('mousemove',function(e){if(!drag||!G.running||G.paused)return;
  G.cam.yaw-=e.movementX*0.005;G.cam.pitch=G.clamp(G.cam.pitch+e.movementY*0.004,0.05,1.25);G.cam.lastDrag=G.t;});
 // touch
@@ -26,7 +26,7 @@ document.addEventListener('touchstart',function(e){
  if(!G.running||G.paused)return;
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(inBtn(t))continue;
   if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
-  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};}}
+  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};G.cam.hold=true;}}
  e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',function(e){
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
@@ -35,7 +35,7 @@ document.addEventListener('touchmove',function(e){
  e.preventDefault();},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
  if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;$('stick').style.display='none';}
- if(tLook&&t.identifier===tLook.id)tLook=null;}}
+ if(tLook&&t.identifier===tLook.id){tLook=null;G.cam.hold=false;}}}
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
 function press(id,fn){var el=$(id);var h=function(e){e.preventDefault();e.stopPropagation();fn(true);};el.addEventListener('touchstart',h,{passive:false});el.addEventListener('mousedown',function(e){e.stopPropagation();fn(true);});
  var up=function(e){fn(false);};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);el.addEventListener('mouseup',up);el.addEventListener('mouseleave',up);}
