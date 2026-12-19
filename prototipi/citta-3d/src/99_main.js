@@ -66,7 +66,7 @@ G.startGame=function(cont){
  G.cam.yaw=Math.PI/2;G.cam.pitch=0.35;
  if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}if(G.extraLoad)G.extraLoad(s);}}else{pl.money=0;}
  G.newMission();G.running=true;G.paused=false;G.hideMenu();
- G.msg('Il BAR SCIARRA è il cerchio arancione: parla con Salvo (E)',5);if(cont)G.resumeStoryAfterLoad();};
+ G.msg('Il BAR SCIARRA è il cerchio arancione: il boss ti aspetta (E)',5);if(cont)G.resumeStoryAfterLoad();};
 var last=performance.now(),acc=0,saveT=0;
 function frame(now){
  var dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -76,7 +76,7 @@ function frame(now){
    if(G.aiCount<20&&Math.random()<dt*2)G.spawnAI();
    saveT+=dt;if(saveT>10){saveT=0;G.save();}
   }
-  if(built){
+  if(built&&!(G.brief&&G.brief.open)){
    if(G.running){G.updateCamera(dt);G.updateHUD(dt);G.drawMini();}
    else{G.camera.position.set(Math.cos(now/9000)*90,45,Math.sin(now/9000)*90);G.camera.lookAt(0,5,0);}
    G.sky.position.copy(camera.position);
