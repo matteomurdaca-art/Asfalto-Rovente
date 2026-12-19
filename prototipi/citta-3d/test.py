@@ -1,13 +1,19 @@
-from playwright.sync_api import sync_playwright
-import pathlib
-url=pathlib.Path(__file__).with_name('index.html').as_uri()
-with sync_playwright() as p:
-  b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); errs=[]
-  pg=b.new_page(viewport={'width':1024,'height':640}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append('console:'+m.text) if m.type=='error' else None)
-  pg.goto(url); pg.wait_for_timeout(2500)
-  pg.click('#start'); pg.wait_for_timeout(800)
-  pg.keyboard.press('KeyE'); pg.wait_for_timeout(300)
-  pg.keyboard.down('KeyW'); pg.wait_for_timeout(1500); pg.keyboard.up('KeyW')
-  pg.wait_for_timeout(400); pg.screenshot(path='/tmp/citta3d.png')
-  print('in car:', pg.evaluate('()=>!!window.__CITY && !!__CITY.player.inCar'))
-  print('errors:', errs[:5]); b.close()
+import asyncio, sys
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        pg = await b.new_page(viewport={'width':900,'height':500})
+        errs=[]
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: errs.append('console:'+m.text) if m.type=='error' else None)
+        await pg.goto('file:///home/claude/progetto-adulto-condiviso/prototipi/citta-3d/index.html')
+        await pg.wait_for_timeout(1500)
+        await pg.screenshot(path='/tmp/c0.png')
+        await pg.click('#bNew')
+        await pg.wait_for_timeout(2500)
+        await pg.screenshot(path='/tmp/c1.png')
+        print('errs', errs)
+        print(await pg.evaluate("JSON.stringify({pl:window.__G&&__G.pl&&{x:__G.pl.x,z:__G.pl.z,inCar:!!__G.pl.car}, cars:__G.cars&&__G.cars.length, peds:__G.peds&&__G.peds.length})"))
+        await b.close()
+asyncio.run(main())

@@ -12,8 +12,11 @@
 - [x] Pedoni e colpi con spazio
 - [x] Polizia che insegue dopo i colpi
 - [x] Pausa con Esc e Indietro
-- [ ] Correggere la grafica: i palazzi non si vedono ancora nella visuale dell'auto
-- [ ] Controllare il gioco su iPad (controlli a schermo)
+- [x] Rifatto da zero in terza persona: griglia di isolati con marciapiedi, strisce pedonali, semafori funzionanti, palazzi con negozi e insegne, parchi e piazze
+- [x] Traffico con corsie e semafori, auto parcheggiate, pedoni sui marciapiedi
+- [x] Missioni di consegna (punto giallo), minimappa, salvataggio
+- [ ] Provare su telefono e iPad: velocità e controlli a schermo
+- [ ] Rifinire guida, collisioni e IA del traffico
 
 ## Dopo il prototipo
 - [ ] Decidere se continuare in 3D o tornare a un prototipo più semplice

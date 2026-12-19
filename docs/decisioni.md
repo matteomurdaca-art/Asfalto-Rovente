@@ -1,7 +1,9 @@
 # Decisioni
 
 - Repository privato, separato dai giochi di Tom.
-- Gioco in 3D in prima persona, tono adulto con violenza stilizzata (niente sangue né dettagli realistici).
+- Gioco in 3D in terza persona (camera dietro al personaggio e all'auto; cambiato dopo la prima prova in prima persona, che sembrava vuota), tono adulto con violenza stilizzata (niente sangue né dettagli realistici).
 - Nomi e grafiche originali; niente "GTA" nel nome del progetto.
 - Solo strumenti gratuiti.
 - Three.js preso da npm e tenuto nel progetto, non da CDN, per funzionare anche offline.
+- Il gioco si costruisce da moduli in `src/` con `build.py`, che produce un unico `index.html` con Three.js incorporato (necessario per aprirlo dal file manager del telefono).
+- Città a griglia 6x6 isolati: la struttura (strade, corsie, semafori) è pensata per far crescere traffico e missioni.
