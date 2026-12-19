@@ -20,6 +20,7 @@
 
 ## Contenuti aggiunti (dicembre 2026)
 - [x] Moto e bici (parcheggiate e in traffico), con pilota
+- [x] Monopattino elettrico e skateboard (parcheggiati), si guidano in piedi
 - [x] Negozi di abbigliamento (8 vestiti), armeria (mazza, pistola, fucile a pompa, munizioni, kit medico)
 - [x] Sparatorie, la polizia spara con 3+ stelle
 - [x] Rapine: market, gioielleria, banca
