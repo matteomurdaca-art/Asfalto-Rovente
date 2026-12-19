@@ -8,16 +8,43 @@ var camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.3,900);G.came
 var renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:!G.coarse});}catch(e){fail('grafica 3D (WebGL) non disponibile su questo dispositivo');return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,G.coarse?1.5:2));renderer.setSize(innerWidth,innerHeight);
-$('stage').appendChild(renderer.domElement);
-scene.background=new THREE.Color(0xcfe4f4);scene.fog=new THREE.Fog(0xcfe4f4,130,520);
-scene.add(new THREE.HemisphereLight(0xdfeeff,0x6b6258,0.95));
-var sun=new THREE.DirectionalLight(0xfff1d6,0.8);sun.position.set(80,160,50);scene.add(sun);
+$('stage').appendChild(renderer.domElement);G.renderer=renderer;
+// notte crepuscolare in stile noir: cielo scuro con l'ultimo rosso all'orizzonte, luna, nebbia, pioggia
+scene.background=new THREE.Color(0x0b0d14);scene.fog=new THREE.Fog(0x0e1018,60,330);
+scene.add(new THREE.HemisphereLight(0x7f8fc0,0x1a1414,0.75));
+var sun=new THREE.DirectionalLight(0xb4c4ff,0.55);sun.position.set(-90,150,60);scene.add(sun);
+var rim=new THREE.DirectionalLight(0xff6a4a,0.18);rim.position.set(120,25,-160);scene.add(rim);
 // cielo
-(function(){var g=new THREE.SphereGeometry(700,16,10),p=g.attributes.position,c=[],i;
- for(i=0;i<p.count;i++){var h=Math.max(0,p.getY(i)/700);c.push(0.81+(0.37-0.81)*h,0.89+(0.66-0.89)*h,0.96+(0.91-0.96)*h);}
+(function(){var g=new THREE.SphereGeometry(700,24,16),p=g.attributes.position,c=[],i;
+ var H=[[0.0,[0.42,0.10,0.08]],[0.06,[0.26,0.07,0.09]],[0.16,[0.09,0.06,0.12]],[0.4,[0.04,0.045,0.09]],[1,[0.01,0.012,0.03]]];
+ for(i=0;i<p.count;i++){var h=Math.max(0,p.getY(i)/700),k=0;while(k<H.length-2&&h>H[k+1][0])k++;
+  var t=Math.min(1,(h-H[k][0])/(H[k+1][0]-H[k][0])),a=H[k][1],b=H[k+1][1];
+  // il bagliore rosso è più forte verso il tramonto
+  var w=Math.max(0,(p.getX(i)*0.6-p.getZ(i)*0.8)/700)*0.5+0.5;
+  c.push((a[0]+(b[0]-a[0])*t)*(h<0.2?w*1.3:1),(a[1]+(b[1]-a[1])*t),(a[2]+(b[2]-a[2])*t));}
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
  G.sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));G.sky.renderOrder=-1;scene.add(G.sky);
- var s=new THREE.Mesh(new THREE.SphereGeometry(22,10,8),new THREE.MeshBasicMaterial({color:0xfff6d0,fog:false}));s.position.set(300,330,160);G.sky.add(s);})();
+ // stelle
+ var sp=[],R=G.mulberry(99);for(i=0;i<500;i++){var u=R()*6.283,v=0.18+R()*1.3,r=650;sp.push(Math.cos(u)*Math.cos(v)*r,Math.sin(v)*r,Math.sin(u)*Math.cos(v)*r);}
+ var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+ G.sky.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfd8ff,size:1.6,sizeAttenuation:false,fog:false,depthWrite:false})));
+ // luna con alone
+ var mp=new THREE.Vector3(-260,300,180);
+ var moon=new THREE.Mesh(new THREE.CircleGeometry(20,28),new THREE.MeshBasicMaterial({color:0xf4f1e6,fog:false,depthWrite:false}));moon.position.copy(mp);moon.lookAt(0,0,0);G.sky.add(moon);
+ var hc=document.createElement('canvas');hc.width=hc.height=128;var hx=hc.getContext('2d'),hg=hx.createRadialGradient(64,64,10,64,64,64);
+ hg.addColorStop(0,'rgba(220,225,255,.55)');hg.addColorStop(.4,'rgba(160,170,220,.18)');hg.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=hg;hx.fillRect(0,0,128,128);
+ var halo=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),transparent:true,blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));
+ halo.position.copy(mp).multiplyScalar(1.01);halo.lookAt(0,0,0);G.sky.add(halo);})();
+// pioggia sottile che segue la camera (due strati per ripetersi senza salti)
+(function(){var n=900,v=[],R=G.mulberry(5),i,H=40;
+ for(i=0;i<n;i++){var x=(R()-.5)*70,y=R()*H,z=(R()-.5)*70;v.push(x,y,z,x-0.12,y-1.1,z+0.06,x,y+H,z,x-0.12,y+H-1.1,z+0.06);}
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+ G.rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x8a9bc0,transparent:true,opacity:0.32,depthWrite:false}));
+ G.rain.frustumCulled=false;G.rain.userData.H=H;scene.add(G.rain);})();
+// vignettatura scura sui bordi
+(function(){var v=document.createElement('div');v.id='vignette';
+ v.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)';
+ var st=$('stage');st.parentNode.insertBefore(v,st.nextSibling);})();
 addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 var built=false;
 function build(){
@@ -53,6 +80,7 @@ function frame(now){
    if(G.running){G.updateCamera(dt);G.updateHUD(dt);G.drawMini();}
    else{G.camera.position.set(Math.cos(now/9000)*90,45,Math.sin(now/9000)*90);G.camera.lookAt(0,5,0);}
    G.sky.position.copy(camera.position);
+   if(G.rain){var H=G.rain.userData.H;G.rain.position.set(camera.position.x,camera.position.y-H-((now/1000*28)%H)+H*0.6,camera.position.z);}
    renderer.render(scene,camera);}
  }catch(e){fail(e);}
  requestAnimationFrame(frame);}

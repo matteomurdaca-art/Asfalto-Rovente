@@ -7,7 +7,7 @@ function say(who,txt){return{t:'say',who:who,txt:txt};}
 function go(to,txt,o){o=o||{};return{t:'goto',to:to,txt:txt,r:o.r||5,veh:o.veh||'any',time:o.time||0,pay:o.pay||0};}
 var CH=[
 {title:'Il Bar di Salvo',retry:2,steps:[
- say('Salvo','Quindi sei tu quello che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
+ say('Salvo','Quindi sei tu quell{o|a} che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
  say('Salvo','Prima prova: prendi un veicolo qui fuori e portalo al garage della Famiglia. Senza fare danni, se ci riesci.'),
  {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto, bici, monopattino o skateboard)'},
  go('garage','Porta il veicolo al GARAGE FERRANTE (cerchio grigio)',{r:7,veh:'veh'}),
@@ -19,7 +19,7 @@ var CH=[
  go('m2','Ritira la busta: MARKET SOLE',{r:4,pay:100}),
  go('m3','Ritira la busta: ALIMENTARI ROSA',{r:4,pay:100}),
  go('bar','Porta le buste a Salvo, al bar',{r:5,pay:200}),
- say('Salvo','Ti sei fatto notare dalle persone giuste. Vai così.')]},
+ say('Salvo','Ti sei fatt{o|a} notare dalle persone giuste. Vai così.')]},
 {title:'Un ferro per Salvo',retry:2,steps:[
  say('Salvo','Per strada i pugni non bastano. Ti anticipo 600 dollari: vai da Toni, l\'armiere, e comprati una pistola.'),
  {t:'give',money:600},
@@ -37,7 +37,7 @@ var CH=[
  {t:'rob',poi:'m2',txt:'Rapina il MARKET SOLE: arma in mano, premi E nel cerchio'},
  {t:'clean',txt:'Scappa e semina la polizia'},
  go('garage','Nasconditi al GARAGE FERRANTE',{r:7,pay:300}),
- say('Salvo','Ti sei tenuto la cassa, ma hai mandato un bel messaggio.')]},
+ say('Salvo','Ti sei tenut{o|a} la cassa, ma hai mandato un bel messaggio.')]},
 {title:'Il furgone blindato',retry:1,steps:[
  say('Salvo','Ogni settimana un blindato porta i soldi in banca. Ti segno il furgone sulla mappa. Fermalo: auto addosso o colpi, scegli tu.'),
  {t:'van',txt:'Ferma il furgone blindato (punto rosso): speronalo o sparagli'},
@@ -54,7 +54,7 @@ var CH=[
  {t:'give',money:800},
  say('Salvo','Respira. Ora Don Aurelio vuole parlarti di persona.')]},
 {title:'Il colpo grosso',retry:2,steps:[
- say('Don Aurelio','Ragazzo. La Banca del Lago. Il blindato era solo l\'antipasto. Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500.'),
+ say('Don Aurelio','{Ragazzo|Ragazza}. La Banca del Lago. Il blindato era solo l\'antipasto. Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500.'),
  {t:'give',money:1500},
  {t:'buy',what:'fucile',txt:'Compra il fucile a pompa da Toni (ARMERIA TONI)'},
  go('banca','Raggiungi la BANCA DEL LAGO (cerchio arancione)',{r:5,veh:'any'}),
@@ -84,7 +84,7 @@ G.storyText=function(){
  var st=S.cur;if(!st)return null;var tx=st.txt||'';if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
  return 'Cap.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
 // dialogo
-G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=txt;S.dlgCb=cb;};
+G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=G.gtxt?G.gtxt(txt):txt;S.dlgCb=cb;};
 function dlgNext(){if($('dlg').style.display==='none')return;$('dlg').style.display='none';G.modal=false;var cb=S.dlgCb;S.dlgCb=null;if(cb)cb();}
 $('dlgBtn').onclick=dlgNext;
 addEventListener('keydown',function(e){if($('dlg').style.display!=='none'&&performance.now()-(S.dlgT||0)>350&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();dlgNext();}});
@@ -157,9 +157,9 @@ G.updateStory=function(dt){
  else if(st.t==='loot'){var l=S.lootPos;if(Math.hypot(l.x-pl.x,l.z-pl.z)<5.5){pl.money+=1500;pl.crimeCool=0;G.crime(2,'Sacchi presi! +$1500');advance();}}
 };
 // salvataggio
-G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.weapon;o.outfit=p.outfit;o.owned=p.owned;o.story={idx:S.idx,done:S.done};};
+G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.weapon;o.outfit=p.outfit;o.owned=p.owned;o.gender=p.gender;o.style=p.style;o.story={idx:S.idx,done:S.done};};
 G.extraLoad=function(s){var p=G.pl;
- if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];
+ if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];p.gender=s.gender==='f'?'f':'m';p.style=s.style||'mala';
  G.applyOutfit();G.refreshWeaponMesh();
  if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;

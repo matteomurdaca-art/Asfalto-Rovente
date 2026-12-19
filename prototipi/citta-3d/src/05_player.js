@@ -8,7 +8,7 @@ G.crime=function(n,text){
  if(pl.crimeCool<=0){pl.wanted=Math.min(5,pl.wanted+n);pl.crimeCool=2;}
  if(text)G.msg(text,2.5);};
 G.initPlayer=function(){
- var pm=G.makePerson({skin:0xd9a37c,shirt:0xc1121f,pants:0x1b1b1b,hair:0x111111});
+ var pm=G.makeHero({gender:G.pl.gender,style:G.pl.style});
  G.pl.model=pm;G.scene.add(pm.g);};
 G.freeSpot=function(x,z,r){r=r||0.5;
  if(!G.hitStatic(x,z,r))return [x,z];
@@ -66,7 +66,7 @@ function updateCarDrive(dt){
  else{c.x=nx;c.z=nz;}
  carVsCars(c,dt);
  // skateboard: il pilota spinge con un piede quando acceleri
- if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph+=dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
+ if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph=(rp.ph||0)+dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
  if(spd>(G.LIGHT[c.kind]?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
   for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;
