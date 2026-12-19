@@ -313,7 +313,7 @@ G.updateCars=function(dt){
  var pl=G.pl;
  for(var i=G.cars.length-1;i>=0;i--){var c=G.cars[i];
   if(c.driven){}
-  else if(c.police&&c.chase)chasePolice(c,dt);
+  else if(c.police&&c.chase)(G.policeChase||chasePolice)(c,dt);
   else if(c.ai)aiCar(c,dt);
   else if(Math.abs(c.sp)>.05){c.sp*=(1-4*dt);c.x+=Math.sin(c.a)*c.sp*dt;c.z+=Math.cos(c.a)*c.sp*dt;}
   var dx=c.x-pl.x,dz=c.z-pl.z,vis=dx*dx+dz*dz<220*220;c.g.visible=vis;if(c.rider)c.rider.visible=!c.parked||c.driven;
