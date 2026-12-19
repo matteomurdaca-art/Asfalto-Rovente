@@ -43,7 +43,7 @@ var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7
 function updateCarDrive(dt){
  var pl=G.pl,c=pl.car,I=G.in,P=(G.vehStats&&G.vehStats(c,VP))||VP[c.kind]||VP.car;
  var thr=I.fwd,st=I.right;
- if(thr>0.05){c.sp+=thr*Math.max(G.LIGHT[c.kind]?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
+ if(thr>0.05){if(c.sp<P.top)c.sp=Math.min(P.top,c.sp+thr*Math.max(G.LIGHT[c.kind]?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt);}
  else if(thr<-0.05){if(c.sp>0.5)c.sp-=26*dt*-thr;else c.sp+=thr*8*dt;if(c.sp<-8)c.sp=-8;}
  else{c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),3*dt)+c.sp*0.2*dt;}
  if(I.brake)c.sp*=Math.max(0,1-3.5*dt);

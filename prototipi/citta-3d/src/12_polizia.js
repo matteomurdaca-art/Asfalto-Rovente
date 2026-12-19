@@ -54,7 +54,7 @@ function deploy(c,st){
  var m=G.makePerson(look);
  // distintivo dorato sul petto
  var badge=new THREE.Mesh(new THREE.BoxGeometry(.07,.08,.02),new THREE.MeshBasicMaterial({color:0xe8c35a}));badge.position.set(-.1,1.22,.17);m.g.add(badge);
- var cop={run:G.rrand(6.6,8.6),wind:G.rrand(6,14),lost:0,p:m,static:true,cop:true,x:fs[0],z:fs[1],a:c.a,down:0,scare:0,vis:true,sp:0,len:1,dx:0,dz:1,t:0,car:c,st:st,life:0,retT:0,spd:0};
+ var cop={run:G.rrand(5.6,7.6),wind:G.rrand(5,10),grabT:0,lost:0,p:m,static:true,cop:true,x:fs[0],z:fs[1],a:c.a,down:0,scare:0,vis:true,sp:0,len:1,dx:0,dz:1,t:0,car:c,st:st,life:0,retT:0,spd:0};
  m.g.position.set(cop.x,0,cop.z);G.scene.add(m.g);G.peds.push(cop);G.cops.push(cop);
  c.crewOut=true;c.cop=cop;
  return cop;}
@@ -107,7 +107,8 @@ function updateCops(dt){
    // corre al massimo finché ha fiato, poi rallenta; se ti perde di vista va dove ti ha visto e poi rinuncia
    var vis=sees(cop.x,cop.z,40);cop.lost=vis?0:cop.lost+dt;
    if(vis){tx=pl.x;tz=pl.z;}else{tx=K.x;tz=K.z;}
-   cop.wind-=dt;spd=cop.wind>0?cop.run:Math.max(4.6,cop.run-2.6);if(dpl<3)spd=Math.min(spd,6.5);
+   cop.wind-=dt;spd=cop.wind>0?cop.run:Math.max(4.2,cop.run-2.4);if(dpl<3)spd=Math.min(spd,6.2);
+   if(cop.grabT>0){cop.grabT-=dt;spd=cop.grabT>0.5?0:spd*0.6;} // dopo una presa a vuoto barcolla
    if(cop.lost>4){cop.st='return';G.msg('L\'agente ti ha perso di vista',2);}}
   else if(st==='pull'){var dp=doorOf(pc);tx=dp[0];tz=dp[1];spd=6.5;}
   else if(st==='cuff'){tx=pl.x+Math.cos(pl.a)*0.8;tz=pl.z-Math.sin(pl.a)*0.8;spd=3;}
@@ -120,7 +121,12 @@ function updateCops(dt){
   g.position.set(cop.x,0,cop.z);g.rotation.y=cop.a;g.visible=dpl<130;
   if(g.visible)G.animPerson(cop.p,cop.spd,dt,0);
   if(st==='return'&&carAlive(cop.car)&&d<1.6){removeCop(cop);continue;}
-  if(st==='chase'&&foot&&!G.arrest&&dpl<1.05){startArrest(cop,'Preso! L\'agente ti ammanetta.');continue;}
+  if(st==='chase'&&foot&&!G.arrest&&dpl<1.0&&!(cop.grabT>0)){
+   // tenta di afferrarti: se stai correndo e cambi direzione è facile che vada a vuoto
+   var ps=Math.hypot(pl.vx,pl.vz),turnAway=Math.abs(G.wrap(Math.atan2(pl.vx,pl.vz)-cop.a));
+   var ch=ps<2?0.95:ps<6?0.75:(turnAway>0.9?0.25:0.45);
+   if(Math.random()<ch){startArrest(cop,'Preso! L\'agente ti ammanetta.');continue;}
+   cop.grabT=1.1;G.msg('L\'agente ha provato ad afferrarti ma ti è sfuggito!',1.8);}
   if(st==='pull'&&!foot&&!G.arrest&&d<1.3){
    var two=pc.two;G.toggleCar();pl.x+=0;startArrest(cop,two?'L\'agente ti tira giù dal mezzo: sei in arresto!':'L\'agente ti tira fuori dall\'auto: sei in arresto!');}
  }}
@@ -137,13 +143,13 @@ G.policeChase=function(c,dt){
  if(!know){var kx=K.x,kz=K.z;
   if(Math.hypot(kx-c.x,kz-c.z)<14){if(!c.srch||G.t>c.srchT){c.srch=[kx+G.rrand(-40,40),kz+G.rrand(-40,40)];c.srchT=G.t+5;}kx=c.srch[0];kz=c.srch[1];}
   var dk=Math.hypot(kx-c.x,kz-c.z),wa=G.wrap(Math.atan2(kx-c.x,kz-c.z)-c.a);c.a+=G.clamp(wa,-2.4*dt,2.4*dt);
-  c.sp+=G.clamp(Math.min(13*sk,dk*0.8)*(1-Math.min(.5,Math.abs(wa)*.6))-c.sp,-14*dt,7*dt);
+  c.sp+=G.clamp(Math.min(11*sk,dk*0.8)*(1-Math.min(.5,Math.abs(wa)*.6))-c.sp,-14*dt,7*dt);
   c.x+=Math.sin(c.a)*c.sp*dt;c.z+=Math.cos(c.a)*c.sp*dt;if(G.carSlide(c,dt)&&Math.abs(c.sp)<2)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);
   if(c.stuck>2.5){c.stuck=0;G.spawnPolice(true,true);G.removeCar(c);}return;}
  var dx=pl.x-c.x,dz=pl.z-c.z,d=Math.hypot(dx,dz),tx=pl.x,tz=pl.z,vmax=17,block=false,want;
  if(foot||!pc){
   // si avvicina e si ferma qualche metro prima, poi fa scendere l'agente
-  vmax=d<16?Math.max(0,(d-5)*1.3):17;
+  vmax=d<16?Math.max(0,(d-5)*1.3):16*sk;
   if(d<13)c.reactT-=dt;else c.reactT=c.react;
   if(d<13&&c.reactT<=0&&!G.arrest&&pl.wanted>0&&deploy(c,'chase'))G.msg('Un agente scende dalla volante e ti insegue! Corri!',2.5);
  }else{
@@ -151,13 +157,13 @@ G.policeChase=function(c,dt){
   if(ahead>4&&psp>4&&d<35&&c.aggr){ // è davanti a te: taglia la strada e si mette di traverso
    block=true;tx=pl.x+fx*Math.min(d*0.6,9);tz=pl.z+fz*Math.min(d*0.6,9);vmax=Math.min(12,d*0.45)*sk;
   }else{ // è dietro o di lato: punta dove sarai tra poco e ti sperona
-   var lead=G.clamp(d/22,0,1.1);tx=pl.x+fx*psp*lead;tz=pl.z+fz*psp*lead;vmax=Math.min(19*sk,d<12?(c.aggr?Math.max(Math.abs(psp)+4,13):Math.abs(psp)+1):19);}
+   var lead=G.clamp(d/22,0,1.1);tx=pl.x+fx*psp*lead;tz=pl.z+fz*psp*lead;vmax=Math.min(16*sk,d<12?(c.aggr?Math.max(Math.abs(psp)+4,13):Math.abs(psp)+1):19);}
  }
  want=Math.atan2(tx-c.x,tz-c.z);
  if(block&&d<12){var across=pc.a+Math.PI/2;if(Math.abs(G.wrap(across-c.a))>Math.PI/2)across+=Math.PI;want=across;}
  var da=G.wrap(want-c.a);var turn=2.2+sk*0.7;c.a+=G.clamp(da,-turn*dt,turn*dt);
  vmax*=(1-Math.min(.5,Math.abs(da)*.6));
- c.sp+=G.clamp(vmax-c.sp,-14*dt,8*sk*dt);
+ c.sp+=G.clamp(vmax-c.sp,-14*dt,6.5*sk*dt);
  nx=c.x+Math.sin(c.a)*c.sp*dt;nz=c.z+Math.cos(c.a)*c.sp*dt;
  // muri e pali: la volante scivola lungo l'ostacolo invece di piantarsi (05_contatti.js)
  c.x=nx;c.z=nz;if(G.carSlide(c,dt)&&Math.abs(c.sp)<2)c.stuck+=dt;else if(Math.abs(c.sp)>2||(foot&&d<16))c.stuck=Math.max(0,c.stuck-dt);
