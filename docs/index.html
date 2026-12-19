@@ -41,8 +41,46 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #shopMoney{color:#9be37c;margin:4px 0 8px}
 #stick{position:fixed;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none;z-index:4}
 #knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
-#tb{position:fixed;right:10px;bottom:12px;display:flex;gap:10px;z-index:5}
-#tb button{width:82px;height:62px;font-size:15px;background:rgba(230,57,70,.82)}
+/* barra comandi in basso (07_controls.js) */
+:root{--ctlH:0px}
+#hint{bottom:calc(var(--ctlH) + 12px)}
+@media (pointer:fine){#mini{bottom:calc(var(--ctlH) + 10px)}}
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;pointer-events:none;padding:6px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,.35) 70%,rgba(0,0,0,0))}
+#ctl.show{display:flex}
+#ctl button{pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none;transition:transform .06s,background .06s,box-shadow .06s}
+#ctlState{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:13px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);padding:2px 10px;border-radius:10px;white-space:nowrap;pointer-events:none}
+#ctlState b{color:#ffd23b}
+/* PC: tasti */
+#ctl.kb{justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.kg{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kg .ks{display:flex;gap:3px;align-items:flex-end}
+.kg .kl{font-size:12px;color:#ddd;text-shadow:0 1px 2px #000;white-space:nowrap}
+.kc{min-width:34px;height:34px;padding:0 8px;font-size:13px;font-weight:bold;background:rgba(40,40,48,.85);color:#fff;border:1px solid #888;border-bottom-width:3px;border-radius:6px;box-sizing:border-box}
+.kc.wide{min-width:84px}
+.kc.on{background:#e63946;border-color:#fff;transform:translateY(2px);box-shadow:0 0 10px rgba(230,57,70,.9)}
+.kc.mouse{cursor:default;background:rgba(40,40,48,.5);border-style:dashed}
+.kg.off{display:none}
+/* touch: joystick + pulsanti */
+#ctl.touch{justify-content:flex-end;align-items:flex-end;height:calc(150px + env(safe-area-inset-bottom))}
+#stickHome{position:fixed;left:24px;bottom:calc(34px + env(safe-area-inset-bottom));width:100px;height:100px;pointer-events:none;display:none;z-index:4}
+#stickHome .kl{position:absolute;left:-10px;right:-10px;bottom:-24px;text-align:center;font-size:13px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
+#stick{transition:opacity .1s}
+#stick.rest{opacity:.85}
+#touchUI #stick{border-width:3px;background:rgba(255,255,255,.16)}
+#stick.on{opacity:1;box-shadow:0 0 14px rgba(255,255,255,.5)}
+.tbx{display:grid;grid-auto-flow:column;gap:9px;align-items:end}
+.tbtn{width:70px;height:70px;padding:0;border-radius:16px;background:rgba(30,30,38,.78);border:2px solid rgba(255,255,255,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:bold;line-height:1.1}
+.tbtn svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn.main{width:92px;height:92px;border-radius:50%;background:rgba(230,57,70,.85);font-size:13px}
+.tbtn.main svg{width:36px;height:36px}
+.tbtn.down,.tbtn.on{transform:scale(.9);background:#ffd23b;color:#111;border-color:#fff;box-shadow:0 0 18px rgba(255,210,59,.9)}
+.tbtn.down svg,.tbtn.on svg{stroke:#111}
+.tbtn.off{display:none}
+@media (orientation:portrait) and (max-width:520px){
+ #ctl.touch{height:calc(190px + env(safe-area-inset-bottom))}
+ .tbx{grid-auto-flow:row;grid-template-columns:repeat(2,auto)}
+ .tbtn{width:62px;height:62px}.tbtn.main{width:80px;height:80px}
+ #stickHome{bottom:calc(54px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
@@ -51,10 +89,11 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="topbtn"><button id="bBack">&#9664; Indietro</button><button id="bPause">&#10074;&#10074; Pausa</button></div>
 <div id="touchUI"><div id="stick"><div id="knob"></div></div></div>
 <div id="hint"></div>
-<div id="tb"><button id="bW">Arma</button><button id="bE">Entra</button><button id="bA">Colpisci</button></div>
+<div id="stickHome"><div class="kl" id="stickLbl">Muoviti</div></div>
+<div id="ctl"><div id="ctlState"></div></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Storia: parla con Salvo al BAR SCIARRA. Negozi: cerchi colorati con insegna (abiti, armeria, market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
+<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Storia: parla con Salvo al BAR SCIARRA. Negozi: cerchi colorati con insegna (abiti, armeria, market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
 <div id="errbox"></div>
@@ -956,7 +995,7 @@ function inBtn(t){return t.target&&t.target.closest&&t.target.closest('button');
 document.addEventListener('touchstart',function(e){
  if(!G.running||G.paused)return;
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(inBtn(t))continue;
-  if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
+  if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.classList.add('on');b.classList.remove('rest');b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
   else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};}}
  e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',function(e){
@@ -965,14 +1004,9 @@ document.addEventListener('touchmove',function(e){
   else if(tLook&&t.identifier===tLook.id){G.cam.yaw-=(t.clientX-tLook.x)*0.0065;G.cam.pitch=G.clamp(G.cam.pitch+(t.clientY-tLook.y)*0.0045,0.05,1.25);tLook.x=t.clientX;tLook.y=t.clientY;G.cam.lastDrag=G.t;}}
  e.preventDefault();},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
- if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;$('stick').style.display='none';}
+ if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;if(G.stickRest)G.stickRest();else $('stick').style.display='none';}
  if(tLook&&t.identifier===tLook.id)tLook=null;}}
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
-function press(id,fn){var el=$(id);var h=function(e){e.preventDefault();e.stopPropagation();fn(true);};el.addEventListener('touchstart',h,{passive:false});el.addEventListener('mousedown',function(e){e.stopPropagation();fn(true);});
- var up=function(e){fn(false);};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);el.addEventListener('mouseup',up);el.addEventListener('mouseleave',up);}
-press('bE',function(d){if(d&&G.running&&!G.paused)G.useE();});
-press('bW',function(d){if(d&&G.running&&!G.paused&&!G.modal)G.cycleWeapon();});
-press('bA',function(d){if(!G.running||G.paused||G.modal)return;if(G.pl.mode==='car')K.Space=d;else if(d)G.attack();});
 G.pollInput=function(){
  var f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+T.y,r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+T.x;
  var I=G.in;I.fwd=G.clamp(f,-1,1);I.right=G.clamp(r,-1,1);I.run=(K.ShiftLeft||K.ShiftRight||Math.hypot(T.x,T.y)>0.92)?1:0;I.brake=(G.pl.mode==='car'&&K.Space)?1:0;};
@@ -1013,8 +1047,7 @@ G.updateHUD=function(dt){
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
   var stx=G.storyText&&G.storyText();
   $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
-  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
-  $('bA').textContent=pl.mode==='car'?'Freno':(pl.weapon==='pistola'||pl.weapon==='fucile'?'Spara':'Colpisci');$('bE').textContent=G.eLabel?G.eLabel():'Entra';}
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';}
 };
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
@@ -1036,6 +1069,113 @@ G.drawMini=function(){
  mx.save();mx.translate(cx,cx);mx.fillStyle='#ff3b3b';mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.moveTo(0,-8);mx.lineTo(6,6);mx.lineTo(0,3);mx.lineTo(-6,6);mx.closePath();mx.fill();mx.stroke();mx.restore();
  mx.strokeStyle='rgba(255,255,255,.7)';mx.lineWidth=2;mx.beginPath();mx.arc(cx,cx,cx-2,0,6.283);mx.stroke();
 };
+})();
+
+// Barra dei comandi in basso: tasti su PC, joystick e pulsanti su telefono e tablet.
+// Ogni comando si illumina quando lo premi (o quando il gioco lo sta usando), con l'etichetta
+// che cambia a seconda di cosa stai facendo (a piedi, in auto, in moto...).
+(function(){
+var $=function(i){return document.getElementById(i);};
+var K=G.keys,bar=$('ctl'),state=$('ctlState'),touch=!!G.coarse,held={},items=[];
+var ICON={
+ hit:'<path d="M12 2l2.4 5.6 6-1.6-3.6 5 4.7 4.2-6.2.3L14 21.6l-2-5.4-3.4 5.2-.3-6.1L2.5 15l4.7-4-3.6-5 6 1.6z"/>',
+ shoot:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+ brake:'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.5v.5"/>',
+ door:'<path d="M5 21V3h14v18M3 21h18"/><path d="M15 12h.01"/>',
+ enter:'<path d="M14 3h6v18h-6M10 17l5-5-5-5M15 12H3"/>',
+ exit:'<path d="M9 3H4v18h5M16 17l5-5-5-5M21 12H9"/>',
+ swap:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/>',
+ run:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'};
+function svg(n){return '<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';}
+function pl(){return G.pl;}
+function foot(){return pl().mode==='foot';}
+function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile';}
+var VEH={moto:'moto',bici:'bici'};
+function vehName(){var c=pl().car;if(!c)return 'veicolo';return VEH[c.kind]||(c.two?c.kind:'auto');}
+function eLbl(){return G.eLabel?G.eLabel():'Entra';}
+function eIcon(){if(!foot())return 'exit';return G.nearPoi?'door':'enter';}
+function spaceLbl(){if(foot())return gun()?'Spara':'Colpisci';return pl().car&&pl().car.two?'Freno':'Freno a mano';}
+function spaceIcon(){if(foot())return gun()?'shoot':'hit';return 'brake';}
+
+// cosa fa ogni comando quando lo premi o lo lasci
+function act(code,down){
+ if(!G.running)return;
+ if(code==='Escape'){if(down)G.togglePause();return;}
+ if(G.paused)return;
+ if(code==='KeyE'){if(down&&!G.modal)G.useE();return;}
+ if(code==='KeyQ'){if(down&&!G.modal&&foot())G.cycleWeapon();return;}
+ if(code==='Space'){K.Space=down;if(down&&foot()&&!G.modal)G.attack();return;}
+ K[code]=down;}
+function bind(el,code,hold){
+ function on(e){e.preventDefault();e.stopPropagation();if(held[code])return;held[code]=true;el.classList.add('down');
+  if(touch&&navigator.vibrate)try{navigator.vibrate(12);}catch(_){}
+  act(code,true);}
+ function off(e){if(!held[code])return;held[code]=false;el.classList.remove('down');if(hold)act(code,false);}
+ el.addEventListener('touchstart',on,{passive:false});el.addEventListener('mousedown',on);
+ el.addEventListener('touchend',off);el.addEventListener('touchcancel',off);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);
+ el.addEventListener('contextmenu',function(e){e.preventDefault();});}
+function add(o){items.push(o);return o;}
+
+if(touch){
+ bar.classList.add('touch');
+ var box=document.createElement('div');box.className='tbx';bar.appendChild(box);
+ function tbtn(id,code,hold,cls){var b=document.createElement('button');b.className='tbtn'+(cls?' '+cls:'');b.id=id;box.appendChild(b);bind(b,code,hold);
+  return add({el:b,code:code,ic:'',tx:'',set:function(ic,tx){if(ic!==this.ic){this.ic=ic;this.el.innerHTML=svg(ic)+'<span>'+tx+'</span>';this.tx=tx;}else if(tx!==this.tx){this.tx=tx;this.el.lastChild.textContent=tx;}}});}
+ var bW=tbtn('bW','KeyQ',false),bR=tbtn('bR','ShiftLeft',true),bE=tbtn('bE','KeyE',false),bA=tbtn('bA','Space',true,'main');
+ bW.upd=function(){this.set('swap','Arma');this.el.classList.toggle('off',!foot());};
+ bR.upd=function(){this.set('run','Corri');this.el.classList.toggle('off',!foot());this.el.classList.toggle('on',foot()&&G.in.run>0);};
+ bE.upd=function(){this.set(eIcon(),eLbl());};
+ bA.upd=function(){this.set(spaceIcon(),spaceLbl());this.el.classList.toggle('on',(G.in.brake>0)||(foot()&&(pl().punchT>0||pl().atkT>0)));};
+ // il joystick resta visibile nel suo posto in basso a sinistra, così si sa dove mettere il pollice
+ var home=$('stickHome'),stick=$('stick');
+ G.stickRest=function(){var r=home.getBoundingClientRect();stick.style.left=r.left+'px';stick.style.top=r.top+'px';
+  $('knob').style.transform='translate(0,0)';stick.classList.remove('on');stick.classList.add('rest');stick.style.display=bar.classList.contains('show')?'block':'none';};
+}else{
+ bar.classList.add('kb');
+ function grp(keys,cls){var g=document.createElement('div');g.className='kg';var ks=document.createElement('div');ks.className='ks';g.appendChild(ks);
+  var l=document.createElement('div');l.className='kl';g.appendChild(l);bar.appendChild(g);
+  var o=add({el:g,lbl:l,caps:[],set:function(t){if(t!==this.t){this.t=t;this.lbl.textContent=t;}}});
+  keys.forEach(function(k){var b=document.createElement(k.code?'button':'div');b.className='kc'+(k.wide?' wide':'')+(k.code?'':' mouse');b.textContent=k.t;ks.appendChild(b);
+   if(k.code)bind(b,k.code,k.hold);o.caps.push({el:b,code:k.code,alt:k.alt});});
+  return o;}
+ var gMove=grp([{t:'W',code:'KeyW',alt:'ArrowUp',hold:1},{t:'A',code:'KeyA',alt:'ArrowLeft',hold:1},{t:'S',code:'KeyS',alt:'ArrowDown',hold:1},{t:'D',code:'KeyD',alt:'ArrowRight',hold:1}]);
+ gMove.upd=function(){this.set(foot()?'Muoviti (o frecce)':'W acceleri · S freni · A/D sterzi');};
+ var gRun=grp([{t:'Maiusc',code:'ShiftLeft',alt:'ShiftRight',hold:1,wide:1}]);
+ gRun.upd=function(){this.set('Corri');this.el.classList.toggle('off',!foot());};
+ var gSp=grp([{t:'Spazio',code:'Space',hold:1,wide:1}]);
+ gSp.upd=function(){this.set(spaceLbl());};
+ var gE=grp([{t:'E',code:'KeyE'}]);gE.upd=function(){this.set(eLbl());};
+ var gQ=grp([{t:'Q',code:'KeyQ'}]);gQ.upd=function(){this.set('Cambia arma');this.el.classList.toggle('off',!foot());};
+ var gM=grp([{t:'\u{1F5B1} trascina'}]);gM.upd=function(){this.set('Gira la camera');};
+ var gEsc=grp([{t:'Esc',code:'Escape'}]);gEsc.upd=function(){this.set('Pausa');};
+ gSp.lit=function(){return G.in.brake>0||(foot()&&(pl().punchT>0||pl().atkT>0));};
+ gRun.lit=function(){return foot()&&G.in.run>0;};
+}
+
+// cosa stai facendo adesso, scritto sopra i comandi
+function doing(){var p=pl(),I=G.in,mv=Math.hypot(I.fwd,I.right)>0.05;
+ if(foot()){if(p.punchT>0||p.atkT>0)return gun()?'Spari':'Colpisci';if(!mv)return 'Fermo';return I.run?'Corri':'Cammini';}
+ var v=vehName(),sp=Math.abs(p.car.sp);
+ if(I.brake)return 'Freni ('+v+')';if(I.fwd<-0.1&&p.car.sp>0.5)return 'Freni ('+v+')';
+ if(I.fwd<-0.1)return 'Retromarcia ('+v+')';if(I.fwd>0.1)return 'Acceleri ('+v+')';return sp>0.5?'Vai in '+v:'Fermo in '+v;}
+
+var shown=null,lastTxt='';
+function show(v){if(v===shown)return;shown=v;bar.classList.toggle('show',v);
+ if(touch){$('stickHome').style.display=v?'block':'none';$('touchUI').style.display=v?'block':'none';G.stickRest();}
+ if(!v){for(var c in held)if(held[c]){held[c]=false;act(c,false);}items.forEach(function(o){(o.caps||[o]).forEach(function(x){x.el.classList.remove('down');});});}
+ layout();}
+function layout(){document.documentElement.style.setProperty('--ctlH',shown?bar.offsetHeight+'px':'0px');if(touch&&shown)G.stickRest();}
+addEventListener('resize',function(){setTimeout(layout,50);});
+addEventListener('orientationchange',function(){setTimeout(layout,250);});
+
+G.updateControls=function(){
+ show(G.running&&!G.paused&&!G.modal);if(!shown)return;
+ for(var i=0;i<items.length;i++){var o=items[i];o.upd();
+  if(o.caps){var any=o.lit&&o.lit();for(var j=0;j<o.caps.length;j++){var c=o.caps[j];if(!c.code)continue;c.el.classList.toggle('on',!!(K[c.code]||(c.alt&&K[c.alt])||any));}}}
+ if(touch)$('stickLbl').textContent=foot()?'Muoviti':'Guida';
+ var t=doing();if(t!==lastTxt){lastTxt=t;state.innerHTML='Ora: <b></b>';state.lastChild.textContent=t;}};
+var hud=G.updateHUD;G.updateHUD=function(dt){hud(dt);G.updateControls();};
+var sm=G.showMenu;G.showMenu=function(a,b){sm(a,b);show(false);};
 })();
 
 // Negozi, armeria, rapine, vestiti: punti di interesse (POI) sulla mappa
