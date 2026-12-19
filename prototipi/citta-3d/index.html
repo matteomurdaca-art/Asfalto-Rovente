@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial
 #stars{font-size:22px;letter-spacing:2px}
 #speed{font-size:16px;margin-top:2px}
 #mission{position:fixed;left:50%;top:8px;transform:translateX(-50%);max-width:44vw;text-align:center;font-size:14px;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px;pointer-events:none}
+#mission.low{left:10px;transform:none;text-align:left;max-width:calc(100vw - 20px);box-sizing:border-box}
+@media (pointer:coarse){#mission.low{max-width:calc(100vw - 148px)}}
 #msg{position:fixed;left:50%;top:68px;transform:translateX(-50%);font-size:17px;background:rgba(0,0,0,.65);padding:7px 14px;border-radius:8px;display:none;pointer-events:none;text-align:center;max-width:80vw}
 #topbtn{position:fixed;right:8px;top:8px;display:flex;gap:6px;z-index:5}
 button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e63946;color:#fff;cursor:pointer}
@@ -1054,8 +1056,18 @@ G.updateHUD=function(dt){
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
   var stx=G.storyText&&G.storyText();
   $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
-  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';}
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
+  placeMission();}
 };
+// se lo schermo è stretto e il testo dell'obiettivo finirebbe sotto Indietro/Pausa o sui soldi, va sotto i soldi a sinistra
+function placeMission(){
+ var m=$('mission'),tb=$('topbtn').getBoundingClientRect(),hd=$('hud').getBoundingClientRect(),low=m.classList.contains('low');
+ if(low){m.classList.remove('low');m.style.top='';}
+ var r=m.getBoundingClientRect(),hit=r.right>tb.left-6||r.left<hd.right+6;
+ if(hit){m.classList.add('low');m.style.top=Math.round(hd.bottom+6)+'px';}
+ // i messaggi vanno sotto l'obiettivo (e sotto la minimappa, se è in alto) per non coprirli
+ var mn=$('mini').getBoundingClientRect(),y=hit?m.getBoundingClientRect().bottom:0;if(hit&&mn.top<200)y=Math.max(y,mn.bottom);
+ $('msg').style.top=hit?Math.round(y+6)+'px':'';}
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
 G.drawMini=function(){
