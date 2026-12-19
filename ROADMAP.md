@@ -25,6 +25,9 @@
 - [x] Rapine: market, gioielleria, banca
 - [x] Storia "Famiglia Ferrante": 8 capitoli con dialoghi, pizzo, furgone blindato, colpo in banca
 - [x] Installabile sul telefono (PWA) e pubblicabile da `docs/`
+- [x] Briefing del boss a inizio livello: Don Aurelio in poltrona con gatto, whisky e sigaro, testo che scorre in una vignetta
+- [x] Livello 1 "Il giro dei market": rapinare i 5 market (Alfa, Beta, Gamma, Delta, Omega) e portare i soldi al boss
+- [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 
 ## Dopo il prototipo

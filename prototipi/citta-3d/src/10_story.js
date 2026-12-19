@@ -1,60 +1,82 @@
-// Storia: la Famiglia Ferrante (capitoli a missioni)
+// Storia: la Famiglia Ferrante (livelli a missioni, ognuno aperto dal briefing del boss)
 (function(){
 var $=function(i){return document.getElementById(i);};
 var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null};
 function P(id){return G.poiById[id];}
 function say(who,txt){return{t:'say',who:who,txt:txt};}
 function go(to,txt,o){o=o||{};return{t:'goto',to:to,txt:txt,r:o.r||5,veh:o.veh||'any',time:o.time||0,pay:o.pay||0};}
+// Ogni livello si apre con il briefing del boss (brief), mostrato in una schermata a parte.
 var CH=[
-{title:'Il Bar di Salvo',retry:2,steps:[
- say('Salvo','Quindi sei tu quell{o|a} che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
- say('Salvo','Prima prova: prendi un veicolo qui fuori e portalo al garage della Famiglia. Senza fare danni, se ci riesci.'),
- {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto o bici)'},
- go('garage','Porta il veicolo al GARAGE FERRANTE (cerchio grigio)',{r:7,veh:'veh'}),
- {t:'give',money:150},
- say('Salvo','Hai le mani buone. Resta nei paraggi: ho altro per te.')]},
-{title:'Il pizzo',retry:1,steps:[
- say('Salvo (telefono)','Giro del pizzo. Tre negozi della zona ci devono la busta settimanale. Passa a ritirarla. Sii gentile... ma non troppo.'),
- go('m1','Ritira la busta: MINIMARKET 24',{r:4,pay:100}),
- go('m2','Ritira la busta: MARKET SOLE',{r:4,pay:100}),
- go('m3','Ritira la busta: ALIMENTARI ROSA',{r:4,pay:100}),
+{title:'Il giro dei market',retry:1,brief:[
+ 'Entra, entra. Chiudi la porta, che il fumo deve restare qui dentro. E non sederti su quella poltrona: è di Duchessa. Lei in questa casa c\'era prima di te, e ci sarà anche dopo.',
+ 'Mi hanno parlato di te. Dicono che hai le mani svelte e la lingua corta. Bene: la prima qualità mi serve, la seconda mi serve di più.',
+ 'Io sono Aurelio Ferrante. Da trent\'anni in questa città la gente dorme tranquilla perché io decido che può farlo. È un servizio. E i servizi, {ragazzo|ragazza}, si pagano.',
+ 'Cinque negozianti se ne sono dimenticati. Il MARKET ALFA, il BETA, il GAMMA, il DELTA e l\'OMEGA. Mesi senza una busta, e la settimana scorsa uno di loro ha perfino riso, quando ha sentito il mio nome.',
+ 'Non voglio sangue: il sangue sporca i tappeti e porta i giornalisti. Voglio che capiscano. Prendi questa mazza. Entri, la fai vedere, apri la cassa e prendi tutto. Una cassa vuota spiega le cose meglio di cento parole.',
+ 'I market li trovi segnati sulla mappa, l\'ordine lo scegli tu. La polizia si farà viva: tu sii più svelt{o|a} di lei.',
+ 'Quando li avrai visitati tutti, torni qui al Bar Sciarra e mi porti ogni centesimo. Ogni centesimo. Poi io ti darò la tua parte, perché chi è leale con me non resta mai a mani vuote.'],
+ accept:'Accetta il lavoro',steps:[
+ {t:'give',weapon:'mazza'},
+ {t:'robAll',type:'market'},
+ go('bar','Porta i soldi a Don Aurelio, al BAR SCIARRA (cerchio arancione)',{r:5,veh:'foot'}),
+ {t:'handover',cut:0.3},
+ say('Don Aurelio','Conto giusto. Hai mani svelte e la bocca chiusa: due qualità rare. Salvo, il mio uomo, ti chiamerà presto.')]},
+{title:'Il pizzo',retry:0,brief:[
+ 'Duchessa ti saluta. Io pure: la tua visita ai market ha fatto più rumore di quanto speravo.',
+ 'L\'ALFA, il BETA e il GAMMA mi hanno fatto sapere che da questa settimana pagheranno puntuali. Hanno capito che la protezione costa meno di una vetrina nuova.',
+ 'Passa a ritirare le buste e portale a Salvo, al bar. Sii gentile, sorridi pure... ma fa\' in modo che il sorriso metta un po\' di paura.'],steps:[
+ go('m1','Ritira la busta: MARKET ALFA',{r:4,pay:100}),
+ go('m2','Ritira la busta: MARKET BETA',{r:4,pay:100}),
+ go('m3','Ritira la busta: MARKET GAMMA',{r:4,pay:100}),
  go('bar','Porta le buste a Salvo, al bar',{r:5,pay:200}),
  say('Salvo','Ti sei fatt{o|a} notare dalle persone giuste. Vai così.')]},
-{title:'Un ferro per Salvo',retry:2,steps:[
- say('Salvo','Per strada i pugni non bastano. Ti anticipo 600 dollari: vai da Toni, l\'armiere, e comprati una pistola.'),
+{title:'Un ferro vero',retry:1,brief:[
+ 'Una mazza va bene per le casse. Ma per strada ci sono uomini che non si spaventano davanti a un pezzo di legno.',
+ 'Ti anticipo 600 dollari. Vai da Toni, l\'armiere: è un vecchio amico e non fa domande. Comprati una pistola.',
+ 'E ricorda: un\'arma è come un buon sigaro. Si tira fuori solo quando serve, e mai per farsi guardare.'],steps:[
  {t:'give',money:600},
  go('armi','Vai all\'ARMERIA TONI (cerchio rosso)',{r:4,veh:'foot'}),
  {t:'buy',what:'pistola',txt:'Compra la pistola da Toni (E nel cerchio)'},
  say('Toni','Ricorda: sparare attira la polizia. Q cambia arma, Spazio spara e la camera è la tua mira. Non sprecare i colpi.')]},
-{title:'Il debito di Gino',retry:1,steps:[
- say('Salvo','Gino il Cane ci deve dei soldi e se ne vanta. Lo trovi vicino alla gioielleria. Fagli capire come funziona. Poi sparisci.'),
+{title:'Il debito di Gino',retry:0,brief:[
+ 'Gino il Cane. Gli ho prestato dei soldi quando nessuno gli avrebbe dato nemmeno un caffè. Ora non paga, e va in giro a dire che Ferrante è diventato vecchio.',
+ 'Lo trovi vicino alla gioielleria, a fare il galletto. Fagli capire come funzionano le cose in questa città.',
+ 'Poi sparisci, semina la polizia e torna al garage. Io non ti ho mandato, e tu non mi hai mai visto.'],steps:[
  {t:'kill',near:'gioi',name:'Gino il Cane',txt:'Trova e ferma Gino il Cane (punto rosso)'},
  {t:'clean',txt:'Sparisci: semina la polizia'},
  go('garage','Torna al GARAGE FERRANTE',{r:7,pay:600}),
  say('Salvo','Pulito. Don Aurelio ha sentito il tuo nome.')]},
-{title:'Colpo al market',retry:1,steps:[
- say('Salvo','Il MARKET SOLE paga i nostri rivali. Entraci con l\'arma in mano e svuota la cassa. Poi nascondi tutto al garage.'),
- {t:'rob',poi:'m2',txt:'Rapina il MARKET SOLE: arma in mano, premi E nel cerchio'},
+{title:'Oro sporco',retry:0,brief:[
+ 'Sai cosa c\'è dietro le vetrine di GIOIELLI ORO? I soldi dei nostri rivali, lavati e stirati come camicie.',
+ 'Entraci con l\'arma in mano e svuota la cassaforte. Non è un furto: è restituire l\'ordine naturale delle cose.',
+ 'Poi semina la polizia e nascondi tutto al garage. E stavolta, niente regali ai commessi.'],steps:[
+ {t:'rob',poi:'gioi',txt:'Rapina GIOIELLI ORO: arma in mano, premi E nel cerchio'},
  {t:'clean',txt:'Scappa e semina la polizia'},
  go('garage','Nasconditi al GARAGE FERRANTE',{r:7,pay:300}),
  say('Salvo','Ti sei tenut{o|a} la cassa, ma hai mandato un bel messaggio.')]},
-{title:'Il furgone blindato',retry:1,steps:[
- say('Salvo','Ogni settimana un blindato porta i soldi in banca. Ti segno il furgone sulla mappa. Fermalo: auto addosso o colpi, scegli tu.'),
+{title:'Il furgone blindato',retry:0,brief:[
+ 'Ogni giovedì un furgone blindato attraversa la città e porta in banca i soldi di gente che non conosco. Questa settimana li porterà a me.',
+ 'Te lo segno sulla mappa. Fermalo come preferisci: un\'auto addosso o qualche colpo ben piazzato. Basta che si fermi.',
+ 'Prendi i sacchi e portali al garage. E non contarli per strada: i soldi contati in fretta portano sfortuna.'],steps:[
  {t:'van',txt:'Ferma il furgone blindato (punto rosso): speronalo o sparagli'},
  {t:'loot',txt:'Prendi i sacchi dal furgone fermo'},
  {t:'clean',txt:'Scappa: semina la polizia'},
  go('garage','Porta i soldi al GARAGE FERRANTE',{r:7,pay:1000}),
  say('Salvo','Un bel colpo. Don Aurelio sorride, e non sorride mai.')]},
-{title:'La soffiata',retry:2,steps:[
- say('Salvo (urgente)','I fratelli di Gino sanno di te e la polizia è stata avvisata. Portami questo pacco al bar. Hai 110 secondi, buona fortuna.'),
+{title:'La soffiata',retry:0,brief:[
+ 'Qualcuno ha parlato. I fratelli di Gino sanno chi sei, e la polizia ha ricevuto una telefonata molto dettagliata.',
+ 'C\'è un pacco che deve arrivare al bar, e deve arrivarci adesso. Hai 110 secondi.',
+ 'Non farmi pentire di averti scelt{o|a}. Duchessa odia i cambi di programma, e io odio vederla nervosa.'],steps:[
  {t:'getcar',txt:'Prendi un veicolo, in fretta!'},
  {t:'wanted',n:2},
  go('bar','Porta il pacco al BAR SCIARRA prima che scada il tempo',{r:6,time:110}),
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:800},
  say('Salvo','Respira. Ora Don Aurelio vuole parlarti di persona.')]},
-{title:'Il colpo grosso',retry:2,steps:[
- say('Don Aurelio','{Ragazzo|Ragazza}. La Banca del Lago. Il blindato era solo l\'antipasto. Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500.'),
+{title:'Il colpo grosso',retry:1,brief:[
+ '{Ragazzo|Ragazza}. Siediti, stavolta puoi. Duchessa ha deciso che sei dei nostri, e lei non sbaglia mai.',
+ 'La Banca del Lago. Il blindato era solo l\'antipasto: dentro quel caveau c\'è la pensione di metà dei miei nemici.',
+ 'Ti serve un fucile, ecco 1500 dollari. Toni sa già tutto. Fai il colpo e da domani in questa città nessuno ti chiederà più chi sei.'],steps:[
  {t:'give',money:1500},
  {t:'buy',what:'fucile',txt:'Compra il fucile a pompa da Toni (ARMERIA TONI)'},
  go('banca','Raggiungi la BANCA DEL LAGO (cerchio arancione)',{r:5,veh:'any'}),
@@ -62,14 +84,19 @@ var CH=[
  go('garage','FUGGI! Raggiungi il GARAGE FERRANTE',{r:7}),
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:5000},
- say('Don Aurelio','Benvenuto in Famiglia.'),
+ say('Don Aurelio','Benvenut{o|a} in Famiglia.'),
  say('Salvo','Per ora i capitoli finiscono qui. La città è tua: rapine, consegne e guai. Altre missioni arriveranno.')]}];
 G.STORY=CH;
+function markets(type){return G.pois.filter(function(p){return p.type===(type||'market');});}
+function nextMarket(){var pl=G.pl,best=null,bd=1e9;markets(S.cur&&S.cur.type).forEach(function(p){if(S.robbed[p.id])return;var d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<bd){bd=d;best=p;}});return best;}
+S.robbed={};S.loot=0;
+G.storyRobbed=function(p){return S.active&&S.cur&&S.cur.t==='robAll'&&!!S.robbed[p.id];};
 function target(){
  var st=S.cur;if(!st)return null;
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return{x:q.x,z:q.z};}
  if(st.t==='buy')return{x:P('armi').x,z:P('armi').z};
  if(st.t==='rob')return{x:P(st.poi).x,z:P(st.poi).z};
+ if(st.t==='robAll'){var n=nextMarket();return n?{x:n.x,z:n.z}:null;}
  if(st.t==='kill'&&S.target)return{x:S.target.x,z:S.target.z,red:true};
  if(st.t==='van'&&S.van)return{x:S.van.x,z:S.van.z,red:true};
  if(st.t==='loot'&&S.lootPos)return{x:S.lootPos.x,z:S.lootPos.z};
@@ -80,9 +107,10 @@ G.storyTarget=function(){
  return S.active?target():null;};
 G.storyText=function(){
  if(S.done)return null;
- if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione) e parla con Salvo — oppure fai consegne al punto giallo':null;
- var st=S.cur;if(!st)return null;var tx=st.txt||'';if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
- return 'Cap.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
+ if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione), il boss ha un lavoro per te — oppure fai consegne al punto giallo':null;
+ var st=S.cur;if(!st)return null;var tx=st.txt||'';
+ if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
+ return 'Liv.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
 // dialogo
 G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=G.gtxt?G.gtxt(txt):txt;S.dlgCb=cb;};
 function dlgNext(){if($('dlg').style.display==='none')return;$('dlg').style.display='none';G.modal=false;var cb=S.dlgCb;S.dlgCb=null;if(cb)cb();}
@@ -102,7 +130,11 @@ function cleanup(){
 function beginStep(st){
  S.cur=st;S.t=0;
  if(st.t==='say'){G.say(st.who,st.txt,advance);return;}
- if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}advance();return;}
+ if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}
+  if(st.weapon){pl.weapons[st.weapon]=true;G.selectWeapon(st.weapon);G.msg('Don Aurelio ti ha dato: '+st.weapon,2.5);}advance();return;}
+ if(st.t==='robAll'){markets(st.type).forEach(function(p){if(!S.robbed[p.id])p.cool=0;});if(allRobbed())advance();return;}
+ if(st.t==='handover'){var pl2=G.pl,giv=Math.min(pl2.money,S.loot),cut=Math.round(S.loot*st.cut/10)*10;pl2.money+=cut-giv;
+  G.msg('Consegni $'+giv+' a Don Aurelio. La tua parte: $'+cut,4);S.loot=0;advance();return;}
  if(st.t==='wanted'){G.pl.crimeCool=0;G.crime(st.n,'La polizia ti sta cercando!');G.pl.wanted=Math.max(G.pl.wanted,st.n);G.pl.lastCrime=G.t;advance();return;}
  if(st.t==='goto'){S.timeLeft=st.time||0;return;}
  if(st.t==='rob'){var p=P(st.poi);p.cool=0;return;}
@@ -118,21 +150,26 @@ function advance(){
  S.step++;var ch=CH[S.idx];
  if(S.step>=ch.steps.length){chapterDone();return;}
  beginStep(ch.steps[S.step]);}
-function startChapter(i){S.idx=i;S.active=true;S.step=-1;cleanup();advance();}
+function allRobbed(){var st=S.cur;return markets(st&&st.type).every(function(p){return S.robbed[p.id];});}
+function startChapter(i){S.idx=i;S.active=true;S.step=-1;S.robbed={};S.loot=0;cleanup();var ch=CH[i];
+ if(ch.brief&&G.showBrief)G.showBrief({level:'LIVELLO '+(i+1),title:ch.title,lines:ch.brief,accept:ch.accept},advance);else advance();}
 function chapterDone(){
  cleanup();S.cur=null;S.active=false;S.idx++;G.msg('Capitolo completato!',3);
  if(S.idx>=CH.length){S.done=true;S.idx=CH.length;return;}
  startChapter(S.idx);}
 function fail(why){
- if(!S.active)return;G.msg(why,3.5);var ch=CH[S.idx];cleanup();S.step=Math.max(-1,(ch.retry||1)-1)-0;
- // riparte dal passo indicato (dopo i dialoghi)
+ if(!S.active)return;G.msg(why,3.5);var ch=CH[S.idx];cleanup();
+ // riparte dal passo indicato (il briefing non si ripete; i market già rapinati restano tali)
  S.step=(ch.retry||0)-1;advance();}
 G.onDie=function(){if(S.active)fail('Missione fallita: riprova il capitolo');};
 G.storyTalk=function(p){
- if(S.done){G.say('Salvo','Sei dei nostri, ormai. Goditi la città.');return;}
- if(S.active){G.say('Salvo','Hai già un lavoro da finire. Pensa a quello, poi ne riparliamo.');return;}
+ if(S.done){G.say('Don Aurelio','Sei dei nostri, ormai. Goditi la città.');return;}
+ if(S.active){G.say('Don Aurelio','Hai già un lavoro da finire. Pensa a quello, poi ne riparliamo.');return;}
  startChapter(S.idx);};
-G.onRob=function(p){var st=S.cur;if(S.active&&st&&st.t==='rob'&&st.poi===p.id)advance();};
+G.onRob=function(p,amt){var st=S.cur;if(!S.active||!st)return;
+ if(st.t==='rob'&&st.poi===p.id){advance();return;}
+ if(st.t==='robAll'&&p.type===(st.type||'market')&&!S.robbed[p.id]){S.robbed[p.id]=true;S.loot+=amt||0;
+  if(allRobbed()){G.msg('Tutti i market rapinati! Porta i soldi al boss.',3.5);advance();}}};
 G.onPedDown=function(p){if(S.active&&S.cur&&S.cur.t==='kill'&&p===S.target){G.msg('Fatto.',2);advance();}};
 G.onCarDown=function(c){if(S.active&&S.cur&&S.cur.t==='van'&&c===S.van){G.msg('Il furgone è fermo!',2.5);advance();}};
 function inVeh(){return G.pl.mode==='car';}
