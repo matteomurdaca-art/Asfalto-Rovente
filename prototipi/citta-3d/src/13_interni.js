@@ -12,7 +12,7 @@ var ROB={market:{min:150,max:400,w:2},gioielleria:{min:600,max:1000,w:3},banca:{
 G.ROB=ROB;
 // probabilità dei caratteri [remissivo, scappa, reattivo]
 var ODDS={market:[.45,.3,.25],gioielleria:[.35,.3,.35],banca:[.3,.2,.5],farmacia:[.5,.3,.2],tabacchi:[.4,.25,.35]};
-var FOE={market:{hp:130,dmg:14,who:'Il cassiere'},gioielleria:{hp:140,dmg:16,who:'Il gioielliere'},banca:{hp:170,dmg:20,who:'La guardia'},farmacia:{hp:120,dmg:12,who:'Il farmacista'},tabacchi:{hp:140,dmg:15,who:'Il tabaccaio'}};
+var FOE={market:{hp:130,dmg:10,who:'Il cassiere'},gioielleria:{hp:140,dmg:12,who:'Il gioielliere'},banca:{hp:170,dmg:16,who:'La guardia'},farmacia:{hp:120,dmg:9,who:'Il farmacista'},tabacchi:{hp:140,dmg:11,who:'Il tabaccaio'}};
 var PDMG={pugni:22,mazza:40,pistola:48,fucile:95};
 var LINES={
  remissivo:['Ok, ok! Prendi tutto, non farmi male!','Calma... la cassa è aperta, prendi i soldi!','Non sparare! Ho famiglia!'],
