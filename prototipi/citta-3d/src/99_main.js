@@ -71,12 +71,14 @@ var last=performance.now(),acc=0,saveT=0;
 function frame(now){
  var dt=Math.min(0.05,(now-last)/1000);last=now;
  try{
-  if(built&&G.running&&!G.paused&&!G.modal){
+  if(built&&G.running&&!G.paused&&!G.modal&&G.inside){G.t+=dt;G.pollInput();G.updateInterior(dt);}
+  else if(built&&G.running&&!G.paused&&!G.modal){
    G.t+=dt;G.pollInput();G.updateLights();G.updatePlayer(dt);G.updateWeapons(dt);G.updateWorld2(dt);G.updateStory(dt);G.updateCars(dt);G.updatePeds(dt);G.updateContacts(dt);G.updateMission(dt);
    if(G.aiCount<20&&Math.random()<dt*2)G.spawnAI();
    saveT+=dt;if(saveT>10){saveT=0;G.save();}
   }
-  if(built&&!(G.brief&&G.brief.open)){
+  if(built&&G.inside&&G.running){G.updateHUD(dt);G.renderInterior(renderer);}
+  else if(built&&!(G.brief&&G.brief.open)){
    if(G.running){G.updateCamera(dt);G.updateHUD(dt);G.drawMini();}
    else{G.camera.position.set(Math.cos(now/9000)*90,45,Math.sin(now/9000)*90);G.camera.lookAt(0,5,0);}
    G.sky.position.copy(camera.position);

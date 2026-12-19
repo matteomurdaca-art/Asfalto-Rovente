@@ -26,9 +26,11 @@ var DEF=[
  {id:'m5',type:'market',name:'MARKET OMEGA',bi:5,bj:4,side:'W',off:-10,col:0x7dff6b},
  {id:'gioi',type:'gioielleria',name:'GIOIELLI ORO',bi:2,bj:4,side:'W',off:6,col:0xc86bff},
  {id:'banca',type:'banca',name:'BANCA DEL LAGO',bi:4,bj:4,side:'N',off:0,col:0xffa500},
- {id:'garage',type:'garage',name:'GARAGE FERRANTE',bi:4,bj:2,side:'E',off:0,col:0xb0b0b0}];
-var ROB={market:{min:150,max:400,w:2,t:2.5},gioielleria:{min:600,max:1000,w:3,t:4},banca:{min:2500,max:4000,w:4,t:6}};
-var HINT={bar:'Parla con il boss',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Rapina (arma in mano)',gioielleria:'Rapina (arma in mano)',banca:'Rapina (arma in mano)',garage:'Garage della Famiglia'};
+ {id:'garage',type:'garage',name:'GARAGE FERRANTE',bi:4,bj:2,side:'E',off:0,col:0xb0b0b0},
+ {id:'farm',type:'farmacia',name:'FARMACIA SAN ROCCO',bi:0,bj:2,side:'E',off:4,col:0x3bff8a},
+ {id:'tabac',type:'tabacchi',name:'TABACCHI N.7',bi:3,bj:1,side:'S',off:6,col:0x5fa8ff}];
+var ROB={market:{min:150,max:400,w:2,t:2.5},gioielleria:{min:600,max:1000,w:3,t:4},banca:{min:2500,max:4000,w:4,t:6},farmacia:{min:250,max:550,w:2,t:3},tabacchi:{min:180,max:420,w:2,t:3}};
+var HINT={bar:'Parla con il boss',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Entra e rapina',gioielleria:'Entra e rapina',banca:'Entra e rapina',farmacia:'Entra e rapina',tabacchi:'Entra e rapina',garage:'Garage della Famiglia'};
 G.pois=[];G.poiById={};
 function signTex(text,col){
  var c=document.createElement('canvas');c.width=512;c.height=160;var x=c.getContext('2d');
@@ -82,8 +84,9 @@ G.usePoi=function(p){
  if(p.type==='garage'){G.msg('Il garage della Famiglia. Qui lasci le auto "calde".',2.5);return;}
  var r=ROB[p.type];if(!r)return;
  if(G.storyBlocksRob&&G.storyBlocksRob(p))return;
- if(pl.weapon==='pugni'){G.msg('Per rapinare serve un\'arma in mano (premi Q o il tasto Arma)',2.5);return;}
  if(G.t<p.cool){G.msg('Qui hai già preso tutto. Torna più tardi.',2.5);return;}
+ // la rapina si fa dentro il locale (13_interni.js): cassiere remissivo, che scappa o che reagisce
+ if(G.enterLocale){G.enterLocale(p);return;}
  if(G.rob)return;
  G.rob={p:p,t:r.t,r:r};G.crime(0,'');pl.crimeCool=0;G.crime(1,'Rapina in corso! Resta nel cerchio');G.scarePeds(p.x,p.z,35);};
 function updateRob(dt){
