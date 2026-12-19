@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Da decidere
-- [ ] Nome del progetto
+- [x] Nome del progetto: Asfalto Rovente
 - [ ] Ambientazione e tono definitivi
 - [ ] Nome GitHub di Stefano per l'invito
 - [ ] Creazione del repository su GitHub (serve collegare GitHub a claude.ai)

@@ -7,3 +7,4 @@
 - Three.js preso da npm e tenuto nel progetto, non da CDN, per funzionare anche offline.
 - Il gioco si costruisce da moduli in `src/` con `build.py`, che produce un unico `index.html` con Three.js incorporato (necessario per aprirlo dal file manager del telefono).
 - Città a griglia 6x6 isolati: la struttura (strade, corsie, semafori) è pensata per far crescere traffico e missioni.
+- Nome del gioco: Asfalto Rovente (scelto il 19 dicembre 2026). Da controllare la disponibilità su itch.io prima di pubblicare.

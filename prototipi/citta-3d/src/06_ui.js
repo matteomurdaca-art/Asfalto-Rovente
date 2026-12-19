@@ -50,7 +50,7 @@ G.loadSave=function(){try{var s=localStorage.getItem(SK);return s?JSON.parse(s):
 // menu
 G.showMenu=function(mode,extra){
  var m=$('menu');m.style.display='flex';var save=G.loadSave();
- $('mTitle').textContent=mode==='pause'?'Pausa':mode==='dead'?'Arrestato!':'Città 3D - prototipo';
+ $('mTitle').textContent=mode==='pause'?'Pausa':mode==='dead'?'Arrestato!':'Asfalto Rovente';
  $('mSub').textContent=mode==='dead'?'La polizia ti ha fermato. Hai perso $'+extra+'.':mode==='pause'?'Il gioco è fermo.':'Gioco per adulti, violenza stilizzata. Nomi e grafiche originali.';
  $('bResume').style.display=mode==='pause'?'block':'none';
  $('bCont').style.display=(mode==='main'&&save)?'block':'none';

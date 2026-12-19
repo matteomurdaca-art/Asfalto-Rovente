@@ -1,7 +1,7 @@
-# Progetto adulto condiviso
+# Asfalto Rovente
 
 Repository privato di Matteo e Stefano per un gioco per adulti, separato dai giochi di Tom.
-Il nome del progetto è ancora da decidere: finché non c'è, la cartella e il repository si chiamano così.
+Nome scelto da Matteo e Stefano: **Asfalto Rovente** (dicembre 2026).
 
 ## Obiettivo
 Un gioco in 3D in terza persona, in una città originale, con auto, pedoni e polizia. Il tono è adulto e la violenza è stilizzata: i pedoni cadono, non c'è sangue né dettagli realistici.
