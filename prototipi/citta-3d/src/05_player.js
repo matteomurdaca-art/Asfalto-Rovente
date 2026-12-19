@@ -8,7 +8,7 @@ G.crime=function(n,text){
  if(pl.crimeCool<=0){pl.wanted=Math.min(5,pl.wanted+n);pl.crimeCool=2;}
  if(text)G.msg(text,2.5);};
 G.initPlayer=function(){
- var pm=G.makePerson({skin:0xd9a37c,shirt:0xc1121f,pants:0x1b1b1b,hair:0x111111});
+ var pm=G.makeHero({gender:G.pl.gender,style:G.pl.style});
  G.pl.model=pm;G.scene.add(pm.g);};
 G.freeSpot=function(x,z,r){r=r||0.5;
  if(!G.hitStatic(x,z,r))return [x,z];

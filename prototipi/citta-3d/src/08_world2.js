@@ -3,7 +3,7 @@
 var $=function(i){return document.getElementById(i);};
 var HH=G.HH;
 G.OUTFITS=[
- {n:'Classico rosso',shirt:0xc1121f,pants:0x1b1b1b,p:0},{n:'Giacca nera',shirt:0x151515,pants:0x1b1b1b,p:120},
+ {n:'Stile di partenza',shirt:0,pants:0,p:0},{n:'Giacca nera',shirt:0x151515,pants:0x1b1b1b,p:120},
  {n:'Completo grigio',shirt:0x6b7280,pants:0x4b5563,p:200},{n:'Camicia bianca',shirt:0xf1f1f1,pants:0x2b2d42,p:150},
  {n:'Mimetica',shirt:0x4b5d3a,pants:0x3b4a2c,p:180},{n:'Tuta blu',shirt:0x1d4e89,pants:0x1d4e89,p:100},
  {n:'Camicia hawaii',shirt:0xff7b00,pants:0xf4e9c8,p:130},{n:'Smoking',shirt:0x0b0b0f,pants:0x0b0b0f,p:400}];
@@ -11,12 +11,12 @@ G.pl.outfit=0;G.pl.owned=[0];
 G.applyOutfit=function(){
  var pl=G.pl,o=G.OUTFITS[pl.outfit]||G.OUTFITS[0],old=pl.model.g,vis=old.visible;
  G.scene.remove(old);
- var pm=G.makePerson({skin:0xd9a37c,shirt:o.shirt,pants:o.pants,hair:0x111111});
+ var pm=G.makeHero({gender:pl.gender,style:pl.style,shirt:o.shirt,pants:o.pants});
  pm.g.visible=vis;pm.g.position.copy(old.position);pm.g.rotation.y=old.rotation.y;
  pl.model=pm;G.scene.add(pm.g);if(G.refreshWeaponMesh)G.refreshWeaponMesh();};
 var DEF=[
  {id:'bar',type:'bar',name:'BAR SCIARRA',bi:3,bj:3,side:'W',off:0,col:0xff8a3b},
- {id:'moda1',type:'abiti',name:'MODA UOMO',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
+ {id:'moda1',type:'abiti',name:'MODA UOMO DONNA',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
  {id:'moda2',type:'abiti',name:'VESTITI & CO',bi:1,bj:4,side:'S',off:8,col:0x3bd1ff},
  {id:'armi',type:'armeria',name:'ARMERIA TONI',bi:4,bj:3,side:'W',off:0,col:0xff3b3b},
  {id:'m1',type:'market',name:'MINIMARKET 24',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},
