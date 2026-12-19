@@ -68,6 +68,7 @@ G.spawnPeds=function(n){
   var pp=G.makePerson(pedLook());
   var cur={bi:Math.floor(Math.random()*G.N),bj:Math.floor(Math.random()*G.N),sx:Math.random()<.5?-1:1,sz:Math.random()<.5?-1:1};
   var p={p:pp,cur:cur,prev:null,nxt:null,t:Math.random(),sp:G.rrand(1.3,1.9),off:G.rrand(-.5,.5),down:0,scare:0,x:0,z:0,a:0,vis:true};
+  if(G.pedCarattere)G.pedCarattere(p);
   p.nxt=chooseNext(p);setSeg(p);G.scene.add(pp.g);G.peds.push(p);}
 };
 G.updatePeds=function(dt){
@@ -76,14 +77,20 @@ G.updatePeds=function(dt){
   if(p.down>0){p.down-=dt;var q=Math.min(1,(4-p.down)*4);if(p.down<1)q=p.down;g.rotation.x=-Math.PI/2*Math.max(0,Math.min(1,q));g.position.y=0.15*g.rotation.x/-1.57;
    if(p.down<=0){g.rotation.x=0;g.position.y=0;}continue;}
   if(p.static){var q2=Math.hypot(p.x-pl.x,p.z-pl.z);g.visible=q2<130;if(g.visible){g.position.set(p.x,0,p.z);g.rotation.y=p.a;G.animPerson(p.p,0,dt,0);}continue;}
+  if(G.pedMood&&G.pedMood(p,dt))continue; // carattere: rissa, fuga a vuoto, ritorno sul marciapiede
   if(p.scare>0)p.scare-=dt;
-  var spd=p.scare>0?5.5:p.sp;p.t+=spd*dt/p.len;
+  var spd=p.scare>0?(p.tipo==='spaventato'?7:5.5):p.sp;p.t+=spd*dt/p.len;
   if(p.t>=1){p.prev=p.cur;p.cur=p.nxt;p.nxt=chooseNext(p);setSeg(p);p.t-=1;}
   p.x=p.ax+(p.bx-p.ax)*p.t-p.dz*p.off;p.z=p.az+(p.bz-p.az)*p.t+p.dx*p.off;
   var want=Math.atan2(p.dx,p.dz);p.a+=G.wrap(want-p.a)*Math.min(1,dt*10);
   var ddx=p.x-pl.x,ddz=p.z-pl.z,d2=ddx*ddx+ddz*ddz;p.vis=d2<110*110;g.visible=p.vis;
-  if(p.vis){g.position.set(p.x,0,p.z);g.rotation.y=p.a;G.animPerson(p.p,spd,dt,0);}
+  if(p.vis){g.position.set(p.x,0,p.z);g.rotation.y=p.a;G.animPerson(p.p,spd,dt,0);if(G.pedPose)G.pedPose(p);}
  }};
+// riporta un pedone sulla rete dei marciapiedi partendo dal punto in cui si trova
+G.pedRejoin=function(p){
+ var bi=Math.max(0,Math.min(G.N-1,Math.round((p.x+G.HALF)/G.P-.5))),bj=Math.max(0,Math.min(G.N-1,Math.round((p.z+G.HALF)/G.P-.5)));
+ p.cur={bi:bi,bj:bj,sx:p.x<G.blockC(bi)?-1:1,sz:p.z<G.blockC(bj)?-1:1};p.prev=null;p.nxt=chooseNext(p);setSeg(p);p.t=0;
+ var A=G.pedPos(p.cur);return[A[0]-p.dz*p.off,A[1]+p.dx*p.off];};
 G.scarePeds=function(x,z,r){for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(Math.hypot(p.x-x,p.z-z)<r)p.scare=6;}};
 // ---------- auto ----------
 var carCols=[0x7a0e14,0x1d2a3e,0xd9d4c2,0x1c1d22,0x2f3e34,0x5c6066,0x4a2a22,0xa8955e,0x3a2a44,0x111114,0xb9b9b4,0x9e1b1b];
