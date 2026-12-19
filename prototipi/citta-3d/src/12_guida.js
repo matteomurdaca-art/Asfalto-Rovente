@@ -24,12 +24,15 @@ function updMarker(){
  var W=innerWidth,H=innerHeight,ctl=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ctlH'))||0;
  var x=(v3.x+1)/2*W,y=(1-v3.y)/2*H,behind=v3.z>1;
  if(behind){x=W-x;y=H-y;}
- var mi=$('mission').getBoundingClientRect(),mL=70,mR=W-70,mT=Math.max(110,mi.bottom+46),mB=H-ctl-(G.coarse?40:90),off=behind||x<mL||x>mR||y<mT||y>mB;
+ var mi=$('mission').getBoundingClientRect(),mL=70,mR=W-70,mT=Math.max(110,mi.bottom+(H<500?30:46)),mB=Math.max(H-ctl-(G.coarse?28:90),mT+10),off=behind||x<mL||x>mR||y<mT||y>mB;
  if(off){var cx=W/2,cy=(mT+mB)/2,dx=x-cx,dy=y-cy;if(behind&&Math.abs(dy)<1)dy=1;
   var k=Math.min(Math.abs((dx>0?mR-cx:cx-mL)/(dx||1e-6)),Math.abs((dy>0?mB-cy:cy-mT)/(dy||1e-6)));
-  x=cx+dx*k;y=cy+dy*k;mk.classList.add('edge');mk.classList.toggle('up',dy>0&&Math.abs(dy*k)>=(mB-cy)-1);$('tgtArr').style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
+  x=cx+dx*k;y=cy+dy*k;mk.classList.add('edge');mk.classList.toggle('up',y>H*0.45);$('tgtArr').style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
  else{mk.classList.remove('edge','up');$('tgtArr').style.transform='';}
- mk.style.left=Math.round(x)+'px';mk.style.top=Math.round(y)+'px';}
+ mk.style.left=Math.round(x)+'px';mk.style.top=Math.round(y)+'px';
+ // l'etichetta non deve uscire dallo schermo
+ var lb=$('tgtLbl');lb.style.marginLeft='0px';var r=lb.getBoundingClientRect();
+ if(r.left<6)lb.style.marginLeft=Math.round(6-r.left)+'px';else if(r.right>W-6)lb.style.marginLeft=Math.round(W-6-r.right)+'px';}
 
 // ---- minimappa: linea tratteggiata verso il luogo e anello colorato intorno
 var baseMini=G.drawMiniExtra;

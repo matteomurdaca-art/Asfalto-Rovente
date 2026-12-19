@@ -108,6 +108,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #tgtMk.edge #tgtArr{animation:none;left:-8px;top:-11px;border:11px solid transparent;border-left:20px solid var(--tc);border-right:0;transform-origin:8px 11px}
 #tgtMk.edge #tgtLbl{bottom:auto;top:16px}
 #tgtMk.edge.up #tgtLbl{top:auto;bottom:16px}
+@media (max-height:500px){#tgtLbl{font-size:11px;padding:2px 7px;bottom:13px}#tgtMk.edge.up #tgtLbl{bottom:13px}}
 #tgtMk.boost #tgtLbl{font-size:16px;padding:5px 12px;animation:tgtP .6s ease-in-out infinite alternate}
 @keyframes tgtB{0%,100%{transform:translateY(-4px)}50%{transform:translateY(3px)}}
 @keyframes tgtP{to{box-shadow:0 0 26px var(--tc)}}
