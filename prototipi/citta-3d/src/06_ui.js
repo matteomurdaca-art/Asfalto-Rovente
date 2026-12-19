@@ -25,7 +25,7 @@ function inBtn(t){return t.target&&t.target.closest&&t.target.closest('button');
 document.addEventListener('touchstart',function(e){
  if(!G.running||G.paused)return;
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(inBtn(t))continue;
-  if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
+  if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.classList.add('on');b.classList.remove('rest');b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
   else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};G.cam.hold=true;}}
  e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',function(e){
@@ -34,14 +34,9 @@ document.addEventListener('touchmove',function(e){
   else if(tLook&&t.identifier===tLook.id){G.cam.yaw-=(t.clientX-tLook.x)*0.0065;G.cam.pitch=G.clamp(G.cam.pitch+(t.clientY-tLook.y)*0.0045,0.05,1.25);tLook.x=t.clientX;tLook.y=t.clientY;G.cam.lastDrag=G.t;}}
  e.preventDefault();},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
- if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;$('stick').style.display='none';}
+ if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;if(G.stickRest)G.stickRest();else $('stick').style.display='none';}
  if(tLook&&t.identifier===tLook.id){tLook=null;G.cam.hold=false;}}}
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
-function press(id,fn){var el=$(id);var h=function(e){e.preventDefault();e.stopPropagation();fn(true);};el.addEventListener('touchstart',h,{passive:false});el.addEventListener('mousedown',function(e){e.stopPropagation();fn(true);});
- var up=function(e){fn(false);};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);el.addEventListener('mouseup',up);el.addEventListener('mouseleave',up);}
-press('bE',function(d){if(d&&G.running&&!G.paused)G.useE();});
-press('bW',function(d){if(d&&G.running&&!G.paused&&!G.modal)G.cycleWeapon();});
-press('bA',function(d){if(!G.running||G.paused||G.modal)return;if(G.pl.mode==='car')K.Space=d;else if(d)G.attack();});
 G.pollInput=function(){
  var f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+T.y,r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+T.x;
  var I=G.in;I.fwd=G.clamp(f,-1,1);I.right=G.clamp(r,-1,1);I.run=(K.ShiftLeft||K.ShiftRight||Math.hypot(T.x,T.y)>0.92)?1:0;I.brake=(G.pl.mode==='car'&&K.Space)?1:0;};
@@ -82,8 +77,7 @@ G.updateHUD=function(dt){
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
   var stx=G.storyText&&G.storyText();
   $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
-  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
-  $('bA').textContent=pl.mode==='car'?'Freno':(pl.weapon==='pistola'||pl.weapon==='fucile'?'Spara':'Colpisci');$('bE').textContent=G.eLabel?G.eLabel():'Entra';}
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';}
 };
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
