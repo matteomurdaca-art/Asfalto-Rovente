@@ -6,7 +6,8 @@ three = open(os.path.join(here, 'vendor', 'three.min.js'), encoding='utf-8').rea
 parts = sorted(glob.glob(os.path.join(here, 'src', '[0-9][0-9]_*.js')))
 game = '\n'.join(open(p, encoding='utf-8').read() for p in parts)
 assert '</script' not in three.lower() and '</script' not in game.lower()
-out = tpl.replace('/*THREE*/', three).replace('/*GAME*/', game)
+import time as _t
+out = tpl.replace('/*THREE*/', three).replace('/*GAME*/', game).replace('__BUILD__', _t.strftime('%d/%m %H:%M'))
 open(os.path.join(here, 'index.html'), 'w', encoding='utf-8').write(out)
 print('index.html scritto,', len(out) // 1024, 'KB')
 
