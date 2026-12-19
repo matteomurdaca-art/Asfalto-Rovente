@@ -3,6 +3,7 @@
 var $=function(i){return document.getElementById(i);};
 var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null};
 function P(id){return G.poiById[id];}
+function PT(q){return{x:q.x,z:q.z,name:q.name,col:q.col};}
 function say(who,txt){return{t:'say',who:who,txt:txt};}
 function go(to,txt,o){o=o||{};return{t:'goto',to:to,txt:txt,r:o.r||5,veh:o.veh||'any',time:o.time||0,pay:o.pay||0};}
 // Ogni livello si apre con il briefing del boss (brief), mostrato in una schermata a parte.
@@ -93,17 +94,17 @@ S.robbed={};S.loot=0;
 G.storyRobbed=function(p){return S.active&&S.cur&&S.cur.t==='robAll'&&!!S.robbed[p.id];};
 function target(){
  var st=S.cur;if(!st)return null;
- if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return{x:q.x,z:q.z};}
- if(st.t==='buy')return{x:P('armi').x,z:P('armi').z};
- if(st.t==='rob')return{x:P(st.poi).x,z:P(st.poi).z};
- if(st.t==='robAll'){var n=nextMarket();return n?{x:n.x,z:n.z}:null;}
- if(st.t==='kill'&&S.target)return{x:S.target.x,z:S.target.z,red:true};
- if(st.t==='van'&&S.van)return{x:S.van.x,z:S.van.z,red:true};
- if(st.t==='loot'&&S.lootPos)return{x:S.lootPos.x,z:S.lootPos.z};
+ if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return PT(q);}
+ if(st.t==='buy')return PT(P('armi'));
+ if(st.t==='rob')return PT(P(st.poi));
+ if(st.t==='robAll'){var n=nextMarket();return n?PT(n):null;}
+ if(st.t==='kill'&&S.target)return{x:S.target.x,z:S.target.z,red:true,name:st.name};
+ if(st.t==='van'&&S.van)return{x:S.van.x,z:S.van.z,red:true,name:'FURGONE BLINDATO'};
+ if(st.t==='loot'&&S.lootPos)return{x:S.lootPos.x,z:S.lootPos.z,name:'SACCHI DI SOLDI',col:0x7dff6b};
  if(st.t==='clean'||st.t==='getcar')return null;
  return null;}
 G.storyTarget=function(){
- if(!S.active&&!S.done&&S.idx===0){var b=P('bar');return{x:b.x,z:b.z};}
+ if(!S.active&&!S.done&&S.idx===0)return PT(P('bar'));
  return S.active?target():null;};
 G.storyText=function(){
  if(S.done)return null;
@@ -119,7 +120,7 @@ addEventListener('keydown',function(e){if($('dlg').style.display!=='none'&&perfo
 // beacon
 var bg=null,bcyl,bring;
 function ensureBeacon(){if(bg)return;bg=new THREE.Group();
- bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,80,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));bcyl.position.y=40;bg.add(bcyl);
+ bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,120,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));bcyl.position.y=60;bg.add(bcyl);
  bring=new THREE.Mesh(new THREE.TorusGeometry(2.9,.28,6,20),new THREE.MeshBasicMaterial({color:0xffffff}));bring.rotation.x=Math.PI/2;bring.position.y=1;bg.add(bring);
  bg.visible=false;G.scene.add(bg);}
 // avanzamento
@@ -178,7 +179,7 @@ function inVeh(){return G.pl.mode==='car';}
 G.updateStory=function(dt){
  ensureBeacon();var pl=G.pl,st=S.cur;
  var tg=G.storyTarget();
- if(tg){bg.visible=true;bg.position.set(tg.x,0,tg.z);var c=tg.red?0xff2a2a:0xffffff;bcyl.material.color.setHex(c);bring.material.color.setHex(c);bring.rotation.z+=dt*2;bring.position.y=1+Math.sin(G.t*3)*.3;}
+ if(tg){bg.visible=true;bg.position.set(tg.x,0,tg.z);var c=tg.red?0xff2a2a:(tg.col||0xffffff);bcyl.material.color.setHex(c);bring.material.color.setHex(c);bring.rotation.z+=dt*2;bring.position.y=1+Math.sin(G.t*3)*.3;}
  else bg.visible=false;
  if(!S.active||!st)return;
  if(S.timeLeft>0){S.timeLeft-=dt;if(S.timeLeft<=0){fail('Tempo scaduto!');return;}}
