@@ -22,12 +22,13 @@ G.toggleCar=function(){
   for(var i=0;i<tries.length&&!done;i++){var x=c.x+lx*tries[i][0]+Math.sin(c.a)*tries[i][1],z=c.z+lz*tries[i][0]+Math.cos(c.a)*tries[i][1];
    if(!G.hitStatic(x,z,0.5)){pl.x=x;pl.z=z;done=true;}}
   if(!done){pl.x=c.x;pl.z=c.z;}
-  c.driven=false;c.parked=true;c.ai=false;c.chase=false;pl.mode='foot';pl.car=null;pl.model.g.visible=true;pl.vx=pl.vz=0;G.msg('Sei sceso dall\'auto',1.5);return;}
+  c.driven=false;c.parked=true;c.ai=false;c.chase=false;pl.mode='foot';pl.car=null;pl.model.g.visible=true;pl.vx=pl.vz=0;G.msg(c.two?'Sei sceso':'Sei sceso dall\'auto',1.5);return;}
  var c2=G.nearestCar();if(!c2){G.msg('Avvicinati a un\'auto e premi E',1.8);return;}
  if(c2.ai&&c2.sp>1){G.crime(c2.police?2:1,c2.police?'Auto della polizia rubata!':'Auto rubata!');}
  else if(c2.police){G.crime(2,'Auto della polizia rubata!');}
  c2.ai=false;c2.parked=false;c2.chase=false;c2.driven=true;c2.shock=0;
- pl.mode='car';pl.car=c2;pl.model.g.visible=false;G.msg('In auto: W/S acceleri e freni, A/D sterzi, Spazio freno a mano',2.5);};
+ pl.mode='car';pl.car=c2;pl.model.g.visible=false;
+ G.msg(c2.kind==='monopattino'?'Sul monopattino elettrico: W/S acceleri e freni, A/D sterzi':c2.kind==='skate'?'Sullo skateboard: W spingi, S freni, A/D sterzi':'In auto: W/S acceleri e freni, A/D sterzi, Spazio freno a mano',2.5);};
 G.punch=function(){
  var pl=G.pl;if(pl.mode!=='foot'||pl.punchT>0||pl.down>0)return;pl.punchT=0.3;
  var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
@@ -47,11 +48,12 @@ function carVsCars(c,dt){
     c.sp*=0.85;o.shock=1.2;o.sp*=.5;if(Math.abs(c.sp)>5)G.scarePeds(c.x,c.z,12);}
   }}
  if(c.hitT>0)c.hitT-=dt;}
-var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4}};
+var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4},
+ monopattino:{acc:9,top:10.5,steer:2.4,hurt:1.5,thr:4},skate:{acc:4,top:7.5,steer:2.1,hurt:1.3,thr:3.5}};
 function updateCarDrive(dt){
  var pl=G.pl,c=pl.car,I=G.in,P=VP[c.kind]||VP.car;
  var thr=I.fwd,st=I.right;
- if(thr>0.05){c.sp+=thr*Math.max(c.kind==='bici'?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
+ if(thr>0.05){c.sp+=thr*Math.max(G.LIGHT[c.kind]?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
  else if(thr<-0.05){if(c.sp>0.5)c.sp-=26*dt*-thr;else c.sp+=thr*8*dt;if(c.sp<-8)c.sp=-8;}
  else{c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),3*dt)+c.sp*0.2*dt;}
  if(I.brake)c.sp*=Math.max(0,1-3.5*dt);
@@ -63,11 +65,13 @@ function updateCarDrive(dt){
   else{if(Math.abs(c.sp)>P.thr)G.hurt((Math.abs(c.sp)-P.thr)*.9*P.hurt);c.sp*=-0.35;}}
  else{c.x=nx;c.z=nz;}
  carVsCars(c,dt);
+ // skateboard: il pilota spinge con un piede quando acceleri
+ if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph=(rp.ph||0)+dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
- if(spd>(c.kind==='bici'?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
+ if(spd>(G.LIGHT[c.kind]?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
   for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;
    var dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz>30)continue;
-   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=c.kind==='bici'?3:4.5;if(c.kind!=='bici')G.crime(1,'Pedone investito! Ricercato');if(c.kind==='moto'){G.hurt(4);c.sp*=.8;}G.scarePeds(c.x,c.z,20);break;}}}}
+   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=G.LIGHT[c.kind]?3:4.5;if(!G.LIGHT[c.kind])G.crime(1,'Pedone investito! Ricercato');if(c.kind==='moto'){G.hurt(4);c.sp*=.8;}G.scarePeds(c.x,c.z,20);break;}}}}
  pl.x=c.x;pl.z=c.z;pl.a=c.a;}
 G.updatePlayer=function(dt){
  var pl=G.pl,I=G.in,cam=G.cam;

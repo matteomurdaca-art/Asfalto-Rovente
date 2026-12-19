@@ -54,7 +54,9 @@ function build(){
  for(var i=0;i<42;i++)G.spawnParkedRandom();
  for(i=0;i<9;i++)G.spawnParkedBike('bici');
  for(i=0;i<9;i++)G.spawnParkedBike('moto');
- G.spawnParked(0x1d4e89,'moto',5.9,24,0);G.spawnParked(0xe07a5f,'bici',5.9,30,0);
+ for(i=0;i<7;i++)G.spawnParkedBike('monopattino');
+ for(i=0;i<6;i++)G.spawnParkedBike('skate');
+ G.spawnParked(0x1d4e89,'moto',5.9,24,0);G.spawnParked(0xe07a5f,'bici',5.9,30,0);G.spawnParked(0x2a9d8f,'monopattino',5.9,16.5,0);G.spawnParked(0xffd166,'skate',5.9,20.5,0);
  for(i=0;i<22;i++)G.spawnAI();
  G.spawnPolice(false,true);G.spawnPolice(false,true);
  G.spawnPeds(70);built=true;}
