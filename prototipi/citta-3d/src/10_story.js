@@ -9,7 +9,7 @@ var CH=[
 {title:'Il Bar di Salvo',retry:2,steps:[
  say('Salvo','Quindi sei tu quello che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
  say('Salvo','Prima prova: prendi un veicolo qui fuori e portalo al garage della Famiglia. Senza fare danni, se ci riesci.'),
- {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto o bici)'},
+ {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto, bici, monopattino o skateboard)'},
  go('garage','Porta il veicolo al GARAGE FERRANTE (cerchio grigio)',{r:7,veh:'veh'}),
  {t:'give',money:150},
  say('Salvo','Hai le mani buone. Resta nei paraggi: ho altro per te.')]},

@@ -654,8 +654,37 @@ G.makeBikeMesh=function(kind,color){
  if(moto){var hb=new G.Batch();hb.box(0,1.53,0,.38,.36,.4,0x111111);hb.box(0,1.62,.2,.3,.12,.02,0x2a3340);hb.box(0,1.86,0,.3,.04,.34,0x1d1d1f);addB(r.g,hb);}
  g.add(r.g);out.rider=r.g;
  out.g=g;out.L=moto?2.2:1.9;out.W=moto?0.7:0.55;return out;};
+// mezzi leggeri in piedi: monopattino elettrico e skateboard
+G.makeBoardMesh=function(kind,color){
+ var b=new G.Batch(),g=new THREE.Group(),out={},sk=kind==='skate';
+ if(sk){
+  b.box(0,0.16,0,0.26,0.05,0.86,color);b.box(0,0.19,0,0.24,0.01,0.8,0x1a1a1a);
+  b.box(0,0.18,0.45,0.24,0.05,0.1,color);b.box(0,0.18,-0.45,0.24,0.05,0.1,color);
+  b.box(0,0.1,0.3,0.22,0.04,0.05,0x9a9a9a);b.box(0,0.1,-0.3,0.22,0.04,0.05,0x9a9a9a);
+  [[-1,0.3],[1,0.3],[-1,-0.3],[1,-0.3]].forEach(function(w){b.box(w[0]*0.12,0.05,w[1],0.06,0.1,0.1,0xf1faee);});
+ }else{
+  b.box(0,0.12,0.5,0.06,0.24,0.24,0x111111);b.box(0,0.12,-0.48,0.08,0.24,0.24,0x111111);
+  b.box(0,0.2,0,0.16,0.06,0.9,0x2b2d42);b.box(0,0.24,0,0.14,0.02,0.8,0x111111);
+  b.box(0,0.24,-0.45,0.07,0.06,0.28,color);
+  b.box(0,0.7,0.56,0.05,1.0,0.05,color);b.box(0,1.18,0.52,0.52,0.05,0.05,0x222222);
+  b.box(-0.27,1.18,0.52,0.06,0.07,0.12,0x111111);b.box(0.27,1.18,0.52,0.06,0.07,0.12,0x111111);
+  b.box(0,1.02,0.6,0.12,0.08,0.04,0xfff2b0);b.box(0,0.28,-0.62,0.1,0.05,0.04,0xd22a2a);
+ }
+ b.meshes(carMat()).forEach(function(m){g.add(m);});
+ blob(g,sk?0.5:0.6,sk?1.1:1.4);
+ var r=G.makePerson({skin:G.rpick(skins),shirt:G.rpick(shirts),pants:0x22262e,hair:G.rpick(hairs)});
+ if(sk){ // posizione di traverso sulla tavola, braccia larghe per l'equilibrio
+  r.g.position.set(0,0.19,0);r.g.rotation.y=1.25;r.legL.rotation.z=0.12;r.legR.rotation.z=-0.12;
+  r.armL.rotation.z=-0.7;r.armR.rotation.z=0.7;
+ }else{ // in piedi sulla pedana, mani sul manubrio
+  r.g.position.set(0,0.23,-0.12);r.armL.rotation.x=-0.95;r.armR.rotation.x=-0.95;r.legL.rotation.x=0.18;r.legR.rotation.x=-0.18;
+ }
+ g.add(r.g);out.rider=r.g;out.riderP=r;
+ out.g=g;out.L=sk?0.9:1.2;out.W=sk?0.4:0.5;return out;};
+G.LIGHT={bici:1,monopattino:1,skate:1}; // mezzi leggeri: niente reato se urti un pedone
 G.makeCarMesh=function(kind,color){
  if(kind==='moto'||kind==='bici')return G.makeBikeMesh(kind,color);
+ if(kind==='monopattino'||kind==='skate')return G.makeBoardMesh(kind,color);
  var b=new G.Batch(),lt=new G.Batch(),L=4.3,W=1.9,g=new THREE.Group(),out={},wz=1.4,wr=0.38;
  if(kind==='police')color=0x15161a;
  var body=kind==='blindato'?0x5d6266:color,dkb=dk(body,.5);
@@ -714,8 +743,8 @@ G.makeCarMesh=function(kind,color){
 G.cars=[];
 function carObj(kind,color){
  var m=G.makeCarMesh(kind,color);
- var two=kind==='moto'||kind==='bici';
- return{kind:kind,g:m.g,rider:m.rider,beam:m.beam,lights:m.lights,two:two,L:m.L,W:m.W,rad:m.W/2+0.15,off:two?0.3:m.L/2-1.0,x:0,z:0,a:0,sp:0,ai:false,parked:false,driven:false,police:kind==='police',chase:false,shock:0,stuck:0,ghost:0,ni:0,nj:0,dir:0,vmax:kind==='moto'?G.rrand(11,16):kind==='blindato'?9:G.rrand(9,13),lL:m.lL,lR:m.lR,hp:kind==='blindato'?260:100};}
+ var two=kind==='moto'||kind==='bici'||kind==='monopattino'||kind==='skate';
+ return{kind:kind,g:m.g,rider:m.rider,riderP:m.riderP,beam:m.beam,lights:m.lights,two:two,L:m.L,W:m.W,rad:m.W/2+0.15,off:two?0.3:m.L/2-1.0,x:0,z:0,a:0,sp:0,ai:false,parked:false,driven:false,police:kind==='police',chase:false,shock:0,stuck:0,ghost:0,ni:0,nj:0,dir:0,vmax:kind==='moto'?G.rrand(11,16):kind==='blindato'?9:G.rrand(9,13),lL:m.lL,lR:m.lR,hp:kind==='blindato'?260:100};}
 G.addCar=function(c){G.scene.add(c.g);G.cars.push(c);return c;};
 function nodeOK(i,j){return i>=0&&i<=G.N&&j>=0&&j<=G.N;}
 function laneLat(c){return c.dir%2===0?G.road(c.nj)+G.LO[c.dir][1]*G.LANE:G.road(c.ni)+G.LO[c.dir][0]*G.LANE;}
@@ -734,7 +763,7 @@ G.spawnAI=function(kind){
 G.spawnParked=function(color,kind,x,z,a){var c=carObj(kind||'sedan',color||G.rpick(carCols));c.parked=true;c.x=x;c.z=z;c.a=a;return G.addCar(c);};
 G.spawnParkedBike=function(kind){
  for(var t=0;t<40;t++){var hor=Math.random()<.5,i=Math.floor(Math.random()*(G.N+1)),k=Math.floor(Math.random()*G.N),d=hor?G.rpick([0,2]):G.rpick([1,3]);
-  var along=G.road(k)+G.rrand(13,G.P-13),lat=G.road(i),x,z,lo=kind==='bici'?6.3:5.9;
+  var along=G.road(k)+G.rrand(13,G.P-13),lat=G.road(i),x,z,lo=G.LIGHT[kind]?6.3:5.9;
   if(hor){x=along;z=lat+G.LO[d][1]*lo;}else{x=lat+G.LO[d][0]*lo;z=along;}
   var ok=true;for(var q=0;q<G.cars.length;q++)if(Math.hypot(G.cars[q].x-x,G.cars[q].z-z)<4){ok=false;break;}
   if(Math.hypot(x-G.pl.x,z-G.pl.z)<12||G.hitStatic(x,z,0.9))ok=false;
@@ -846,12 +875,13 @@ G.toggleCar=function(){
   for(var i=0;i<tries.length&&!done;i++){var x=c.x+lx*tries[i][0]+Math.sin(c.a)*tries[i][1],z=c.z+lz*tries[i][0]+Math.cos(c.a)*tries[i][1];
    if(!G.hitStatic(x,z,0.5)){pl.x=x;pl.z=z;done=true;}}
   if(!done){pl.x=c.x;pl.z=c.z;}
-  c.driven=false;c.parked=true;c.ai=false;c.chase=false;pl.mode='foot';pl.car=null;pl.model.g.visible=true;pl.vx=pl.vz=0;G.msg('Sei sceso dall\'auto',1.5);return;}
+  c.driven=false;c.parked=true;c.ai=false;c.chase=false;pl.mode='foot';pl.car=null;pl.model.g.visible=true;pl.vx=pl.vz=0;G.msg(c.two?'Sei sceso':'Sei sceso dall\'auto',1.5);return;}
  var c2=G.nearestCar();if(!c2){G.msg('Avvicinati a un\'auto e premi E',1.8);return;}
  if(c2.ai&&c2.sp>1){G.crime(c2.police?2:1,c2.police?'Auto della polizia rubata!':'Auto rubata!');}
  else if(c2.police){G.crime(2,'Auto della polizia rubata!');}
  c2.ai=false;c2.parked=false;c2.chase=false;c2.driven=true;c2.shock=0;
- pl.mode='car';pl.car=c2;pl.model.g.visible=false;G.msg('In auto: W/S acceleri e freni, A/D sterzi, Spazio freno a mano',2.5);};
+ pl.mode='car';pl.car=c2;pl.model.g.visible=false;
+ G.msg(c2.kind==='monopattino'?'Sul monopattino elettrico: W/S acceleri e freni, A/D sterzi':c2.kind==='skate'?'Sullo skateboard: W spingi, S freni, A/D sterzi':'In auto: W/S acceleri e freni, A/D sterzi, Spazio freno a mano',2.5);};
 G.punch=function(){
  var pl=G.pl;if(pl.mode!=='foot'||pl.punchT>0||pl.down>0)return;pl.punchT=0.3;
  var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
@@ -871,11 +901,12 @@ function carVsCars(c,dt){
     c.sp*=0.85;o.shock=1.2;o.sp*=.5;if(Math.abs(c.sp)>5)G.scarePeds(c.x,c.z,12);}
   }}
  if(c.hitT>0)c.hitT-=dt;}
-var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4}};
+var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4},
+ monopattino:{acc:9,top:10.5,steer:2.4,hurt:1.5,thr:4},skate:{acc:4,top:7.5,steer:2.1,hurt:1.3,thr:3.5}};
 function updateCarDrive(dt){
  var pl=G.pl,c=pl.car,I=G.in,P=VP[c.kind]||VP.car;
  var thr=I.fwd,st=I.right;
- if(thr>0.05){c.sp+=thr*Math.max(c.kind==='bici'?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
+ if(thr>0.05){c.sp+=thr*Math.max(G.LIGHT[c.kind]?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
  else if(thr<-0.05){if(c.sp>0.5)c.sp-=26*dt*-thr;else c.sp+=thr*8*dt;if(c.sp<-8)c.sp=-8;}
  else{c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),3*dt)+c.sp*0.2*dt;}
  if(I.brake)c.sp*=Math.max(0,1-3.5*dt);
@@ -887,11 +918,13 @@ function updateCarDrive(dt){
   else{if(Math.abs(c.sp)>P.thr)G.hurt((Math.abs(c.sp)-P.thr)*.9*P.hurt);c.sp*=-0.35;}}
  else{c.x=nx;c.z=nz;}
  carVsCars(c,dt);
+ // skateboard: il pilota spinge con un piede quando acceleri
+ if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph+=dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
- if(spd>(c.kind==='bici'?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
+ if(spd>(G.LIGHT[c.kind]?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
   for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;
    var dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz>30)continue;
-   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=c.kind==='bici'?3:4.5;if(c.kind!=='bici')G.crime(1,'Pedone investito! Ricercato');if(c.kind==='moto'){G.hurt(4);c.sp*=.8;}G.scarePeds(c.x,c.z,20);break;}}}}
+   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=G.LIGHT[c.kind]?3:4.5;if(!G.LIGHT[c.kind])G.crime(1,'Pedone investito! Ricercato');if(c.kind==='moto'){G.hurt(4);c.sp*=.8;}G.scarePeds(c.x,c.z,20);break;}}}}
  pl.x=c.x;pl.z=c.z;pl.a=c.a;}
 G.updatePlayer=function(dt){
  var pl=G.pl,I=G.in,cam=G.cam;
@@ -1380,7 +1413,7 @@ var CH=[
 {title:'Il Bar di Salvo',retry:2,steps:[
  say('Salvo','Quindi sei tu quello che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
  say('Salvo','Prima prova: prendi un veicolo qui fuori e portalo al garage della Famiglia. Senza fare danni, se ci riesci.'),
- {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto o bici)'},
+ {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto, bici, monopattino o skateboard)'},
  go('garage','Porta il veicolo al GARAGE FERRANTE (cerchio grigio)',{r:7,veh:'veh'}),
  {t:'give',money:150},
  say('Salvo','Hai le mani buone. Resta nei paraggi: ho altro per te.')]},
@@ -1595,7 +1628,9 @@ function build(){
  for(var i=0;i<42;i++)G.spawnParkedRandom();
  for(i=0;i<9;i++)G.spawnParkedBike('bici');
  for(i=0;i<9;i++)G.spawnParkedBike('moto');
- G.spawnParked(0x1d4e89,'moto',5.9,24,0);G.spawnParked(0xe07a5f,'bici',5.9,30,0);
+ for(i=0;i<7;i++)G.spawnParkedBike('monopattino');
+ for(i=0;i<6;i++)G.spawnParkedBike('skate');
+ G.spawnParked(0x1d4e89,'moto',5.9,24,0);G.spawnParked(0xe07a5f,'bici',5.9,30,0);G.spawnParked(0x2a9d8f,'monopattino',5.9,16.5,0);G.spawnParked(0xffd166,'skate',5.9,20.5,0);
  for(i=0;i<22;i++)G.spawnAI();
  G.spawnPolice(false,true);G.spawnPolice(false,true);
  G.spawnPeds(70);built=true;}
