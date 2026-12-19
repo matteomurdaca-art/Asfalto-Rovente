@@ -33,7 +33,7 @@ G.punch=function(){
  var pl=G.pl;if(pl.mode!=='foot'||pl.punchT>0||pl.down>0)return;pl.punchT=0.3;
  var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
  for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
-  if(d<2.4&&(dx*fx+dz*fz)/(d||1)>0.2){p.down=4;hit=true;}}
+  if(d<2.4&&(dx*fx+dz*fz)/(d||1)>0.2){if(G.pedPunched)G.pedPunched(p);else p.down=4;hit=true;}}
  if(hit){G.crime(1,'Aggressione! La polizia è stata avvisata');G.scarePeds(pl.x,pl.z,18);}};
 function carVsCars(c,dt){
  var s=Math.sin(c.a),co=Math.cos(c.a);

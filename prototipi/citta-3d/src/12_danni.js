@@ -84,12 +84,14 @@ function track(c,dt){
  if(mx*mx+mz*mz>16){h.hist.length=0;return;} // spostata di colpo (nuova partita, salvataggio): non è un urto
  var vx=mx/dt,vz=mz/dt,hs=h.hist;
  while(hs.length&&h.t-hs[0].t>WIN)hs.shift();
- var best=0,bx=0,bz=0;
- for(var i=0;i<hs.length;i++){var ddx=vx-hs[i].vx,ddz=vz-hs[i].vz,d=ddx*ddx+ddz*ddz;if(d>best){best=d;bx=ddx;bz=ddz;}}
+ var best=0,bx=0,bz=0,vb=0;
+ for(var i=0;i<hs.length;i++){var ddx=vx-hs[i].vx,ddz=vz-hs[i].vz,d=ddx*ddx+ddz*ddz;if(d>best){best=d;bx=ddx;bz=ddz;vb=Math.hypot(hs[i].vx,hs[i].vz);}}
  hs.push({t:h.t,vx:vx,vz:vz});
  if(h.cool>0){h.cool-=dt;return;}
  best=Math.sqrt(best);if(best<TH*0.6)return;
  var ob=obstacle(c);if(!ob)return;
+ // il colpo non può essere più forte della velocità con cui ci si è scontrati (le spinte di un frame non contano di più)
+ best=Math.min(best,(vb+(ob.o?Math.abs(ob.o.sp):0))*1.4+1);
  var sev=best*ob.f*sturdy(c);if(sev<TH)return;
  hit(c,sev,ob,-bx,-bz);h.cool=COOL;hs.length=0;}
 var offMat=null;
