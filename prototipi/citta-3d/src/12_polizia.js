@@ -108,7 +108,8 @@ G.policeChase=function(c,dt){
  vmax*=(1-Math.min(.5,Math.abs(da)*.6));
  c.sp+=G.clamp(vmax-c.sp,-14*dt,8*dt);
  nx=c.x+Math.sin(c.a)*c.sp*dt;nz=c.z+Math.cos(c.a)*c.sp*dt;
- if(G.carHit(c,nx,nz,c.a)){c.sp*=-.2;c.stuck+=dt;}else{c.x=nx;c.z=nz;if(Math.abs(c.sp)>2||(foot&&d<16))c.stuck=Math.max(0,c.stuck-dt);}
+ // muri e pali: la volante scivola lungo l'ostacolo invece di piantarsi (05_contatti.js)
+ c.x=nx;c.z=nz;if(G.carSlide(c,dt)&&Math.abs(c.sp)<2)c.stuck+=dt;else if(Math.abs(c.sp)>2||(foot&&d<16))c.stuck=Math.max(0,c.stuck-dt);
  if(c.stuck>2.5){c.stuck=0;G.spawnPolice(true,true);G.removeCar(c);return;}
  // speronamento
  if(!foot&&pc&&d<3.7&&!(c.bump>0)&&!G.arrest){

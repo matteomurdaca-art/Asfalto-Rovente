@@ -1,25 +1,19 @@
 // Danni alle auto: ogni urto, in base alla velocità e a cosa si colpisce, lascia il segno.
 // 1° colpo: ammaccatura; 2° colpo: esce fumo dal cofano; 3° colpo: il motore si spegne e l'auto non riparte più.
-// Un urto molto violento conta come due colpi. Il calcolo guarda solo come cambia la velocità dell'auto
-// vicino a un ostacolo, quindi non tocca la fisica degli urti (spinte, rimbalzi, scivolate).
+// Un urto molto violento conta come due colpi. Gli urti arrivano da G.carImpact (05_contatti.js), che dice
+// la velocità d'urto e cosa si è colpito (muro, palo, bordo, altra auto); qui si conta solo il danno.
 (function(){
 var CAR={sedan:1,taxi:1,police:1,van:1,blindato:1};
-var TH=7,HEAVY=19,COOL=0.8,WIN=0.12;
+var TH=6,HEAVY=17,COOL=0.8;
 G.DAMAGE={TH:TH,HEAVY:HEAVY};
 function model(c){return (c.g&&c.g.userData.model)||c.kind;}
 function sturdy(c){return c.kind==='blindato'?0.45:c.kind==='van'?0.85:model(c)==='suv'?0.85:1;}
 function mass(c){return c.kind==='blindato'?3:c.kind==='van'?1.6:model(c)==='suv'?1.4:c.two?0.3:1;}
-// cosa c'è a contatto con l'auto: un'altra auto, un palo (lampioni, alberi, idranti...) o un muro
-function obstacle(c){
- var s=Math.sin(c.a),co=Math.cos(c.a),i,p,q;
- for(i=0;i<G.cars.length;i++){var o=G.cars[i];if(o===c)continue;var dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz>64)continue;
-  var os=Math.sin(o.a),oc=Math.cos(o.a);
-  for(p=-1;p<=1;p+=2)for(q=-1;q<=1;q+=2)
-   if(Math.hypot(o.x+os*o.off*q-c.x-s*c.off*p,o.z+oc*o.off*q-c.z-co*c.off*p)<c.rad+o.rad+0.5)return{t:'car',o:o,f:G.clamp(mass(o)/mass(c),0.6,1.5)};}
- for(q=-1;q<=1;q+=2){var x=c.x+s*c.off*q,z=c.z+co*c.off*q,r=c.rad+0.5;
-  for(i=0;i<G.circles.length;i++){var ci=G.circles[i];if(Math.hypot(x-ci.x,z-ci.z)<r+ci.r)return{t:'pole',f:1.15};}
-  if(G.hitStatic(x,z,r))return{t:'wall',f:1};}
- return null;}
+// quanto pesa l'ostacolo: un palo concentra l'urto, un'auto più pesante fa più male
+function factor(c,info){
+ if(info.kind==='palo')return 1.15;
+ if(info.kind==='auto'&&info.other)return G.clamp(mass(info.other)/mass(c),0.6,1.5);
+ return 1;}
 // ammaccatura: la carrozzeria rientra attorno al punto d'urto, la vernice si scurisce, il faro si rompe
 // (dx,dz) = direzione, dal centro dell'auto, del lato colpito
 function dent(c,dx,dz,sev){
@@ -78,22 +72,12 @@ function hit(c,sev,ob,dx,dz){
  if(lv>=3&&c.kind!=='blindato'&&!c.wreck){c.wreck=true;c.wreckT=G.t;}
  if(G.pl.mode==='car'&&G.pl.car===c&&lv>old)G.msg(NAMES[c.wreck?3:Math.min(2,lv)],lv>=3?4:2);
  if(G.onCarDamage)G.onCarDamage(c,lv,ob);}
-function track(c,dt){
- var h=c._dh;if(!h){c._dh={px:c.x,pz:c.z,hist:[{t:0,vx:Math.sin(c.a)*c.sp,vz:Math.cos(c.a)*c.sp}],cool:0,t:0};return;}
- var mx=c.x-h.px,mz=c.z-h.pz;h.px=c.x;h.pz=c.z;h.t+=dt;
- if(mx*mx+mz*mz>16){h.hist.length=0;return;} // spostata di colpo (nuova partita, salvataggio): non è un urto
- var vx=mx/dt,vz=mz/dt,hs=h.hist;
- while(hs.length&&h.t-hs[0].t>WIN)hs.shift();
- var best=0,bx=0,bz=0,vb=0;
- for(var i=0;i<hs.length;i++){var ddx=vx-hs[i].vx,ddz=vz-hs[i].vz,d=ddx*ddx+ddz*ddz;if(d>best){best=d;bx=ddx;bz=ddz;vb=Math.hypot(hs[i].vx,hs[i].vz);}}
- hs.push({t:h.t,vx:vx,vz:vz});
- if(h.cool>0){h.cool-=dt;return;}
- best=Math.sqrt(best);if(best<TH*0.6)return;
- var ob=obstacle(c);if(!ob)return;
- // il colpo non può essere più forte della velocità con cui ci si è scontrati (le spinte di un frame non contano di più)
- best=Math.min(best,(vb+(ob.o?Math.abs(ob.o.sp):0))*1.4+1);
- var sev=best*ob.f*sturdy(c);if(sev<TH)return;
- hit(c,sev,ob,-bx,-bz);h.cool=COOL;hs.length=0;}
+G.impactHooks=G.impactHooks||[];
+G.impactHooks.push(function(c,info){
+ if(!CAR[c.kind])return;
+ if(c._dmgT&&G.t-c._dmgT<COOL)return; // un solo colpo per urto, anche se rimbalza
+ var sev=info.speed*factor(c,info)*sturdy(c);if(sev<TH)return;
+ c._dmgT=G.t;hit(c,sev,info,info.nx,info.nz);});
 var offMat=null;
 var upCars=G.updateCars;
 G.updateCars=function(dt){
@@ -102,8 +86,7 @@ G.updateCars=function(dt){
  upCars(dt);
  if(dt<=0)return;
  var pl=G.pl;
- for(i=G.cars.length-1;i>=0;i--){c=G.cars[i];if(!CAR[c.kind])continue;
-  track(c,dt);
+ for(i=G.cars.length-1;i>=0;i--){c=G.cars[i];
   if(c.wreck){
    // motore spento: luci spente; i relitti lontani vengono portati via dopo un po'
    if(c.beam)c.beam.visible=false;if(c.lights){if(!offMat)offMat=G.carKit.carMat();c.lights.material=offMat;}

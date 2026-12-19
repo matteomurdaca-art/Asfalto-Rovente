@@ -35,19 +35,6 @@ G.punch=function(){
  for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
   if(d<2.4&&(dx*fx+dz*fz)/(d||1)>0.2){if(G.pedPunched)G.pedPunched(p);else p.down=4;hit=true;}}
  if(hit){G.crime(1,'Aggressione! La polizia è stata avvisata');G.scarePeds(pl.x,pl.z,18);}};
-function carVsCars(c,dt){
- var s=Math.sin(c.a),co=Math.cos(c.a);
- for(var i=0;i<G.cars.length;i++){var o=G.cars[i];if(o===c)continue;
-  var dx0=o.x-c.x,dz0=o.z-c.z;if(dx0*dx0+dz0*dz0>40)continue;
-  var os=Math.sin(o.a),oc=Math.cos(o.a);
-  for(var p=-1;p<=1;p+=2)for(var q=-1;q<=1;q+=2){
-   var ax=c.x+s*c.off*p,az=c.z+co*c.off*p,bx=o.x+os*o.off*q,bz=o.z+oc*o.off*q;
-   var dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz),m=c.rad+o.rad;
-   if(d<m&&d>0.001){var ov=m-d,nx=dx/d,nz=dz/d;o.x+=nx*ov*.7;o.z+=nz*ov*.7;c.x-=nx*ov*.3;c.z-=nz*ov*.3;
-    if(Math.abs(c.sp)>9&&!(c.hitT>0)){G.hurt(Math.abs(c.sp)*.25);c.hitT=.5;}
-    c.sp*=0.85;o.shock=1.2;o.sp*=.5;if(Math.abs(c.sp)>5)G.scarePeds(c.x,c.z,12);}
-  }}
- if(c.hitT>0)c.hitT-=dt;}
 var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4},
  monopattino:{acc:9,top:10.5,steer:2.4,hurt:1.5,thr:4},skate:{acc:4,top:7.5,steer:2.1,hurt:1.3,thr:3.5}};
 function updateCarDrive(dt){
@@ -58,13 +45,11 @@ function updateCarDrive(dt){
  else{c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),3*dt)+c.sp*0.2*dt;}
  if(I.brake)c.sp*=Math.max(0,1-3.5*dt);
  var spd=Math.abs(c.sp),sr=P.steer*st*G.clamp(spd/6,0,1)/(1+spd/35)*(I.brake?1.5:1);
- var oa=c.a;c.a-=sr*Math.sign(c.sp||1)*dt;
+ c.a-=sr*Math.sign(c.sp||1)*dt;
  var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
- if(G.carHit(c,nx,nz,c.a)){
-  if(G.carHit(c,c.x,c.z,c.a)){c.a=oa;if(thr<-0.05||c.sp<0){c.x=nx;c.z=nz;}else{c.sp=0;}}
-  else{if(Math.abs(c.sp)>P.thr)G.hurt((Math.abs(c.sp)-P.thr)*.9*P.hurt);c.sp*=-0.35;}}
- else{c.x=nx;c.z=nz;}
- carVsCars(c,dt);
+ // muri e pali: l'auto scivola lungo l'ostacolo (05_contatti.js); gli urti con le altre auto li gestisce G.updateContacts
+ c.x=nx;c.z=nz;var hit=G.carSlide(c,dt);
+ if(hit&&hit.speed>P.thr)G.hurt((hit.speed-P.thr)*.9*P.hurt);
  // skateboard: il pilota spinge con un piede quando acceleri
  if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph=(rp.ph||0)+dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
@@ -98,7 +83,9 @@ G.updatePlayer=function(dt){
 function carBlock(x,z){
  for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.driven)continue;var dx=c.x-x,dz=c.z-z;if(dx*dx+dz*dz>16)continue;
   var s=Math.sin(c.a),co=Math.cos(c.a);
-  for(var q=-1;q<=1;q+=2)if(Math.hypot(c.x+s*c.off*q-x,c.z+co*c.off*q-z)<c.rad+0.35)return true;}
+  // blocca solo i passi che entrano di più nell'auto: se ci sei già dentro puoi sempre uscire
+  for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q,m=c.rad+0.35,dn=Math.hypot(ex-x,ez-z);
+   if(dn<m&&dn<Math.hypot(ex-G.pl.x,ez-G.pl.z))return true;}}
  return false;}
 var polT=0;
 function policeManage(dt){
