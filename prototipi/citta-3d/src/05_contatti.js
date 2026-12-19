@@ -92,7 +92,7 @@ function carsPass(dt){
    setSlip(a,(a.slx||0)+(vax-a.sp*sa)*.6,(a.slz||0)+(vaz-a.sp*ca)*.6);setSlip(b,(b.slx||0)+(vbx-b.sp*sb)*.6,(b.slz||0)+(vbz-b.sp*cb)*.6);
    if(imp>3){if(!a.driven&&a.ai)a.shock=Math.max(a.shock||0,Math.min(1.5,imp*.12));if(!b.driven&&b.ai)b.shock=Math.max(b.shock||0,Math.min(1.5,imp*.12));}
    if(a.driven||b.driven){var me=a.driven?a:b;
-    if(imp>9&&!(me.hitT>0)){G.hurt(imp*.25);me.hitT=.5;}
+    if(imp>10&&!(me.hitT>0)){G.hurt(G.crashDamage(imp));me.hitT=.5;}
     if(imp>5)G.scarePeds(me.x,me.z,12);}
    G.carImpact(a,{speed:imp,kind:'auto',other:b,x:cx,z:cz,nx:nx,nz:nz});
    G.carImpact(b,{speed:imp,kind:'auto',other:a,x:cx,z:cz,nx:-nx,nz:-nz});}}

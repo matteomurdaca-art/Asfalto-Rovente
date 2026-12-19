@@ -128,7 +128,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="ctl"><div id="ctlState"></div></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 19/12 19:39</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 19/12 19:45</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -1148,7 +1148,7 @@ G.pedMood=function(p,dt){
   if(p.stun>0){passo(p,-dx,-dz,2.6,dt);spd=1;}            // barcolla all'indietro
   else if(d>1.25){spd=d>4?5.2:3;passo(p,dx,dz,spd,dt);}  // ti viene addosso
   if(d<1.7&&p.atk<=0&&p.stun<=0){
-   p.atk=1+Math.random()*.6;p.pT=.3;G.hurt(7);if(G.sfx)G.sfx('hit');
+   p.atk=1+Math.random()*.6;p.pT=.3;G.hurt(10);if(G.sfx)G.sfx('hit');
    pl.vx+=dx/(d||1)*5;pl.vz+=dz/(d||1)*5;p.fight=Math.max(p.fight,6);}
   mostra(p,spd,dt);
   if(p.vis&&!(p.pT>0)){p.p.armL.rotation.x=-1.25;p.p.armR.rotation.x=-1.1;p.p.armL.rotation.z=-.25;p.p.armR.rotation.z=.25;} // guardia
@@ -1264,7 +1264,7 @@ function carsPass(dt){
    setSlip(a,(a.slx||0)+(vax-a.sp*sa)*.6,(a.slz||0)+(vaz-a.sp*ca)*.6);setSlip(b,(b.slx||0)+(vbx-b.sp*sb)*.6,(b.slz||0)+(vbz-b.sp*cb)*.6);
    if(imp>3){if(!a.driven&&a.ai)a.shock=Math.max(a.shock||0,Math.min(1.5,imp*.12));if(!b.driven&&b.ai)b.shock=Math.max(b.shock||0,Math.min(1.5,imp*.12));}
    if(a.driven||b.driven){var me=a.driven?a:b;
-    if(imp>9&&!(me.hitT>0)){G.hurt(imp*.25);me.hitT=.5;}
+    if(imp>10&&!(me.hitT>0)){G.hurt(G.crashDamage(imp));me.hitT=.5;}
     if(imp>5)G.scarePeds(me.x,me.z,12);}
    G.carImpact(a,{speed:imp,kind:'auto',other:b,x:cx,z:cz,nx:nx,nz:nz});
    G.carImpact(b,{speed:imp,kind:'auto',other:a,x:cx,z:cz,nx:-nx,nz:-nz});}}
@@ -1330,7 +1330,10 @@ G.pl={x:8.7,z:8.7,a:Math.PI/2,mode:'foot',car:null,hp:100,money:0,wanted:0,lastC
 G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99,hold:false};
 G.msgT=0;
 G.msg=function(t,s){var e=document.getElementById('msg');e.textContent=t;e.style.display='block';G.msgT=s||2.5;};
-G.hurt=function(n){G.pl.hp-=n;G.pl.hurtT=0.3;};
+// barra della vita: scende a ogni colpo (pugni, schianti, spari); a zero si perde una vita. Non si ricarica da sola.
+G.hurt=function(n){if(!(n>0))return;G.pl.hp-=n;G.pl.hurtT=0.3;};
+// danno di uno schianto in base alla velocità d'urto (m/s): sotto i 10 nulla, uno schianto fortissimo toglie un quarto della barra
+G.crashDamage=function(v,k){var th=k>1?6:10;return v<th?0:Math.min(25,(6+(v-th))*(k||1));};
 G.crime=function(n,text){
  var pl=G.pl;pl.lastCrime=G.t;
  if(pl.crimeCool<=0){pl.wanted=Math.min(5,pl.wanted+n);pl.crimeCool=2;}
@@ -1377,7 +1380,7 @@ function updateCarDrive(dt){
  var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
  // muri e pali: l'auto scivola lungo l'ostacolo (05_contatti.js); gli urti con le altre auto li gestisce G.updateContacts
  c.x=nx;c.z=nz;var hit=G.carSlide(c,dt);
- if(hit&&hit.speed>P.thr)G.hurt((hit.speed-P.thr)*.9*P.hurt);
+ if(hit)G.hurt(G.crashDamage(hit.speed,P.hurt));
  // skateboard: il pilota spinge con un piede quando acceleri
  if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph=(rp.ph||0)+dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
@@ -1401,7 +1404,6 @@ G.updatePlayer=function(dt){
   var sp2=Math.hypot(pl.vx,pl.vz);
   if(sp2>0.5)pl.a+=G.wrap(Math.atan2(pl.vx,pl.vz)-pl.a)*Math.min(1,dt*12);
   var m=pl.model;m.g.position.set(pl.x,0,pl.z);m.g.rotation.y=pl.a;G.animPerson(m,sp2,dt,pl.punchT);
-  if(pl.hp<100)pl.hp=Math.min(100,pl.hp+dt*1.5);
  }
  // ricercato
  if(pl.wanted>0&&G.t-pl.lastCrime>25){pl.wanted--;pl.lastCrime=G.t-10;if(!pl.wanted)G.msg('Non sei più ricercato',2.5);}
@@ -3188,10 +3190,24 @@ var baseReset=G.resetProgress;G.resetProgress=function(){clearCops();G.arrest=nu
 var baseSave=G.extraSave;G.extraSave=function(o){if(baseSave)baseSave(o);o.lives=pl.lives;};
 var baseLoad=G.extraLoad;G.extraLoad=function(s){if(baseLoad)baseLoad(s);pl.lives=s.lives>0?Math.min(MAXL,s.lives):MAXL;};
 // ---------- interfaccia: cuori e agenti sulla minimappa ----------
-var hud=$('hud'),lv=document.createElement('div');lv.id='lives';
-lv.style.cssText='font-size:20px;letter-spacing:2px;color:#ff4d5e;line-height:1.1';hud.insertBefore(lv,$('stars'));
-var shown=-1,baseHUD=G.updateHUD;
-G.updateHUD=function(dt){baseHUD(dt);if(pl.lives!==shown){shown=pl.lives;var s='';for(var i=0;i<MAXL;i++)s+=i<pl.lives?'\u2665':'\u2661';lv.textContent=s;lv.title='Vite';}};
+// riquadro in alto a destra, sotto Indietro/Pausa: barra della vita (a zero perdi una vita) e cuori
+var box=document.createElement('div');box.id='vita';
+box.style.cssText='position:fixed;right:8px;top:56px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-shadow:0 1px 3px #000';
+box.innerHTML='<div style="display:flex;align-items:center;gap:6px"><span style="font:bold 12px sans-serif;color:#eee;letter-spacing:.5px">VITA</span><span id="lives" style="font-size:18px;letter-spacing:2px;color:#ff4d5e;line-height:1"></span></div>';
+document.body.appendChild(box);
+var hpb=$('hpbar'),hpi=$('hpin');box.appendChild(hpb);
+hpb.style.cssText='width:150px;height:12px;margin:0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.85);border-radius:6px;overflow:hidden;box-shadow:0 1px 4px #000';
+hpi.style.transition='width .15s,background-color .3s';
+var lv=$('lives'),mini=$('mini');
+var shown=-1,baseHUD=G.updateHUD,lastHp=100,flash=0;
+G.updateHUD=function(dt){baseHUD(dt);
+ if(pl.lives!==shown){shown=pl.lives;var s='';for(var i=0;i<MAXL;i++)s+=i<pl.lives?'\u2665':'\u2661';lv.textContent=s;}
+ var hp=Math.max(0,pl.hp);hpi.style.backgroundColor=hp>60?'#3ccf5a':hp>30?'#f2c230':'#e63946';
+ if(hp<lastHp-0.5)flash=0.25;lastHp=hp;if(flash>0)flash-=dt;hpb.style.borderColor=flash>0?'#ff4d5e':'rgba(255,255,255,.85)';
+ box.style.display=G.running?'flex':'none';
+ // sempre sotto i pulsanti in alto; sul telefono la minimappa scende sotto la barra
+ var tb=$('topbtn').getBoundingClientRect();box.style.top=Math.round(tb.bottom+6)+'px';
+ if(G.coarse){var r=box.getBoundingClientRect();mini.style.top=Math.round(r.bottom+6)+'px';}};
 var baseMini=G.drawMiniExtra;
 G.drawMiniExtra=function(mx,S,p){if(baseMini)baseMini(mx,S,p);
  for(var i=0;i<G.cops.length;i++){var k=G.cops[i];if(k.dead)continue;mx.fillStyle=Math.floor(G.t*4)%2?'#ff4040':'#4aa3ff';mx.beginPath();mx.arc(k.x,k.z,2.2/S*1.2,0,6.283);mx.fill();}};

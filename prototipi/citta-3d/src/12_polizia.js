@@ -222,10 +222,24 @@ var baseReset=G.resetProgress;G.resetProgress=function(){clearCops();G.arrest=nu
 var baseSave=G.extraSave;G.extraSave=function(o){if(baseSave)baseSave(o);o.lives=pl.lives;};
 var baseLoad=G.extraLoad;G.extraLoad=function(s){if(baseLoad)baseLoad(s);pl.lives=s.lives>0?Math.min(MAXL,s.lives):MAXL;};
 // ---------- interfaccia: cuori e agenti sulla minimappa ----------
-var hud=$('hud'),lv=document.createElement('div');lv.id='lives';
-lv.style.cssText='font-size:20px;letter-spacing:2px;color:#ff4d5e;line-height:1.1';hud.insertBefore(lv,$('stars'));
-var shown=-1,baseHUD=G.updateHUD;
-G.updateHUD=function(dt){baseHUD(dt);if(pl.lives!==shown){shown=pl.lives;var s='';for(var i=0;i<MAXL;i++)s+=i<pl.lives?'\u2665':'\u2661';lv.textContent=s;lv.title='Vite';}};
+// riquadro in alto a destra, sotto Indietro/Pausa: barra della vita (a zero perdi una vita) e cuori
+var box=document.createElement('div');box.id='vita';
+box.style.cssText='position:fixed;right:8px;top:56px;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-shadow:0 1px 3px #000';
+box.innerHTML='<div style="display:flex;align-items:center;gap:6px"><span style="font:bold 12px sans-serif;color:#eee;letter-spacing:.5px">VITA</span><span id="lives" style="font-size:18px;letter-spacing:2px;color:#ff4d5e;line-height:1"></span></div>';
+document.body.appendChild(box);
+var hpb=$('hpbar'),hpi=$('hpin');box.appendChild(hpb);
+hpb.style.cssText='width:150px;height:12px;margin:0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.85);border-radius:6px;overflow:hidden;box-shadow:0 1px 4px #000';
+hpi.style.transition='width .15s,background-color .3s';
+var lv=$('lives'),mini=$('mini');
+var shown=-1,baseHUD=G.updateHUD,lastHp=100,flash=0;
+G.updateHUD=function(dt){baseHUD(dt);
+ if(pl.lives!==shown){shown=pl.lives;var s='';for(var i=0;i<MAXL;i++)s+=i<pl.lives?'\u2665':'\u2661';lv.textContent=s;}
+ var hp=Math.max(0,pl.hp);hpi.style.backgroundColor=hp>60?'#3ccf5a':hp>30?'#f2c230':'#e63946';
+ if(hp<lastHp-0.5)flash=0.25;lastHp=hp;if(flash>0)flash-=dt;hpb.style.borderColor=flash>0?'#ff4d5e':'rgba(255,255,255,.85)';
+ box.style.display=G.running?'flex':'none';
+ // sempre sotto i pulsanti in alto; sul telefono la minimappa scende sotto la barra
+ var tb=$('topbtn').getBoundingClientRect();box.style.top=Math.round(tb.bottom+6)+'px';
+ if(G.coarse){var r=box.getBoundingClientRect();mini.style.top=Math.round(r.bottom+6)+'px';}};
 var baseMini=G.drawMiniExtra;
 G.drawMiniExtra=function(mx,S,p){if(baseMini)baseMini(mx,S,p);
  for(var i=0;i<G.cops.length;i++){var k=G.cops[i];if(k.dead)continue;mx.fillStyle=Math.floor(G.t*4)%2?'#ff4040':'#4aa3ff';mx.beginPath();mx.arc(k.x,k.z,2.2/S*1.2,0,6.283);mx.fill();}};

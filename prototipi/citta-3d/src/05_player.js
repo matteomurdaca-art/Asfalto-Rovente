@@ -2,7 +2,10 @@ G.pl={x:8.7,z:8.7,a:Math.PI/2,mode:'foot',car:null,hp:100,money:0,wanted:0,lastC
 G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99,hold:false};
 G.msgT=0;
 G.msg=function(t,s){var e=document.getElementById('msg');e.textContent=t;e.style.display='block';G.msgT=s||2.5;};
-G.hurt=function(n){G.pl.hp-=n;G.pl.hurtT=0.3;};
+// barra della vita: scende a ogni colpo (pugni, schianti, spari); a zero si perde una vita. Non si ricarica da sola.
+G.hurt=function(n){if(!(n>0))return;G.pl.hp-=n;G.pl.hurtT=0.3;};
+// danno di uno schianto in base alla velocità d'urto (m/s): sotto i 10 nulla, uno schianto fortissimo toglie un quarto della barra
+G.crashDamage=function(v,k){var th=k>1?6:10;return v<th?0:Math.min(25,(6+(v-th))*(k||1));};
 G.crime=function(n,text){
  var pl=G.pl;pl.lastCrime=G.t;
  if(pl.crimeCool<=0){pl.wanted=Math.min(5,pl.wanted+n);pl.crimeCool=2;}
@@ -49,7 +52,7 @@ function updateCarDrive(dt){
  var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
  // muri e pali: l'auto scivola lungo l'ostacolo (05_contatti.js); gli urti con le altre auto li gestisce G.updateContacts
  c.x=nx;c.z=nz;var hit=G.carSlide(c,dt);
- if(hit&&hit.speed>P.thr)G.hurt((hit.speed-P.thr)*.9*P.hurt);
+ if(hit)G.hurt(G.crashDamage(hit.speed,P.hurt));
  // skateboard: il pilota spinge con un piede quando acceleri
  if(c.kind==='skate'&&c.riderP){var rp=c.riderP;if(thr>0.05&&c.sp<P.top*0.95){rp.ph=(rp.ph||0)+dt*7;rp.legR.rotation.x=Math.sin(rp.ph)*0.7;}else rp.legR.rotation.x*=Math.max(0,1-dt*8);}
  // pedoni investiti
@@ -73,7 +76,6 @@ G.updatePlayer=function(dt){
   var sp2=Math.hypot(pl.vx,pl.vz);
   if(sp2>0.5)pl.a+=G.wrap(Math.atan2(pl.vx,pl.vz)-pl.a)*Math.min(1,dt*12);
   var m=pl.model;m.g.position.set(pl.x,0,pl.z);m.g.rotation.y=pl.a;G.animPerson(m,sp2,dt,pl.punchT);
-  if(pl.hp<100)pl.hp=Math.min(100,pl.hp+dt*1.5);
  }
  // ricercato
  if(pl.wanted>0&&G.t-pl.lastCrime>25){pl.wanted--;pl.lastCrime=G.t-10;if(!pl.wanted)G.msg('Non sei più ricercato',2.5);}

@@ -53,7 +53,7 @@ G.pedMood=function(p,dt){
   if(p.stun>0){passo(p,-dx,-dz,2.6,dt);spd=1;}            // barcolla all'indietro
   else if(d>1.25){spd=d>4?5.2:3;passo(p,dx,dz,spd,dt);}  // ti viene addosso
   if(d<1.7&&p.atk<=0&&p.stun<=0){
-   p.atk=1+Math.random()*.6;p.pT=.3;G.hurt(7);if(G.sfx)G.sfx('hit');
+   p.atk=1+Math.random()*.6;p.pT=.3;G.hurt(10);if(G.sfx)G.sfx('hit');
    pl.vx+=dx/(d||1)*5;pl.vz+=dz/(d||1)*5;p.fight=Math.max(p.fight,6);}
   mostra(p,spd,dt);
   if(p.vis&&!(p.pT>0)){p.p.armL.rotation.x=-1.25;p.p.armR.rotation.x=-1.1;p.p.armL.rotation.z=-.25;p.p.armR.rotation.z=.25;} // guardia
