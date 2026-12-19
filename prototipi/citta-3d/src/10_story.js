@@ -157,9 +157,9 @@ G.updateStory=function(dt){
  else if(st.t==='loot'){var l=S.lootPos;if(Math.hypot(l.x-pl.x,l.z-pl.z)<5.5){pl.money+=1500;pl.crimeCool=0;G.crime(2,'Sacchi presi! +$1500');advance();}}
 };
 // salvataggio
-G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.weapon;o.outfit=p.outfit;o.owned=p.owned;o.gender=p.gender;o.story={idx:S.idx,done:S.done};};
+G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.weapon;o.outfit=p.outfit;o.owned=p.owned;o.gender=p.gender;o.style=p.style;o.story={idx:S.idx,done:S.done};};
 G.extraLoad=function(s){var p=G.pl;
- if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];p.gender=s.gender==='f'?'f':'m';
+ if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];p.gender=s.gender==='f'?'f':'m';p.style=s.style||'mala';
  G.applyOutfit();G.refreshWeaponMesh();
  if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;

@@ -3,7 +3,7 @@
 var $=function(i){return document.getElementById(i);};
 var HH=G.HH;
 G.OUTFITS=[
- {n:'Classico rosso',shirt:0xc1121f,pants:0x1b1b1b,p:0},{n:'Giacca nera',shirt:0x151515,pants:0x1b1b1b,p:120},
+ {n:'Stile di partenza',shirt:0,pants:0,p:0},{n:'Giacca nera',shirt:0x151515,pants:0x1b1b1b,p:120},
  {n:'Completo grigio',shirt:0x6b7280,pants:0x4b5563,p:200},{n:'Camicia bianca',shirt:0xf1f1f1,pants:0x2b2d42,p:150},
  {n:'Mimetica',shirt:0x4b5d3a,pants:0x3b4a2c,p:180},{n:'Tuta blu',shirt:0x1d4e89,pants:0x1d4e89,p:100},
  {n:'Camicia hawaii',shirt:0xff7b00,pants:0xf4e9c8,p:130},{n:'Smoking',shirt:0x0b0b0f,pants:0x0b0b0f,p:400}];
@@ -11,7 +11,7 @@ G.pl.outfit=0;G.pl.owned=[0];
 G.applyOutfit=function(){
  var pl=G.pl,o=G.OUTFITS[pl.outfit]||G.OUTFITS[0],old=pl.model.g,vis=old.visible;
  G.scene.remove(old);
- var pm=G.makeHero({gender:pl.gender,shirt:o.shirt,pants:o.pants});
+ var pm=G.makeHero({gender:pl.gender,style:pl.style,shirt:o.shirt,pants:o.pants});
  pm.g.visible=vis;pm.g.position.copy(old.position);pm.g.rotation.y=old.rotation.y;
  pl.model=pm;G.scene.add(pm.g);if(G.refreshWeaponMesh)G.refreshWeaponMesh();};
 var DEF=[
