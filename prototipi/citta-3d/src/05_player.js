@@ -47,26 +47,27 @@ function carVsCars(c,dt){
     c.sp*=0.85;o.shock=1.2;o.sp*=.5;if(Math.abs(c.sp)>5)G.scarePeds(c.x,c.z,12);}
   }}
  if(c.hitT>0)c.hitT-=dt;}
+var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4}};
 function updateCarDrive(dt){
- var pl=G.pl,c=pl.car,I=G.in;
+ var pl=G.pl,c=pl.car,I=G.in,P=VP[c.kind]||VP.car;
  var thr=I.fwd,st=I.right;
- if(thr>0.05){c.sp+=thr*Math.max(2,14*(1-Math.max(0,c.sp)/24))*dt;}
+ if(thr>0.05){c.sp+=thr*Math.max(c.kind==='bici'?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
  else if(thr<-0.05){if(c.sp>0.5)c.sp-=26*dt*-thr;else c.sp+=thr*8*dt;if(c.sp<-8)c.sp=-8;}
  else{c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),3*dt)+c.sp*0.2*dt;}
  if(I.brake)c.sp*=Math.max(0,1-3.5*dt);
- var spd=Math.abs(c.sp),sr=1.9*st*G.clamp(spd/6,0,1)/(1+spd/35)*(I.brake?1.5:1);
+ var spd=Math.abs(c.sp),sr=P.steer*st*G.clamp(spd/6,0,1)/(1+spd/35)*(I.brake?1.5:1);
  var oa=c.a;c.a-=sr*Math.sign(c.sp||1)*dt;
  var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
  if(G.carHit(c,nx,nz,c.a)){
   if(G.carHit(c,c.x,c.z,c.a)){c.a=oa;if(thr<-0.05||c.sp<0){c.x=nx;c.z=nz;}else{c.sp=0;}}
-  else{if(Math.abs(c.sp)>7)G.hurt((Math.abs(c.sp)-7)*.9);G.dbgHit=[c.x,c.z,nx,nz];c.sp*=-0.35;}}
+  else{if(Math.abs(c.sp)>P.thr)G.hurt((Math.abs(c.sp)-P.thr)*.9*P.hurt);c.sp*=-0.35;}}
  else{c.x=nx;c.z=nz;}
  carVsCars(c,dt);
  // pedoni investiti
- if(spd>3.5){var s=Math.sin(c.a),co=Math.cos(c.a);
+ if(spd>(c.kind==='bici'?6:3.5)){var s=Math.sin(c.a),co=Math.cos(c.a);
   for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;
    var dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz>30)continue;
-   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=4.5;G.crime(1,'Pedone investito! Ricercato');G.scarePeds(c.x,c.z,20);break;}}}}
+   for(var q=-1;q<=1;q+=2){var ex=c.x+s*c.off*q,ez=c.z+co*c.off*q;if(Math.hypot(p.x-ex,p.z-ez)<c.rad+0.5){p.down=c.kind==='bici'?3:4.5;if(c.kind!=='bici')G.crime(1,'Pedone investito! Ricercato');if(c.kind==='moto'){G.hurt(4);c.sp*=.8;}G.scarePeds(c.x,c.z,20);break;}}}}
  pl.x=c.x;pl.z=c.z;pl.a=c.a;}
 G.updatePlayer=function(dt){
  var pl=G.pl,I=G.in,cam=G.cam;
@@ -106,11 +107,11 @@ function policeManage(dt){
   if(!done)G.spawnPolice(true,true);chasing++;}
 }
 G.die=function(){
- var pl=G.pl,loss=Math.min(pl.money,Math.round(pl.money*0.1)+20);pl.money-=loss;
+ var pl=G.pl,loss=Math.min(pl.money,Math.round(pl.money*0.1)+20);pl.money-=loss;if(G.rob)G.rob=null;
  if(pl.mode==='car')G.toggleCar();
- pl.hp=100;pl.wanted=0;var sp1=G.freeSpot(9.6,9.6,0.5);pl.x=sp1[0];pl.z=sp1[1];pl.vx=pl.vz=0;G.cam.yaw=Math.PI/2;
+ pl.hp=100;pl.wanted=0;var sp1=G.freeSpot(9.6,18,0.5);pl.x=sp1[0];pl.z=sp1[1];pl.vx=pl.vz=0;G.cam.yaw=Math.PI/2;
  for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.police&&c.chase){c.chase=false;c.ai=true;G.reroute(c);}}
- G.paused=true;G.showMenu('dead',loss);};
+ G.msg('Arrestato! Perdi $'+loss+'. Si riparte dal bar.',4.5);if(G.onDie)G.onDie();};
 // camera
 G.updateCamera=function(dt){
  var pl=G.pl,cam=G.cam,c=G.camera,drive=pl.mode==='car';
@@ -137,7 +138,8 @@ G.newMission=function(){
   G.scene.add(g);G.mission.mesh=g;}
  G.missionDist=Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z);G.mission.mesh.position.set(G.mission.x,0,G.mission.z);};
 G.updateMission=function(dt){
- var m=G.mission,pl=G.pl;if(!m.mesh)return;m.ring.rotation.z+=dt*2;m.ring.position.y=1+Math.sin(G.t*3)*.3;
+ var m=G.mission,pl=G.pl;if(!m.mesh)return;
+ if(G.story&&G.story.active){m.mesh.visible=false;return;}m.mesh.visible=true;m.ring.rotation.z+=dt*2;m.ring.position.y=1+Math.sin(G.t*3)*.3;
  var d=Math.hypot(m.x-pl.x,m.z-pl.z);
- if(d<8&&pl.mode==='car'){var r=50+Math.round((G.missionDist||0)/4);pl.money+=r;G.msg('Consegna completata! +$'+r,3);G.newMission();}
+ if(d<8&&pl.mode==='car'&&!pl.car.two){var r=50+Math.round((G.missionDist||0)/4);pl.money+=r;G.msg('Consegna completata! +$'+r,3);G.newMission();}
 };

@@ -30,21 +30,33 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #mHelp{font-size:13px;max-width:460px;line-height:1.5;opacity:.9}
 #errbox{position:fixed;left:8px;right:8px;bottom:8px;background:#fff;color:#000;padding:8px;font-size:14px;z-index:20;border-radius:6px;display:none}
 #touchUI{display:none}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:8px;font-size:15px;display:none;pointer-events:none;z-index:3;text-align:center}
+#wpn{font-size:14px;margin-top:3px;color:#ffd9a0}
+#dlg,#shop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:12;padding:10px;box-sizing:border-box}
+#shop{align-items:center}
+.card{background:#1c1c24;border:1px solid #666;border-radius:12px;padding:14px 16px;max-width:520px;width:100%;box-sizing:border-box;max-height:92vh;overflow:auto}
+#dlgWho{color:#ff8a3b;font-weight:bold;margin-bottom:6px;font-size:16px}
+#dlgTxt{font-size:16px;line-height:1.45;margin-bottom:12px}
+#shopList button{display:block;width:100%;margin:6px 0;text-align:left;background:#2c2c38}
+#shopMoney{color:#9be37c;margin:4px 0 8px}
 #stick{position:fixed;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none;z-index:4}
 #knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
 #tb{position:fixed;right:10px;bottom:12px;display:flex;gap:10px;z-index:5}
 #tb button{width:82px;height:62px;font-size:15px;background:rgba(230,57,70,.82)}
 </style></head><body>
 <div id="stage"></div>
-<div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div></div>
+<div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
 <div id="mission"></div><div id="msg"></div>
 <canvas id="mini" width="160" height="160"></canvas>
 <div id="topbtn"><button id="bBack">&#9664; Indietro</button><button id="bPause">&#10074;&#10074; Pausa</button></div>
 <div id="touchUI"><div id="stick"><div id="knob"></div></div></div>
-<div id="tb"><button id="bE">Entra</button><button id="bA">Colpisci</button></div>
+<div id="hint"></div>
+<div id="tb"><button id="bW">Arma</button><button id="bE">Entra</button><button id="bA">Colpisci</button></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = sali o scendi dall'auto · Spazio = colpisci (a piedi) o freno a mano (in auto) · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Obiettivo: porta le auto al punto giallo per guadagnare. Se colpisci i pedoni o rubi auto, la polizia ti insegue.</div></div>
+<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Storia: parla con Salvo al BAR SCIARRA. Negozi: cerchi colorati con insegna (abiti, armeria, market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
+<div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
+<div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
 <div id="errbox"></div>
 <script>
 /*THREE*/

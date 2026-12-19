@@ -8,9 +8,10 @@ addEventListener('keydown',function(e){
  K[e.code]=true;
  if(!G.running)return;
  if(e.code==='Escape'||e.code==='KeyP')G.togglePause();
- if(G.paused)return;
- if(e.code==='KeyE')G.toggleCar();
- if(e.code==='Space'&&G.pl.mode==='foot')G.punch();});
+ if(G.paused||G.modal)return;
+ if(e.code==='KeyE')G.useE();
+ if(e.code==='KeyQ')G.cycleWeapon();
+ if(e.code==='Space'&&G.pl.mode==='foot')G.attack();});
 addEventListener('keyup',function(e){K[e.code]=false;});
 addEventListener('blur',function(){for(var k in K)K[k]=false;});
 // mouse: trascina per girare la camera
@@ -38,14 +39,15 @@ function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouch
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
 function press(id,fn){var el=$(id);var h=function(e){e.preventDefault();e.stopPropagation();fn(true);};el.addEventListener('touchstart',h,{passive:false});el.addEventListener('mousedown',function(e){e.stopPropagation();fn(true);});
  var up=function(e){fn(false);};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);el.addEventListener('mouseup',up);el.addEventListener('mouseleave',up);}
-press('bE',function(d){if(d&&G.running&&!G.paused)G.toggleCar();});
-press('bA',function(d){if(!G.running||G.paused)return;if(G.pl.mode==='car')K.Space=d;else if(d)G.punch();});
+press('bE',function(d){if(d&&G.running&&!G.paused)G.useE();});
+press('bW',function(d){if(d&&G.running&&!G.paused&&!G.modal)G.cycleWeapon();});
+press('bA',function(d){if(!G.running||G.paused||G.modal)return;if(G.pl.mode==='car')K.Space=d;else if(d)G.attack();});
 G.pollInput=function(){
  var f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+T.y,r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+T.x;
  var I=G.in;I.fwd=G.clamp(f,-1,1);I.right=G.clamp(r,-1,1);I.run=(K.ShiftLeft||K.ShiftRight||Math.hypot(T.x,T.y)>0.92)?1:0;I.brake=(G.pl.mode==='car'&&K.Space)?1:0;};
 // salvataggio
 var SK='cittaadulta-save-v1';
-G.save=function(){try{var p=G.pl;localStorage.setItem(SK,JSON.stringify({money:p.money,hp:p.hp,x:p.mode==='car'?p.car.x+3:p.x,z:p.z}));}catch(e){}};
+G.save=function(){try{var p=G.pl;var o={money:p.money,hp:p.hp,x:p.mode==='car'?p.car.x+3:p.x,z:p.z};if(G.extraSave)G.extraSave(o);localStorage.setItem(SK,JSON.stringify(o));}catch(e){}};
 G.loadSave=function(){try{var s=localStorage.getItem(SK);return s?JSON.parse(s):null;}catch(e){return null;}};
 // menu
 G.showMenu=function(mode,extra){
@@ -78,8 +80,10 @@ G.updateHUD=function(dt){
   var st='';for(var i=0;i<5;i++)st+=i<pl.wanted?'\u2605':'\u2606';$('stars').textContent=st;$('stars').style.color=pl.wanted?'#ffd23b':'#aaa';
   $('speed').textContent=pl.mode==='car'?Math.round(Math.abs(pl.car.sp)*3.6)+' km/h':'';
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
-  $('mission').textContent=pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)';
-  $('bA').textContent=pl.mode==='car'?'Freno':'Colpisci';$('bE').textContent=pl.mode==='car'?'Scendi':'Entra';}
+  var stx=G.storyText&&G.storyText();
+  $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
+  $('bA').textContent=pl.mode==='car'?'Freno':(pl.weapon==='pistola'||pl.weapon==='fucile'?'Spara':'Colpisci');$('bE').textContent=G.eLabel?G.eLabel():'Entra';}
 };
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
@@ -95,7 +99,8 @@ G.drawMini=function(){
   mx.fillStyle=o.police?(o.chase&&Math.floor(G.t*4)%2?'#ff4040':'#4aa3ff'):(o.parked?'#7d8a99':'#c9d1d9');mx.fillRect(o.x-1.6,o.z-1.6,3.2,3.2);}
  var m=G.mission,dx=m.x-pl.x,dz=m.z-pl.z,dd=Math.hypot(dx,dz),lim=60/S*0.95,mxp=m.x,mzp=m.z;
  if(dd>lim){mxp=pl.x+dx/dd*lim;mzp=pl.z+dz/dd*lim;}
- mx.fillStyle='#ffd23b';mx.beginPath();mx.arc(mxp,mzp,4.5/S*(1+0.15*Math.sin(G.t*5)),0,6.283);mx.fill();
+ if(m.mesh&&m.mesh.visible){mx.fillStyle='#ffd23b';mx.beginPath();mx.arc(mxp,mzp,4.5/S*(1+0.15*Math.sin(G.t*5)),0,6.283);mx.fill();}
+ if(G.drawMiniExtra)G.drawMiniExtra(mx,S,pl);
  mx.restore();
  mx.save();mx.translate(cx,cx);mx.fillStyle='#ff3b3b';mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.moveTo(0,-8);mx.lineTo(6,6);mx.lineTo(0,3);mx.lineTo(-6,6);mx.closePath();mx.fill();mx.stroke();mx.restore();
  mx.strokeStyle='rgba(255,255,255,.7)';mx.lineWidth=2;mx.beginPath();mx.arc(cx,cx,cx-2,0,6.283);mx.stroke();

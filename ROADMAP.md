@@ -18,5 +18,14 @@
 - [ ] Provare su telefono e iPad: velocità e controlli a schermo
 - [ ] Rifinire guida, collisioni e IA del traffico
 
+## Contenuti aggiunti (dicembre 2026)
+- [x] Moto e bici (parcheggiate e in traffico), con pilota
+- [x] Negozi di abbigliamento (8 vestiti), armeria (mazza, pistola, fucile a pompa, munizioni, kit medico)
+- [x] Sparatorie, la polizia spara con 3+ stelle
+- [x] Rapine: market, gioielleria, banca
+- [x] Storia "Famiglia Ferrante": 8 capitoli con dialoghi, pizzo, furgone blindato, colpo in banca
+- [x] Installabile sul telefono (PWA) e pubblicabile da `docs/`
+- [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
+
 ## Dopo il prototipo
 - [ ] Decidere se continuare in 3D o tornare a un prototipo più semplice

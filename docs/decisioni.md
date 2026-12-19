@@ -8,3 +8,5 @@
 - Il gioco si costruisce da moduli in `src/` con `build.py`, che produce un unico `index.html` con Three.js incorporato (necessario per aprirlo dal file manager del telefono).
 - Città a griglia 6x6 isolati: la struttura (strade, corsie, semafori) è pensata per far crescere traffico e missioni.
 - Nome del gioco: Asfalto Rovente (scelto il 19 dicembre 2026). Da controllare la disponibilità su itch.io prima di pubblicare.
+- Il gioco pubblicato sta in `docs/` (GitHub Pages serve solo la radice o `docs/`); il repository va reso pubblico perché Pages è gratuito solo per i repository pubblici.
+- Storia di mafia di fantasia: Famiglia Ferrante, nessun nome o fatto reale. Violenza stilizzata, niente sangue.

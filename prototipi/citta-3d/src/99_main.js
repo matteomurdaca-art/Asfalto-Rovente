@@ -21,26 +21,29 @@ var sun=new THREE.DirectionalLight(0xfff1d6,0.8);sun.position.set(80,160,50);sce
 addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 var built=false;
 function build(){
- G.makeTextures();G.buildCity(scene);G.initPlayer();
+ G.makeTextures();G.buildCity(scene);G.buildPois(scene);G.initPlayer();
  // auto di partenza e parcheggiate
  G.spawnParked(0xc1121f,'sedan',14,5.6,Math.PI/2);
  for(var i=0;i<42;i++)G.spawnParkedRandom();
+ for(i=0;i<9;i++)G.spawnParkedBike('bici');
+ for(i=0;i<9;i++)G.spawnParkedBike('moto');
+ G.spawnParked(0x1d4e89,'moto',5.9,24,0);G.spawnParked(0xe07a5f,'bici',5.9,30,0);
  for(i=0;i<22;i++)G.spawnAI();
  G.spawnPolice(false,true);G.spawnPolice(false,true);
  G.spawnPeds(70);built=true;}
 G.startGame=function(cont){
- var pl=G.pl;pl.mode==='car'&&G.toggleCar();
+ var pl=G.pl;pl.mode==='car'&&G.toggleCar();G.resetProgress();
  var sp0=G.freeSpot(9.6,9.6,0.5);pl.x=sp0[0];pl.z=sp0[1];pl.a=Math.PI/2;pl.hp=100;pl.wanted=0;pl.vx=pl.vz=0;pl.punchT=0;pl.model.g.visible=true;
  G.cam.yaw=Math.PI/2;G.cam.pitch=0.35;
- if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}}}else pl.money=0;
+ if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}if(G.extraLoad)G.extraLoad(s);}}else{pl.money=0;}
  G.newMission();G.running=true;G.paused=false;G.hideMenu();
- G.msg('Cammina verso l\'auto rossa e premi E per salirci',4);};
+ G.msg('Il BAR SCIARRA è il cerchio arancione: parla con Salvo (E)',5);if(cont)G.resumeStoryAfterLoad();};
 var last=performance.now(),acc=0,saveT=0;
 function frame(now){
  var dt=Math.min(0.05,(now-last)/1000);last=now;
  try{
-  if(built&&G.running&&!G.paused){
-   G.t+=dt;G.pollInput();G.updateLights();G.updatePlayer(dt);G.updateCars(dt);G.updatePeds(dt);G.updateMission(dt);
+  if(built&&G.running&&!G.paused&&!G.modal){
+   G.t+=dt;G.pollInput();G.updateLights();G.updatePlayer(dt);G.updateWeapons(dt);G.updateWorld2(dt);G.updateStory(dt);G.updateCars(dt);G.updatePeds(dt);G.updateMission(dt);
    if(G.aiCount<20&&Math.random()<dt*2)G.spawnAI();
    saveT+=dt;if(saveT>10){saveT=0;G.save();}
   }
