@@ -163,6 +163,7 @@ G.buildCity=function(scene){
   else if(type==='strip'){var ax=G.rng()<.5;[-15,0,15].forEach(function(o){var h=G.rr(8,18);if(ax)building(cx,cz+o,44,14,h,wc(h));else building(cx+o,cz,14,44,h,wc(h));});}
   else if(type==='tower'){var hb=G.rr(10,14);building(cx,cz,44,44,hb,G.pick(wallPal));var ht=G.rr(30,70)*(0.5+f);tower(cx,cz,26,26,0.12+hb,ht,G.pick(glassPal));}
   else if(type==='park')park(cx,cz);else plaza(cx,cz);
+  (G.blockType=G.blockType||{})[bi+','+bj]=type;
   // arredo marciapiede
   for(var s=0;s<4;s++){
    var nx=s===1?1:(s===3?-1:0),nz=s===0?-1:(s===2?1:0);

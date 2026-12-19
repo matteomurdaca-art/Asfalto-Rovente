@@ -8,11 +8,11 @@
 (function(){
 var $=function(i){return document.getElementById(i);};
 var pl=G.pl,IN=null;G.inside=null;
-var ROB={market:{min:150,max:400,w:2},gioielleria:{min:600,max:1000,w:3},banca:{min:2500,max:4000,w:4},farmacia:{min:250,max:550,w:2},tabacchi:{min:180,max:420,w:2}};
+var ROB={market:{min:150,max:400,w:2},gioielleria:{min:600,max:1000,w:3},banca:{min:2500,max:4000,w:4},farmacia:{min:250,max:550,w:2},tabacchi:{min:180,max:420,w:2},alimentari:{min:120,max:350,w:2}};
 G.ROB=ROB;
 // probabilità dei caratteri [remissivo, scappa, reattivo]
-var ODDS={market:[.45,.3,.25],gioielleria:[.35,.3,.35],banca:[.3,.2,.5],farmacia:[.5,.3,.2],tabacchi:[.4,.25,.35]};
-var FOE={market:{hp:130,dmg:10,who:'Il cassiere'},gioielleria:{hp:140,dmg:12,who:'Il gioielliere'},banca:{hp:170,dmg:16,who:'La guardia'},farmacia:{hp:120,dmg:9,who:'Il farmacista'},tabacchi:{hp:140,dmg:11,who:'Il tabaccaio'}};
+var ODDS={market:[.45,.3,.25],gioielleria:[.35,.3,.35],banca:[.3,.2,.5],farmacia:[.5,.3,.2],tabacchi:[.4,.25,.35],alimentari:[.45,.3,.25]};
+var FOE={market:{hp:130,dmg:10,who:'Il cassiere'},gioielleria:{hp:140,dmg:12,who:'Il gioielliere'},banca:{hp:170,dmg:16,who:'La guardia'},farmacia:{hp:120,dmg:9,who:'Il farmacista'},tabacchi:{hp:140,dmg:11,who:'Il tabaccaio'},alimentari:{hp:120,dmg:10,who:'Il negoziante'}};
 var PDMG={pugni:22,mazza:40,pistola:48,fucile:95};
 var LINES={
  remissivo:['Ok, ok! Prendi tutto, non farmi male!','Calma... la cassa è aperta, prendi i soldi!','Non sparare! Ho famiglia!'],
@@ -309,8 +309,66 @@ var BUILD={
   rm.plane(1.3,.7,bas({map:signTx('lt','LOTTO · 6 NUMERI','#0d3b2e','#9be37c')}),-3.97,1.9,-.5,0,Math.PI/2);
   rm.neon(-1.4,0,2.5,'x',0xffe6c4);rm.neon(1.4,2.5,2,'x',0xffe6c4);
   return rm;}};
+// armeria: le armi sono esposte in 3D sulla parete dietro al venditore
+BUILD.armeria=function(p){
+ var def={W:10,D:10,H:3.2,floor:canvasTex('ar_f',256,256,concrete('#4a4642'),4,4),wallTex:canvasTex('ar_w',256,256,bricks('#6e3b2a','#2a2420'),3,1.2),ceil:0x1c1a18,amb:.6,sky:0xffe6c8,
+  backDoor:3.9,backDoorCol:0x2a2a2a,skirt:0x111111,counter:{x0:-3.8,x1:2.4,z0:-2.6,z1:-1.9},reg:{x:2},counterCol:0x2b2b2b,topCol:0x5a4632,
+  lamps:[{x:0,z:-3.4,i:1.1,c:0xffe2b8},{x:0,z:2,i:.7,c:0xffe2b8}]};
+ var rm=new Room(def),D=def.D,zb=-D/2+.08;
+ // pannello forato verde scuro e faretti
+ rm.b.box(-.6,.85,zb,7.6,2.05,.06,0x1f3326);rm.glow.box(-.6,2.98,zb+.15,7.6,.05,.08,0xfff0d0);
+ rm.plane(3.2,.45,bas({map:signTx('ar'+p.id,p.name,'#1a0a08','#ff4a3b',1)}),-.6,2.95,zb+.05,0,0);
+ // vetrina con coltelli, casse di munizioni, bersaglio
+ rm.vitrine(-3.9,.6,.9,2,1.1,0);for(var i=0;i<5;i++){rm.glow.box(-3.9,.77,-.2+i*.4,.04,.03,.3,0xdfe6ee);rm.b.box(-3.9,.77,-.4+i*.4,.07,.04,.12,0x3b2416);}
+ [[3.8,1.5],[3.8,2.4],[3.3,4]].forEach(function(q,i){rm.box(q[0],0,q[1],.9,.6,.7,0x4b5d3a,true);rm.b.box(q[0],.6,q[1],.92,.05,.72,0x3b4a2c);if(i<2)rm.b.box(q[0],.65,q[1],.9,.5,.7,0x4b5d3a);});
+ var tg=new THREE.Mesh(new THREE.CircleGeometry(.5,24),bas({map:canvasTex('tgt',128,128,function(x,w,h){for(var r=6;r>0;r--){x.fillStyle=r%2?'#f4f1e6':'#c62828';x.beginPath();x.arc(64,64,r*10,0,6.3);x.fill();}x.fillStyle='#111';x.beginPath();x.arc(64,64,5,0,6.3);x.fill();})}));
+ tg.position.set(-4.97,1.8,2.5);tg.rotation.y=Math.PI/2;rm.sc.add(tg);
+ return rm;};
+function armModel(i){var g=new THREE.Group(),L=function(c){return lam({color:c});},B=function(w,h,d,c,x,y,z,rz){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.position.set(x||0,y||0,z||0);if(rz)m.rotation.z=rz;g.add(m);return m;};
+ if(i===0){var bt=new THREE.Mesh(new THREE.CylinderGeometry(.045,.022,.95,12),L(0x9a6a36));bt.rotation.z=Math.PI/2;g.add(bt);B(.08,.05,.05,0x222222,-.46,0,0);}
+ else if(i===1){B(.34,.1,.06,0x1b1b1f,0,.04,0);B(.09,.2,.055,0x2a2a2f,-.1,-.08,0,.25);B(.06,.04,.05,0x111111,.02,-.04,0);}
+ else if(i===2){B(1.15,.08,.06,0x2a2a2f,.05,0,0);B(.35,.12,.065,0x6b4a2f,-.6,-.04,0,.12);B(.4,.06,.07,0x6b4a2f,.25,-.06,0);}
+ else if(i===3||i===4){for(var k=0;k<3;k++)B(.22,.13,.14,i===3?0x8a7a3a:0x8a2a1a,-.25+k*.25,0,0);B(.7,.02,.15,0x111111,0,-.075,0);}
+ else{B(.4,.28,.12,0xf2f2f2);B(.16,.05,.13,0xc62828);B(.05,.16,.13,0xc62828);B(.14,.04,.05,0x333333,0,.16,0);}
+ return g;}
+var SLOT=[[-3.2,2.25],[-1.6,2.25],[.6,2.3],[-1.6,1.35],[.6,1.35],[2.2,1.5]];
+var shopP=null,shopSel=-1,ray=new THREE.Raycaster(),pv=new THREE.Vector2();
+function shopUI(){if(shopP)return shopP;shopP=el('armP');shopP.innerHTML='<div class="h"></div><div class="l"></div><div class="d"></div><button class="buy"></button>';
+ shopP.querySelector('.buy').addEventListener('click',function(e){e.stopPropagation();buySel();});return shopP;}
+function shopItems(){return G.armoryItems?G.armoryItems():[];}
+function shopRender(){var S=IN,P=shopUI(),it=shopItems(),l=P.querySelector('.l');P.querySelector('.h').textContent=S.p.name+' · $ '+pl.money;l.innerHTML='';
+ it.forEach(function(o,i){var b=document.createElement('button');b.className='it'+(i===shopSel?' sel':'')+(o.off?' off':'');b.textContent=o.label+(o.price?'  ·  $'+o.price:'');
+  b.addEventListener('click',function(e){e.stopPropagation();shopPick(i);});l.appendChild(b);});
+ var o=it[shopSel],d=P.querySelector('.d'),bb=P.querySelector('.buy');
+ if(!o){d.textContent='Tocca un\'arma sulla parete o nell\'elenco per vederla da vicino.';bb.style.display='none';return;}
+ d.textContent=o.off?'Ce l\'hai già.':(o.price&&pl.money<o.price?'Ti mancano $'+(o.price-pl.money)+'.':'Pronta per te.');
+ bb.style.display=o.off?'none':'block';bb.textContent='Compra'+(o.price?' · $'+o.price:'');bb.disabled=!!(o.price&&pl.money<o.price);}
+function shopPick(i){shopSel=shopSel===i?-1:i;shopRender();}
+function buySel(){var o=shopItems()[shopSel];if(!o||o.off)return;if(o.price&&pl.money<o.price){G.msg('Non hai abbastanza soldi',1.5);return;}
+ if(o.price)pl.money-=o.price;o.act();G.sfx&&G.sfx('hit');G.msg('Comprato: '+o.label.replace(/ \(.*\)/,''),2);shopRender();}
+function shopTap(e){var S=IN;if(!S||!S.shop||!S.near)return;var t=e.touches?e.touches[0]:e;
+ pv.set(t.clientX/innerWidth*2-1,-(t.clientY/innerHeight)*2+1);ray.setFromCamera(pv,cam);
+ var hit=ray.intersectObjects(S.rack.map(function(r){return r.g;}),true)[0];if(!hit)return;
+ for(var i=0;i<S.rack.length;i++){var o=hit.object;while(o&&o!==S.rack[i].g)o=o.parent;if(o){shopPick(i);return;}}}
+addEventListener('mousedown',shopTap);addEventListener('touchstart',shopTap,{passive:true});
+function shopSetup(S){var d=S.rm.def,zb=-d.D/2+.2;S.shop=true;S.rack=[];shopSel=-1;
+ SLOT.forEach(function(q,i){var g=armModel(i);g.position.set(q[0],q[1],zb);S.rm.sc.add(g);
+  var pad=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.7),bas({color:0x2c4a36}));pad.position.set(q[0],q[1],zb-.1);S.rm.sc.add(pad);
+  var hl=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.8),bas({color:0xffd23b,transparent:true,opacity:0}));hl.position.set(q[0],q[1],zb-.11);S.rm.sc.add(hl);
+  S.rack.push({g:g,hl:hl,x:q[0],y:q[1],z:zb});});}
+function shopUpdate(dt){var S=IN,c=S.rm.def.counter,P=shopUI();
+ S.near=S.z<c.z1+2.4&&S.x>c.x0-1&&S.x<c.x1+1;
+ if(S.near!==S.wasNear){S.wasNear=S.near;P.style.display=S.near?'block':'none';if(S.near){shopRender();say(rnd(['Benvenut'+(pl.gender==='f'?'a':'o')+'. Guarda pure, tutto in regola... più o meno.','Cerchi qualcosa di serio? Sei nel posto giusto.','Tocca quello che ti interessa, te lo faccio vedere.']),false,3);}else shopSel=-1;}
+ if(S.near&&(S.hdrT=(S.hdrT||0)-dt)<=0){S.hdrT=.5;P.querySelector('.h').textContent=S.p.name+' · $ '+pl.money;}
+ S.rack.forEach(function(r,i){var sel=i===shopSel,k=Math.min(1,dt*8);r.g.scale.setScalar(r.g.scale.x+((sel?1.35:1)-r.g.scale.x)*k);
+  r.g.rotation.y=sel?Math.sin(G.t*1.6)*.6:r.g.rotation.y*(1-k);r.g.position.z=r.z+(sel?.25:0);r.hl.material.opacity=sel?.55+Math.sin(G.t*6)*.2:0;});
+ hint(S.near?(G.coarse?'Tocca un\'arma o scegli dall\'elenco':'Clicca un\'arma o scegli dall\'elenco'):'Vai al bancone per vedere le armi');}
+var css2=document.createElement('style');document.head.appendChild(css2);css2.textContent='#armP{position:fixed;right:8px;top:96px;width:min(300px,56vw);max-height:calc(100vh - var(--ctlH) - 120px);overflow:auto;display:none;z-index:6;background:rgba(20,18,16,.9);border:1px solid #8a6a4a;border-radius:12px;padding:10px;box-sizing:border-box;font-size:14px}'+
+ '#armP .h{color:#ff7a5a;font-weight:bold;margin-bottom:6px}#armP .it{display:block;width:100%;margin:4px 0;text-align:left;background:#2c2a26;font-size:14px;padding:8px 10px}#armP .it.sel{background:#5a4a1a;outline:2px solid #ffd23b}#armP .it.off{opacity:.5}'+
+ '#armP .d{margin:6px 0;color:#ddd}#armP .buy{width:100%;background:#e63946;font-weight:bold}#armP .buy:disabled{background:#555}@media (max-width:520px){#armP{font-size:12px;padding:7px}#armP .it{font-size:12px;padding:6px 8px;margin:3px 0}}';
 // cassiere: aspetto in base al locale
-var LOOK={market:{shirt:0x2e7d32,pants:0x2a2a30,coat:null},gioielleria:{shirt:0xf1f1f1,pants:0x15151a,coat:0x15151a},
+BUILD.alimentari=BUILD.market;
+var LOOK={armeria:{shirt:0x4b5d3a,pants:0x2a2a2a,coat:0x3b2f22,hat:'cap',hatCol:0x3b4a2c},market:{shirt:0x2e7d32,pants:0x2a2a30,coat:null},gioielleria:{shirt:0xf1f1f1,pants:0x15151a,coat:0x15151a},
  banca:{shirt:0xdfe6ee,pants:0x1c2433,coat:0x1c2433,hat:'cap',hatCol:0x1c2433},farmacia:{shirt:0xbfe3c6,pants:0x3a3a42,coat:0xf3f3f3},tabacchi:{shirt:0x6b4a2f,pants:0x2a2a2a,coat:0x4a3a2a}};
 var SKIN=[0xf1c8a5,0xd9a37c,0xa87550,0x7a5236],HAIR=[0x161412,0x4a2e1e,0x777777,0xb89058];
 
@@ -350,6 +408,7 @@ G.enterLocale=function(p){
  setTimeout(function(){
   var rm=mk(p);rm.finish();var d=rm.def,c=d.counter;
   // il carattere del cassiere resta lo stesso finché il locale non è stato rapinato
+  if(type==='armeria')p.cassiere='shop';
   if(!p.cassiere){var o=ODDS[type]||ODDS.market,r=Math.random();p.cassiere=r<o[0]?'remissivo':r<o[0]+o[1]?'scappa':'reattivo';}
   var lk=LOOK[type]||LOOK.market,look={skin:rnd(SKIN),shirt:lk.shirt,pants:lk.pants,hair:rnd(HAIR)};if(lk.coat)look.coat=lk.coat;if(lk.hat){look.hat=lk.hat;look.hatCol=lk.hatCol;}
   var pm=G.makePerson(look),wrap=new THREE.Group();wrap.add(pm.g);rm.sc.add(wrap);
@@ -361,6 +420,7 @@ G.enterLocale=function(p){
   G.scene.remove(pl.model.g);rm.sc.add(pl.model.g);
   IN={p:p,type:type,rm:rm,foe:foe,x:0,z:d.D/2-1.1,a:Math.PI,vx:0,vz:0,loot:0,grabT:0,taken:false,fought:false,alarm:false,deadT:0,camX:0,camZ:d.D/2,
    hpIn:pl.hp,cool:0};
+  if(type==='armeria'){foe.st='shop';shopSetup(IN);}
   G.inside=IN;document.body.classList.add('inside');
   title.textContent=p.name;title.style.display='block';
   if(pl.vx!==undefined){pl.vx=pl.vz=0;}
@@ -371,9 +431,10 @@ function leave(){
  if(!IN)return;var S=IN,p=S.p,r=ROB[S.type]||ROB.market;
  fade.style.opacity=1;IN=null;
  setTimeout(function(){
-  S.rm.sc.remove(pl.model.g);G.scene.add(pl.model.g);pl.model.g.rotation.x=0;pl.model.g.position.y=0;
+  S.rm.sc.remove(pl.model.g);G.scene.add(pl.model.g);pl.model.g.rotation.x=0;pl.model.g.position.y=0;pl.model.g.visible=true;
   pl.model.g.position.set(pl.x,0,pl.z);
   S.rm.sc.traverse(function(o){if(o.geometry)o.geometry.dispose();});
+  if(shopP)shopP.style.display='none';
   G.inside=null;document.body.classList.remove('inside');title.style.display='none';bub.style.display='none';foeUI.style.display='none';lootB.style.display='none';hurtUI.style.boxShadow='';$('hint').style.display='none';
   fade.style.opacity=0;
   if(S.dead){G.die('fight');return;}
@@ -381,8 +442,9 @@ function leave(){
    G.crime(r.w+(S.alarm?1:0),'Colpo riuscito! +$'+S.loot+'. Scappa!'+(S.alarm?' Hanno dato l\'allarme.':''));
    G.scarePeds(p.x,p.z,50);if(G.onRob)G.onRob(p,S.loot);}
   else if(S.fought||S.alarm){pl.crimeCool=0;G.crime(S.alarm?2:1,S.alarm?'Il cassiere ha chiamato la polizia!':'Aggressione nel locale! La polizia è stata avvisata');G.scarePeds(p.x,p.z,30);}
-  else G.msg('Sei uscito senza prendere niente',2);},250);}
+  else if(!S.shop)G.msg('Sei uscito senza prendere niente',2);},250);}
 G.leaveLocale=leave;
+G.enterArmory=function(p){G.enterLocale(p);};
 function hint(t){var h=$('hint');if(!t){h.style.display='none';return;}h.style.display='block';if(h.textContent!==t)h.textContent=t;}
 
 // ---------- prendere la refurtiva ----------
@@ -392,7 +454,7 @@ function canLoot(){var S=IN;if(!S||S.taken||S.dead)return false;var f=S.foe;
 function grab(){var S=IN;if(!S||S.grabT>0||!canLoot())return;S.grabT=1.3;setLoot('Prendo i soldi...',true);}
 
 // ---------- combattimento ----------
-function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone')return;
+function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone'||f.st==='shop')return;
  // il reattivo para qualche colpo dato a mani nude o con la mazza
  if(f.st==='fight'&&f.wind<=0&&f.stun<=0&&pl.weapon!=='pistola'&&pl.weapon!=='fucile'&&Math.random()<(pl.weapon==='pugni'?.35:.2)){say('Parato!',true,.8);G.sfx&&G.sfx('hit');return;}
  f.hp-=dmg;S.fought=true;if(f.wind<=0||Math.random()<.4){f.stun=.3;f.wind=0;f.atk=Math.min(f.atk,.35);}G.sfx&&G.sfx('hit');
@@ -462,6 +524,7 @@ G.updateInterior=function(dt){
   else if(dist>1.35&&hd>.05){var v2=2.9,ox=f.x+hx/hd*v2*dt,oz=f.z+hz/hd*v2*dt;if(!rm.hit(ox,f.z,.3))f.x=ox;if(!rm.hit(f.x,oz,.3))f.z=oz;fs=v2;}
   if(f.wind<=0&&f.stun<=0){f.atk-=dt;if(f.atk<=0&&dist<1.7){f.wind=.5;say('',0);}}
   foeUI.lastChild.firstChild.style.width=Math.max(0,f.hp/f.max*100)+'%';}
+ else if(f.st==='shop'){f.a+=G.wrap(Math.atan2(dx,dz)-f.a)*Math.min(1,dt*4);}
  else if(f.st==='down'){f.fall=Math.min(1,f.fall+dt*3);f.p.g.rotation.x=-1.45*f.fall;f.p.g.position.y=.12*f.fall;}
  // pose del cassiere
  f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.a;if(f.pT>0)f.pT-=dt;
@@ -478,7 +541,8 @@ G.updateInterior=function(dt){
  if(S.grabT>0){lootB.style.display='block';}
  else if(can){lootB.style.display='block';setLoot('Prendi la refurtiva');}
  else lootB.style.display='none';
- if(S.taken)hint('Refurtiva presa: esci dal locale (E) e scappa!');
+ if(S.shop)shopUpdate(dt);
+ else if(S.taken)hint('Refurtiva presa: esci dal locale (E) e scappa!');
  else if(f.st==='fight')hint('Lotta! Colpisci ('+(G.coarse?'pulsante rosso':'Spazio')+'), spostati per schivare quando compare il "!"');
  else if(f.st==='idle')hint('Avvicinati alla cassa');
  else if(!can)hint('Vai alla cassa sul bancone per prendere la refurtiva');
@@ -486,6 +550,13 @@ G.updateInterior=function(dt){
  updateCam(dt);};
 function near(x,z){var f=IN.foe;if(f.st==='gone'||f.st==='down')return false;return Math.hypot(x-f.x,z-f.z)<.75;}
 function updateCam(dt){var S=IN,d=S.rm.def;
+ if(S.shop&&S.near){var r=S.rack[shopSel],k2=Math.min(1,dt*3.5),cx,cy,cz,lx,ly;
+  // con un'arma scelta la camera va da vicino sulla parete (il protagonista sparisce per non coprirla)
+  var por=innerWidth<innerHeight;if(r){cx=r.x+.2;cy=r.y+.3;cz=r.z+(por?3.4:1.9);lx=r.x+(por?0:.45);ly=r.y+(por?.55:.1);}else{cx=S.x+1.3;cy=2.3;cz=Math.min(d.D/2-.3,d.counter.z1+3.2);lx=-.6;ly=1.6;}
+  pl.model.g.visible=!r;S.camX+=(cx-S.camX)*k2;S.camZ+=(cz-S.camZ)*k2;S.camY=(S.camY||2.3)+(cy-(S.camY||2.3))*k2;
+  if(S.lookX===undefined){S.lookX=lx;S.lookY=ly;}S.lookX+=(lx-S.lookX)*k2;S.lookY+=(ly-S.lookY)*k2;
+  cam.position.set(S.camX,S.camY,S.camZ);cam.lookAt(S.lookX,S.lookY,-d.D/2);return;}
+ pl.model.g.visible=true;
  var tx=S.x*.55,tz=Math.min(d.D/2-.3,S.z+4.2),k=Math.min(1,dt*4);S.camX+=(tx-S.camX)*k;S.camZ+=(tz-S.camZ)*k;
  cam.position.set(S.camX,Math.min(d.H-.35,2.9),S.camZ);cam.lookAt(S.x*.8+S.foe.x*.2,1.1,Math.min(S.z,S.foe.z+1)-1.5);}
 G.renderInterior=function(r){if(IN)r.render(IN.rm.sc,cam);};
@@ -494,6 +565,6 @@ G.renderInterior=function(r){if(IN)r.render(IN.rm.sc,cam);};
 var baseAttack=G.attack;G.attack=function(){if(G.inside){if(!G.modal&&!G.paused)inAttack();return;}return baseAttack.apply(this,arguments);};
 var baseUseE=G.useE;G.useE=function(){if(G.inside){if(IN&&!IN.dead&&IN.grabT<=0)leave();return;}return baseUseE.apply(this,arguments);};
 var baseLbl=G.eLabel;G.eLabel=function(){if(G.inside)return 'Esci';return baseLbl.apply(this,arguments);};
-var baseExit=G.exitToMenu;G.exitToMenu=function(){if(IN){var S=IN;IN=null;S.rm.sc.remove(pl.model.g);G.scene.add(pl.model.g);pl.model.g.rotation.x=0;G.inside=null;document.body.classList.remove('inside');
- title.style.display='none';bub.style.display='none';foeUI.style.display='none';lootB.style.display='none';fade.style.opacity=0;}return baseExit.apply(this,arguments);};
+var baseExit=G.exitToMenu;G.exitToMenu=function(){if(IN){var S=IN;IN=null;S.rm.sc.remove(pl.model.g);G.scene.add(pl.model.g);pl.model.g.rotation.x=0;pl.model.g.visible=true;G.inside=null;document.body.classList.remove('inside');
+ title.style.display='none';bub.style.display='none';foeUI.style.display='none';lootB.style.display='none';fade.style.opacity=0;if(shopP)shopP.style.display='none';}return baseExit.apply(this,arguments);};
 })();
