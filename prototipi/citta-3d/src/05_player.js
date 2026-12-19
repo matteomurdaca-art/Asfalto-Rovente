@@ -38,7 +38,7 @@ G.punch=function(){
 var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4},
  monopattino:{acc:9,top:10.5,steer:2.4,hurt:1.5,thr:4},skate:{acc:4,top:7.5,steer:2.1,hurt:1.3,thr:3.5}};
 function updateCarDrive(dt){
- var pl=G.pl,c=pl.car,I=G.in,P=VP[c.kind]||VP.car;
+ var pl=G.pl,c=pl.car,I=G.in,P=(G.vehStats&&G.vehStats(c,VP))||VP[c.kind]||VP.car;
  var thr=I.fwd,st=I.right;
  if(thr>0.05){c.sp+=thr*Math.max(G.LIGHT[c.kind]?1.2:2,P.acc*(1-Math.max(0,c.sp)/P.top))*dt;}
  else if(thr<-0.05){if(c.sp>0.5)c.sp-=26*dt*-thr;else c.sp+=thr*8*dt;if(c.sp<-8)c.sp=-8;}
