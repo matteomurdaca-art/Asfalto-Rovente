@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial
 #stars{font-size:22px;letter-spacing:2px}
 #speed{font-size:16px;margin-top:2px}
 #mission{position:fixed;left:50%;top:8px;transform:translateX(-50%);max-width:44vw;text-align:center;font-size:14px;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px;pointer-events:none}
+#mission.low{left:10px;transform:none;text-align:left;max-width:calc(100vw - 20px);box-sizing:border-box}
+@media (pointer:coarse){#mission.low{max-width:calc(100vw - 148px)}}
 #msg{position:fixed;left:50%;top:68px;transform:translateX(-50%);font-size:17px;background:rgba(0,0,0,.65);padding:7px 14px;border-radius:8px;display:none;pointer-events:none;text-align:center;max-width:80vw}
 #topbtn{position:fixed;right:8px;top:8px;display:flex;gap:6px;z-index:5}
 button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e63946;color:#fff;cursor:pointer}
@@ -873,7 +875,7 @@ G.updateCars=function(dt){
 })();
 
 G.pl={x:8.7,z:8.7,a:Math.PI/2,mode:'foot',car:null,hp:100,money:0,wanted:0,lastCrime:-99,crimeCool:0,vx:0,vz:0,punchT:0,model:null,down:0};
-G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99};
+G.cam={yaw:Math.PI/2,pitch:0.35,dist:6,eff:6,lastDrag:-99,hold:false};
 G.msgT=0;
 G.msg=function(t,s){var e=document.getElementById('msg');e.textContent=t;e.style.display='block';G.msgT=s||2.5;};
 G.hurt=function(n){G.pl.hp-=n;G.pl.hurtT=0.3;};
@@ -993,8 +995,15 @@ G.die=function(){
 // camera
 G.updateCamera=function(dt){
  var pl=G.pl,cam=G.cam,c=G.camera,drive=pl.mode==='car';
+ // di default la camera torna alle spalle del personaggio mentre si muove;
+ // se il giocatore la gira (trascinando) resta dove l'ha messa finché la tiene e per qualche secondo dopo
+ var free=!cam.hold&&G.t-cam.lastDrag>2.5;
  if(drive){var sp=Math.abs(pl.car.sp);
-  if(G.t-cam.lastDrag>1.6&&sp>2)cam.yaw+=G.wrap(pl.car.a-(pl.car.sp<0?Math.PI:0)-cam.yaw)*Math.min(1,dt*2.2);}
+  if(free&&sp>2)cam.yaw+=G.wrap(pl.car.a-(pl.car.sp<0?Math.PI:0)-cam.yaw)*Math.min(1,dt*2.2);}
+ else{var ws=Math.hypot(pl.vx,pl.vz),d=G.wrap(pl.a-cam.yaw);
+  // non segue chi cammina verso la camera, altrimenti l'inquadratura si girerebbe di colpo
+  if(free&&ws>1&&G.in.fwd>-0.2&&Math.abs(d)<2.3)cam.yaw+=d*Math.min(1,dt*(1.2+ws*0.25));}
+ if(free&&(drive?Math.abs(pl.car.sp)>2:Math.hypot(pl.vx,pl.vz)>1))cam.pitch+=(0.35-cam.pitch)*Math.min(1,dt*1.5);
  var want=drive?9.5+Math.min(4,Math.abs(pl.car.sp)*.14):6;
  var ty=drive?1.5:1.6;
  var cp=Math.cos(cam.pitch),sp2=Math.sin(cam.pitch);
@@ -1040,8 +1049,8 @@ addEventListener('keyup',function(e){K[e.code]=false;});
 addEventListener('blur',function(){for(var k in K)K[k]=false;});
 // mouse: trascina per girare la camera
 var drag=false;
-document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;});
-addEventListener('mouseup',function(){drag=false;});
+document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;G.cam.hold=true;});
+addEventListener('mouseup',function(){drag=false;G.cam.hold=false;});
 addEventListener('mousemove',function(e){if(!drag||!G.running||G.paused)return;
  G.cam.yaw-=e.movementX*0.005;G.cam.pitch=G.clamp(G.cam.pitch+e.movementY*0.004,0.05,1.25);G.cam.lastDrag=G.t;});
 // touch
@@ -1050,7 +1059,7 @@ document.addEventListener('touchstart',function(e){
  if(!G.running||G.paused)return;
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(inBtn(t))continue;
   if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.classList.add('on');b.classList.remove('rest');b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
-  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};}}
+  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};G.cam.hold=true;}}
  e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',function(e){
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
@@ -1059,7 +1068,7 @@ document.addEventListener('touchmove',function(e){
  e.preventDefault();},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
  if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;if(G.stickRest)G.stickRest();else $('stick').style.display='none';}
- if(tLook&&t.identifier===tLook.id)tLook=null;}}
+ if(tLook&&t.identifier===tLook.id){tLook=null;G.cam.hold=false;}}}
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
 G.pollInput=function(){
  var f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+T.y,r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+T.x;
@@ -1101,8 +1110,18 @@ G.updateHUD=function(dt){
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
   var stx=G.storyText&&G.storyText();
   $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
-  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';}
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
+  placeMission();}
 };
+// se lo schermo è stretto e il testo dell'obiettivo finirebbe sotto Indietro/Pausa o sui soldi, va sotto i soldi a sinistra
+function placeMission(){
+ var m=$('mission'),tb=$('topbtn').getBoundingClientRect(),hd=$('hud').getBoundingClientRect(),low=m.classList.contains('low');
+ if(low){m.classList.remove('low');m.style.top='';}
+ var r=m.getBoundingClientRect(),hit=r.right>tb.left-6||r.left<hd.right+6;
+ if(hit){m.classList.add('low');m.style.top=Math.round(hd.bottom+6)+'px';}
+ // i messaggi vanno sotto l'obiettivo (e sotto la minimappa, se è in alto) per non coprirli
+ var mn=$('mini').getBoundingClientRect(),y=hit?m.getBoundingClientRect().bottom:0;if(hit&&mn.top<200)y=Math.max(y,mn.bottom);
+ $('msg').style.top=hit?Math.round(y+6)+'px':'';}
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
 G.drawMini=function(){

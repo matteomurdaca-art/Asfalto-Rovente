@@ -16,8 +16,8 @@ addEventListener('keyup',function(e){K[e.code]=false;});
 addEventListener('blur',function(){for(var k in K)K[k]=false;});
 // mouse: trascina per girare la camera
 var drag=false;
-document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;});
-addEventListener('mouseup',function(){drag=false;});
+document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))return;drag=true;G.cam.hold=true;});
+addEventListener('mouseup',function(){drag=false;G.cam.hold=false;});
 addEventListener('mousemove',function(e){if(!drag||!G.running||G.paused)return;
  G.cam.yaw-=e.movementX*0.005;G.cam.pitch=G.clamp(G.cam.pitch+e.movementY*0.004,0.05,1.25);G.cam.lastDrag=G.t;});
 // touch
@@ -26,7 +26,7 @@ document.addEventListener('touchstart',function(e){
  if(!G.running||G.paused)return;
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(inBtn(t))continue;
   if(t.clientX<innerWidth*0.5&&tStick===null){tStick={id:t.identifier,x:t.clientX,y:t.clientY};var b=$('stick');b.style.display='block';b.classList.add('on');b.classList.remove('rest');b.style.left=(t.clientX-50)+'px';b.style.top=(t.clientY-50)+'px';$('knob').style.transform='translate(0,0)';}
-  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};}}
+  else if(t.clientX>=innerWidth*0.5&&tLook===null){tLook={id:t.identifier,x:t.clientX,y:t.clientY};G.cam.hold=true;}}
  e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',function(e){
  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
@@ -35,7 +35,7 @@ document.addEventListener('touchmove',function(e){
  e.preventDefault();},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
  if(tStick&&t.identifier===tStick.id){tStick=null;T.x=0;T.y=0;if(G.stickRest)G.stickRest();else $('stick').style.display='none';}
- if(tLook&&t.identifier===tLook.id)tLook=null;}}
+ if(tLook&&t.identifier===tLook.id){tLook=null;G.cam.hold=false;}}}
 document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
 G.pollInput=function(){
  var f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+T.y,r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+T.x;
@@ -77,8 +77,18 @@ G.updateHUD=function(dt){
   var d=Math.round(Math.hypot(G.mission.x-pl.x,G.mission.z-pl.z));
   var stx=G.storyText&&G.storyText();
   $('mission').textContent=stx||(pl.mode==='car'?'Consegna: raggiungi il punto giallo ('+d+' m)':'Prendi un\'auto (E vicino a un\'auto) e vai al punto giallo ('+d+' m)');
-  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';}
+  $('wpn').textContent=G.weaponLabel?G.weaponLabel():'';
+  placeMission();}
 };
+// se lo schermo è stretto e il testo dell'obiettivo finirebbe sotto Indietro/Pausa o sui soldi, va sotto i soldi a sinistra
+function placeMission(){
+ var m=$('mission'),tb=$('topbtn').getBoundingClientRect(),hd=$('hud').getBoundingClientRect(),low=m.classList.contains('low');
+ if(low){m.classList.remove('low');m.style.top='';}
+ var r=m.getBoundingClientRect(),hit=r.right>tb.left-6||r.left<hd.right+6;
+ if(hit){m.classList.add('low');m.style.top=Math.round(hd.bottom+6)+'px';}
+ // i messaggi vanno sotto l'obiettivo (e sotto la minimappa, se è in alto) per non coprirli
+ var mn=$('mini').getBoundingClientRect(),y=hit?m.getBoundingClientRect().bottom:0;if(hit&&mn.top<200)y=Math.max(y,mn.bottom);
+ $('msg').style.top=hit?Math.round(y+6)+'px':'';}
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
 G.drawMini=function(){
