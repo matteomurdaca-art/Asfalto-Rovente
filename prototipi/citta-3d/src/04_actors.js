@@ -14,11 +14,11 @@ G.makePerson=function(o){
  var g=new THREE.Group(),lL=new THREE.Group(),lR=new THREE.Group(),aL=new THREE.Group(),aR=new THREE.Group();
  lL.position.set(-.13,.75,0);lR.position.set(.13,.75,0);aL.position.set(-.34,1.4,0);aR.position.set(.34,1.4,0);
  var sk=o.skin,sh=o.shirt,pa=o.pants,ha=o.hair,co=o.coat,top=co||sh,shoe=o.shoes||0x141210;
- [lL,lR].forEach(function(l){var b=new G.Batch();b.box(0,-0.62,0,.2,.62,.22,pa);b.box(0,-0.3,.111,.012,.3,.005,dk(pa,.7));
+ [lL,lR].forEach(function(l){var b=G.softBatch();b.box(0,-0.62,0,.2,.62,.22,pa);b.box(0,-0.3,.111,.012,.3,.005,dk(pa,.7));
   b.box(0,-0.75,.04,.21,.12,.32,shoe);b.box(0,-0.76,.04,.22,.03,.33,0x050505);addB(l,b);});
- [aL,aR].forEach(function(a){var b=new G.Batch();b.box(0,-0.5,0,.16,.5,.16,top);b.box(0,-0.55,0,.165,.07,.165,co?dk(co,.7):dk(sh,.8));
+ [aL,aR].forEach(function(a){var b=G.softBatch();b.box(0,-0.5,0,.16,.5,.16,top);b.box(0,-0.55,0,.165,.07,.165,co?dk(co,.7):dk(sh,.8));
   b.box(0,-0.69,.01,.13,.15,.14,sk);b.box(0,-0.62,.075,.05,.06,.04,sk);addB(a,b);});
- var b=new G.Batch();
+ var b=G.softBatch();
  // busto a V, fianchi, cintura
  b.taper(0,0.78,0,.44,.25,.54,.28,.66,top);b.box(0,0.7,0,.44,.1,.25,pa);
  b.box(0,0.75,0,.455,.07,.265,0x17120e);b.box(0,0.755,.133,.07,.06,.01,0xb59a5a);
@@ -100,7 +100,7 @@ function addBeam(g,out,w,l,z){if(!_bm)_bm=new THREE.MeshBasicMaterial({map:G.tex
  var m=new THREE.Mesh(beamGeo,_bm);m.scale.set(w,1,l);m.position.set(0,0.09,z+l/2);m.renderOrder=3;g.add(m);out.beam=m;}
 function wheel(b,x,y,z,r,w,side){b.cylX(x,y,z,r,w,12,TIRE);b.cylX(x+side*w*0.12,y,z,r*0.5,w*0.9,10,0x7d8086);b.cylX(x+side*w*0.2,y,z,r*0.18,w*0.9,6,0x2a2a2a);}
 G.makeBikeMesh=function(kind,color){
- var b=new G.Batch(),lt=new G.Batch(),g=new THREE.Group(),out={},moto=kind==='moto',D2=0x1a1a1c;
+ var b=G.softBatch(),lt=G.softBatch(),g=new THREE.Group(),out={},moto=kind==='moto',D2=0x1a1a1c;
  if(moto){
   [0.78,-0.78].forEach(function(z){b.cylX(0,0.36,z,0.36,0.14,14,TIRE);b.cylX(0,0.36,z,0.2,0.16,10,0x6a6d72);b.cylX(0,0.36,z,0.07,0.18,6,CHROME);});
   b.beam([-.08,.36,.78],[-.08,1.02,.56],.05,CHROME);b.beam([.08,.36,.78],[.08,1.02,.56],.05,CHROME);
@@ -132,12 +132,12 @@ G.makeBikeMesh=function(kind,color){
  var r=G.makePerson(pedLook());
  r.g.position.set(0,moto?0.02:0.18,moto?-0.35:-0.3);
  r.legL.rotation.x=-1.15;r.legR.rotation.x=-1.15;r.armL.rotation.x=-1.25;r.armR.rotation.x=-1.25;
- if(moto){var hb=new G.Batch();hb.box(0,1.53,0,.38,.36,.4,0x111111);hb.box(0,1.62,.2,.3,.12,.02,0x2a3340);hb.box(0,1.86,0,.3,.04,.34,0x1d1d1f);addB(r.g,hb);}
+ if(moto){var hb=G.softBatch();hb.box(0,1.53,0,.38,.36,.4,0x111111);hb.box(0,1.62,.2,.3,.12,.02,0x2a3340);hb.box(0,1.86,0,.3,.04,.34,0x1d1d1f);addB(r.g,hb);}
  g.add(r.g);out.rider=r.g;
  out.g=g;out.L=moto?2.2:1.9;out.W=moto?0.7:0.55;return out;};
 // mezzi leggeri in piedi: monopattino elettrico e skateboard
 G.makeBoardMesh=function(kind,color){
- var b=new G.Batch(),lt=new G.Batch(),g=new THREE.Group(),out={},sk=kind==='skate',D2=0x1a1a1c;
+ var b=G.softBatch(),lt=G.softBatch(),g=new THREE.Group(),out={},sk=kind==='skate',D2=0x1a1a1c;
  if(sk){
   b.box(0,0.16,0,0.26,0.05,0.86,color);b.box(0,0.19,0,0.24,0.01,0.8,D2);
   b.box(0,0.18,0.45,0.24,0.05,0.1,color);b.box(0,0.18,-0.45,0.24,0.05,0.1,color);
@@ -173,7 +173,7 @@ G.makeCarMesh=function(kind,color){
  if(kind==='monopattino'||kind==='skate')return G.makeBoardMesh(kind,color);
  // berline, station wagon, SUV e decappottabili (anche taxi e polizia): forme arrotondate in 04_auto_modelli.js
  if(kind!=='van'&&kind!=='blindato')return G.makeRoundCar(kind,color);
- var b=new G.Batch(),lt=new G.Batch(),L=4.3,W=1.9,g=new THREE.Group(),out={},wz=1.4,wr=0.38;
+ var b=G.softBatch(),lt=G.softBatch(),L=4.3,W=1.9,g=new THREE.Group(),out={},wz=1.4,wr=0.38;
  var body=kind==='blindato'?0x5d6266:color,dkb=dk(body,.5);
  if(kind==='blindato'||kind==='van'){
   var arm=kind==='blindato';L=arm?5.4:5.0;W=arm?2.2:2.0;wz=L*0.3;wr=arm?0.45:0.4;
