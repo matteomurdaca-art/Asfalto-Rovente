@@ -41,8 +41,46 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #shopMoney{color:#9be37c;margin:4px 0 8px}
 #stick{position:fixed;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none;z-index:4}
 #knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
-#tb{position:fixed;right:10px;bottom:12px;display:flex;gap:10px;z-index:5}
-#tb button{width:82px;height:62px;font-size:15px;background:rgba(230,57,70,.82)}
+/* barra comandi in basso (07_controls.js) */
+:root{--ctlH:0px}
+#hint{bottom:calc(var(--ctlH) + 12px)}
+@media (pointer:fine){#mini{bottom:calc(var(--ctlH) + 10px)}}
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;pointer-events:none;padding:6px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,.35) 70%,rgba(0,0,0,0))}
+#ctl.show{display:flex}
+#ctl button{pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none;transition:transform .06s,background .06s,box-shadow .06s}
+#ctlState{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:13px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);padding:2px 10px;border-radius:10px;white-space:nowrap;pointer-events:none}
+#ctlState b{color:#ffd23b}
+/* PC: tasti */
+#ctl.kb{justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.kg{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kg .ks{display:flex;gap:3px;align-items:flex-end}
+.kg .kl{font-size:12px;color:#ddd;text-shadow:0 1px 2px #000;white-space:nowrap}
+.kc{min-width:34px;height:34px;padding:0 8px;font-size:13px;font-weight:bold;background:rgba(40,40,48,.85);color:#fff;border:1px solid #888;border-bottom-width:3px;border-radius:6px;box-sizing:border-box}
+.kc.wide{min-width:84px}
+.kc.on{background:#e63946;border-color:#fff;transform:translateY(2px);box-shadow:0 0 10px rgba(230,57,70,.9)}
+.kc.mouse{cursor:default;background:rgba(40,40,48,.5);border-style:dashed}
+.kg.off{display:none}
+/* touch: joystick + pulsanti */
+#ctl.touch{justify-content:flex-end;align-items:flex-end;height:calc(150px + env(safe-area-inset-bottom))}
+#stickHome{position:fixed;left:24px;bottom:calc(34px + env(safe-area-inset-bottom));width:100px;height:100px;pointer-events:none;display:none;z-index:4}
+#stickHome .kl{position:absolute;left:-10px;right:-10px;bottom:-24px;text-align:center;font-size:13px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
+#stick{transition:opacity .1s}
+#stick.rest{opacity:.85}
+#touchUI #stick{border-width:3px;background:rgba(255,255,255,.16)}
+#stick.on{opacity:1;box-shadow:0 0 14px rgba(255,255,255,.5)}
+.tbx{display:grid;grid-auto-flow:column;gap:9px;align-items:end}
+.tbtn{width:70px;height:70px;padding:0;border-radius:16px;background:rgba(30,30,38,.78);border:2px solid rgba(255,255,255,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:bold;line-height:1.1}
+.tbtn svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn.main{width:92px;height:92px;border-radius:50%;background:rgba(230,57,70,.85);font-size:13px}
+.tbtn.main svg{width:36px;height:36px}
+.tbtn.down,.tbtn.on{transform:scale(.9);background:#ffd23b;color:#111;border-color:#fff;box-shadow:0 0 18px rgba(255,210,59,.9)}
+.tbtn.down svg,.tbtn.on svg{stroke:#111}
+.tbtn.off{display:none}
+@media (orientation:portrait) and (max-width:520px){
+ #ctl.touch{height:calc(190px + env(safe-area-inset-bottom))}
+ .tbx{grid-auto-flow:row;grid-template-columns:repeat(2,auto)}
+ .tbtn{width:62px;height:62px}.tbtn.main{width:80px;height:80px}
+ #stickHome{bottom:calc(54px + env(safe-area-inset-bottom))}}
 #brief{position:fixed;inset:0;background:#07060a;display:none;z-index:14;align-items:center;justify-content:center;gap:2vmin;padding:2vmin;box-sizing:border-box;flex-direction:row}
 #briefHead{position:absolute;left:0;right:0;top:1.5vmin;text-align:center;pointer-events:none;z-index:1}
 #briefLvl{font-size:13px;letter-spacing:4px;color:#e0b25a}
@@ -67,10 +105,11 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="topbtn"><button id="bBack">&#9664; Indietro</button><button id="bPause">&#10074;&#10074; Pausa</button></div>
 <div id="touchUI"><div id="stick"><div id="knob"></div></div></div>
 <div id="hint"></div>
-<div id="tb"><button id="bW">Arma</button><button id="bE">Entra</button><button id="bA">Colpisci</button></div>
+<div id="stickHome"><div class="kl" id="stickLbl">Muoviti</div></div>
+<div id="ctl"><div id="ctlState"></div></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
+<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
 <div id="brief"><div id="briefHead"><div id="briefLvl"></div><div id="briefTitle"></div></div><canvas id="briefCv" width="600" height="600"></canvas><div id="briefSide"><div id="briefBubble"><div id="briefWho"></div><div id="briefTxt"></div></div><button id="briefBtn">Avanti &#9654;</button></div></div>
