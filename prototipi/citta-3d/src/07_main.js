@@ -30,9 +30,9 @@ function build(){
  G.spawnPeds(70);built=true;}
 G.startGame=function(cont){
  var pl=G.pl;pl.mode==='car'&&G.toggleCar();
- pl.x=8.7;pl.z=8.7;pl.a=Math.PI/2;pl.hp=100;pl.wanted=0;pl.vx=pl.vz=0;pl.punchT=0;pl.model.g.visible=true;
+ var sp0=G.freeSpot(9.6,9.6,0.5);pl.x=sp0[0];pl.z=sp0[1];pl.a=Math.PI/2;pl.hp=100;pl.wanted=0;pl.vx=pl.vz=0;pl.punchT=0;pl.model.g.visible=true;
  G.cam.yaw=Math.PI/2;G.cam.pitch=0.35;
- if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=8.7;pl.z=8.7;}}}else pl.money=0;
+ if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}}}else pl.money=0;
  G.newMission();G.running=true;G.paused=false;G.hideMenu();
  G.msg('Cammina verso l\'auto rossa e premi E per salirci',4);};
 var last=performance.now(),acc=0,saveT=0;

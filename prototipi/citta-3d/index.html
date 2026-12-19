@@ -439,6 +439,10 @@ G.crime=function(n,text){
 G.initPlayer=function(){
  var pm=G.makePerson({skin:0xd9a37c,shirt:0xc1121f,pants:0x1b1b1b,hair:0x111111});
  G.pl.model=pm;G.scene.add(pm.g);};
+G.freeSpot=function(x,z,r){r=r||0.5;
+ if(!G.hitStatic(x,z,r))return [x,z];
+ for(var d=0.5;d<12;d+=0.5)for(var k=0;k<16;k++){var a=k*Math.PI/8,nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d;if(!G.hitStatic(nx,nz,r))return [nx,nz];}
+ return [x,z];};
 G.nearestCar=function(){var best=null,bd=4.8,pl=G.pl;
  for(var i=0;i<G.cars.length;i++){var c=G.cars[i],d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<bd){bd=d;best=c;}}return best;};
 G.toggleCar=function(){
@@ -498,6 +502,7 @@ G.updatePlayer=function(dt){
  if(pl.crimeCool>0)pl.crimeCool-=dt;if(pl.punchT>0)pl.punchT-=dt;if(pl.hurtT>0)pl.hurtT-=dt;
  if(pl.mode==='car')updateCarDrive(dt);
  else{
+  if(G.hitStatic(pl.x,pl.z,0.4)){var fs=G.freeSpot(pl.x,pl.z,0.45);pl.x=fs[0];pl.z=fs[1];}
   var fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx,mag=Math.min(1,Math.hypot(I.fwd,I.right));
   var tvx=0,tvz=0;
   if(mag>0.05){var dx=fx*I.fwd+rx*I.right,dz=fz*I.fwd+rz*I.right,l=Math.hypot(dx,dz)||1,sp=(I.run?8.5:5.5)*Math.min(1,mag*1.15);tvx=dx/l*sp;tvz=dz/l*sp;}
@@ -532,7 +537,7 @@ function policeManage(dt){
 G.die=function(){
  var pl=G.pl,loss=Math.min(pl.money,Math.round(pl.money*0.1)+20);pl.money-=loss;
  if(pl.mode==='car')G.toggleCar();
- pl.hp=100;pl.wanted=0;pl.x=8.7;pl.z=8.7;pl.vx=pl.vz=0;G.cam.yaw=Math.PI/2;
+ pl.hp=100;pl.wanted=0;var sp1=G.freeSpot(9.6,9.6,0.5);pl.x=sp1[0];pl.z=sp1[1];pl.vx=pl.vz=0;G.cam.yaw=Math.PI/2;
  for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.police&&c.chase){c.chase=false;c.ai=true;G.reroute(c);}}
  G.paused=true;G.showMenu('dead',loss);};
 // camera
@@ -702,9 +707,9 @@ function build(){
  G.spawnPeds(70);built=true;}
 G.startGame=function(cont){
  var pl=G.pl;pl.mode==='car'&&G.toggleCar();
- pl.x=8.7;pl.z=8.7;pl.a=Math.PI/2;pl.hp=100;pl.wanted=0;pl.vx=pl.vz=0;pl.punchT=0;pl.model.g.visible=true;
+ var sp0=G.freeSpot(9.6,9.6,0.5);pl.x=sp0[0];pl.z=sp0[1];pl.a=Math.PI/2;pl.hp=100;pl.wanted=0;pl.vx=pl.vz=0;pl.punchT=0;pl.model.g.visible=true;
  G.cam.yaw=Math.PI/2;G.cam.pitch=0.35;
- if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=8.7;pl.z=8.7;}}}else pl.money=0;
+ if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}}}else pl.money=0;
  G.newMission();G.running=true;G.paused=false;G.hideMenu();
  G.msg('Cammina verso l\'auto rossa e premi E per salirci',4);};
 var last=performance.now(),acc=0,saveT=0;
