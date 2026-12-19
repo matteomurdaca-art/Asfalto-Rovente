@@ -53,5 +53,6 @@ function frame(now){
  requestAnimationFrame(frame);}
 try{build();G.showMenu('main');}catch(e){fail(e);}
 window.__G=G;
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js');}catch(e){}
 requestAnimationFrame(frame);
 })();

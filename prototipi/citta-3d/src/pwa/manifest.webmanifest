@@ -1,0 +1,16 @@
+{
+ "name": "Asfalto Rovente",
+ "short_name": "Asfalto",
+ "description": "Gioco 3D in città: guida, missioni e inseguimenti",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#15151a",
+ "theme_color": "#15151a",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
