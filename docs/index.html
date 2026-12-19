@@ -43,6 +43,22 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
 #tb{position:fixed;right:10px;bottom:12px;display:flex;gap:10px;z-index:5}
 #tb button{width:82px;height:62px;font-size:15px;background:rgba(230,57,70,.82)}
+#brief{position:fixed;inset:0;background:#07060a;display:none;z-index:14;align-items:center;justify-content:center;gap:2vmin;padding:2vmin;box-sizing:border-box;flex-direction:row}
+#briefHead{position:absolute;left:0;right:0;top:1.5vmin;text-align:center;pointer-events:none;z-index:1}
+#briefLvl{font-size:13px;letter-spacing:4px;color:#e0b25a}
+#briefTitle{font-size:20px;font-weight:bold;color:#fff;text-shadow:0 2px 4px #000;font-family:Georgia,serif}
+#briefCv{height:min(80vh,56vw);width:min(80vh,56vw);border:4px solid #e9e1cf;border-radius:4px;box-shadow:0 0 0 3px #000,0 10px 40px rgba(0,0,0,.8);background:#000;flex:none;margin-top:9vh}
+#briefSide{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:min(420px,38vw);margin-top:5vh}
+#briefBubble{position:relative;background:#fffdf3;color:#111;border:3px solid #000;border-radius:22px;padding:14px 18px;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue","Trebuchet MS",Arial,sans-serif;font-weight:bold;font-size:18px;line-height:1.4;min-height:6.5em;box-shadow:5px 5px 0 #000;cursor:pointer;width:100%;box-sizing:border-box}
+#briefBubble:before{content:"";position:absolute;left:-26px;top:34px;border:14px solid transparent;border-right:26px solid #000;border-left:0}
+#briefBubble:after{content:"";position:absolute;left:-19px;top:37px;border:11px solid transparent;border-right:21px solid #fffdf3;border-left:0}
+#briefWho{font-weight:bold;color:#8f1018;font-size:14px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-family:Arial,sans-serif}
+#briefBtn{align-self:flex-end;min-width:150px;font-size:17px;padding:11px 18px;background:#3a3a46}
+#briefBtn.go{background:#e63946}
+@media (orientation:portrait){#brief{flex-direction:column;justify-content:center;padding-top:8vh}
+ #briefCv{width:min(92vw,54vh);height:min(92vw,54vh);margin-top:0}#briefSide{max-width:92vw;width:92vw;margin-top:10px}
+ #briefBubble:before{left:40%;top:-26px;border:14px solid transparent;border-bottom:26px solid #000;border-top:0}
+ #briefBubble:after{left:calc(40% + 3px);top:-19px;border:11px solid transparent;border-bottom:21px solid #fffdf3;border-top:0}}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
@@ -54,9 +70,10 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="tb"><button id="bW">Arma</button><button id="bE">Entra</button><button id="bA">Colpisci</button></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Storia: parla con Salvo al BAR SCIARRA. Negozi: cerchi colorati con insegna (abiti, armeria, market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
+<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick a sinistra, trascina a destra per la camera, pulsanti Entra/Colpisci.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
+<div id="brief"><div id="briefHead"><div id="briefLvl"></div><div id="briefTitle"></div></div><canvas id="briefCv" width="600" height="600"></canvas><div id="briefSide"><div id="briefBubble"><div id="briefWho"></div><div id="briefTxt"></div></div><button id="briefBtn">Avanti &#9654;</button></div></div>
 <div id="errbox"></div>
 <script>
 /**
@@ -1325,14 +1342,16 @@ var DEF=[
  {id:'moda1',type:'abiti',name:'MODA UOMO DONNA',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
  {id:'moda2',type:'abiti',name:'VESTITI & CO',bi:1,bj:4,side:'S',off:8,col:0x3bd1ff},
  {id:'armi',type:'armeria',name:'ARMERIA TONI',bi:4,bj:3,side:'W',off:0,col:0xff3b3b},
- {id:'m1',type:'market',name:'MINIMARKET 24',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},
- {id:'m2',type:'market',name:'MARKET SOLE',bi:4,bj:1,side:'N',off:-8,col:0x7dff6b},
- {id:'m3',type:'market',name:'ALIMENTARI ROSA',bi:1,bj:2,side:'S',off:10,col:0x7dff6b},
+ {id:'m1',type:'market',name:'MARKET ALFA',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},
+ {id:'m2',type:'market',name:'MARKET BETA',bi:4,bj:1,side:'N',off:-8,col:0x7dff6b},
+ {id:'m3',type:'market',name:'MARKET GAMMA',bi:1,bj:2,side:'S',off:10,col:0x7dff6b},
+ {id:'m4',type:'market',name:'MARKET DELTA',bi:1,bj:0,side:'E',off:6,col:0x7dff6b},
+ {id:'m5',type:'market',name:'MARKET OMEGA',bi:5,bj:4,side:'W',off:-10,col:0x7dff6b},
  {id:'gioi',type:'gioielleria',name:'GIOIELLI ORO',bi:2,bj:4,side:'W',off:6,col:0xc86bff},
  {id:'banca',type:'banca',name:'BANCA DEL LAGO',bi:4,bj:4,side:'N',off:0,col:0xffa500},
  {id:'garage',type:'garage',name:'GARAGE FERRANTE',bi:4,bj:2,side:'E',off:0,col:0xb0b0b0}];
 var ROB={market:{min:150,max:400,w:2,t:2.5},gioielleria:{min:600,max:1000,w:3,t:4},banca:{min:2500,max:4000,w:4,t:6}};
-var HINT={bar:'Parla con Salvo',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Rapina (arma in mano)',gioielleria:'Rapina (arma in mano)',banca:'Rapina (arma in mano)',garage:'Garage della Famiglia'};
+var HINT={bar:'Parla con il boss',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Rapina (arma in mano)',gioielleria:'Rapina (arma in mano)',banca:'Rapina (arma in mano)',garage:'Garage della Famiglia'};
 G.pois=[];G.poiById={};
 function signTex(text,col){
  var c=document.createElement('canvas');c.width=512;c.height=160;var x=c.getContext('2d');
@@ -1395,7 +1414,7 @@ function updateRob(dt){
  if(pl.mode!=='foot'||Math.hypot(pl.x-rb.p.x,pl.z-rb.p.z)>5){G.rob=null;G.msg('Rapina annullata',2);return;}
  rb.t-=dt;G.msg('Rapina in corso... '+Math.max(0,Math.ceil(rb.t))+'s',0.5);
  if(rb.t<=0){var amt=Math.round(G.rrand(rb.r.min,rb.r.max)/10)*10;pl.money+=amt;rb.p.cool=G.t+300;pl.crimeCool=0;G.crime(rb.r.w,'Colpo riuscito! +$'+amt+'. Scappa!');
-  G.scarePeds(rb.p.x,rb.p.z,50);var pp=rb.p;G.rob=null;if(G.onRob)G.onRob(pp);}}
+  G.scarePeds(rb.p.x,rb.p.z,50);var pp=rb.p;G.rob=null;if(G.onRob)G.onRob(pp,amt);}}
 G.useE=function(){
  if(G.modal||!G.running)return;
  if(G.pl.mode==='foot'&&G.nearPoi){G.usePoi(G.nearPoi);return;}
@@ -1412,7 +1431,7 @@ G.updateWorld2=function(dt){
 G.drawMiniExtra=function(mx,S,pl){
  var lim=60/S*0.95;
  for(var i=0;i<G.pois.length;i++){var p=G.pois[i],dx=p.x-pl.x,dz=p.z-pl.z,dd=Math.hypot(dx,dz);
-  if(dd>lim)continue;mx.fillStyle='#'+('000000'+p.col.toString(16)).slice(-6);mx.fillRect(p.x-3,p.z-3,6,6);mx.strokeStyle='#000';mx.lineWidth=1;mx.strokeRect(p.x-3,p.z-3,6,6);}
+  if(dd>lim)continue;mx.fillStyle=G.storyRobbed&&G.storyRobbed(p)?'#555':'#'+('000000'+p.col.toString(16)).slice(-6);mx.fillRect(p.x-3,p.z-3,6,6);mx.strokeStyle='#000';mx.lineWidth=1;mx.strokeRect(p.x-3,p.z-3,6,6);}
  var t=G.storyTarget&&G.storyTarget();
  if(t){var dx2=t.x-pl.x,dz2=t.z-pl.z,d2=Math.hypot(dx2,dz2),tx=t.x,tz=t.z;if(d2>lim){tx=pl.x+dx2/d2*lim;tz=pl.z+dz2/d2*lim;}
   mx.fillStyle=t.red?'#ff2a2a':'#ffffff';mx.strokeStyle='#000';mx.lineWidth=1.5;mx.beginPath();mx.arc(tx,tz,5/S*(1+0.15*Math.sin(G.t*6)),0,6.283);mx.fill();mx.stroke();}};
@@ -1495,63 +1514,76 @@ G.updateWeapons=function(dt){
 };
 })();
 
-// Storia: la Famiglia Ferrante (capitoli a missioni)
+// Storia: la Famiglia Ferrante (livelli a missioni, ognuno aperto dal briefing del boss)
 (function(){
 var $=function(i){return document.getElementById(i);};
 var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null};
 function P(id){return G.poiById[id];}
 function say(who,txt){return{t:'say',who:who,txt:txt};}
 function go(to,txt,o){o=o||{};return{t:'goto',to:to,txt:txt,r:o.r||5,veh:o.veh||'any',time:o.time||0,pay:o.pay||0};}
+// Ogni livello si apre con il briefing del boss (brief), mostrato in una schermata a parte.
 var CH=[
-{title:'Il Bar di Salvo',retry:2,steps:[
- say('Salvo','Quindi sei tu quell{o|a} che cerca lavoro. Io sono Salvo. In questa città niente si muove senza il benestare di Don Aurelio Ferrante, e il benestare si guadagna.'),
- say('Salvo','Prima prova: prendi un veicolo qui fuori e portalo al garage della Famiglia. Senza fare danni, se ci riesci.'),
- {t:'getcar',txt:'Prendi un veicolo (premi E vicino a un\'auto, moto o bici)'},
- go('garage','Porta il veicolo al GARAGE FERRANTE (cerchio grigio)',{r:7,veh:'veh'}),
- {t:'give',money:150},
- say('Salvo','Hai le mani buone. Resta nei paraggi: ho altro per te.')]},
-{title:'Il pizzo',retry:1,steps:[
- say('Salvo (telefono)','Giro del pizzo. Tre negozi della zona ci devono la busta settimanale. Passa a ritirarla. Sii gentile... ma non troppo.'),
- go('m1','Ritira la busta: MINIMARKET 24',{r:4,pay:100}),
- go('m2','Ritira la busta: MARKET SOLE',{r:4,pay:100}),
- go('m3','Ritira la busta: ALIMENTARI ROSA',{r:4,pay:100}),
+{title:'Il giro dei market',retry:1,brief:[
+ 'Siediti. No, non lì: quella è la poltrona di Duchessa. Lei c\'era prima di te.',
+ 'Io sono Aurelio Ferrante. In questa città niente si muove senza il mio permesso, e tu vuoi lavorare per me. Bene. Vediamo di che pasta sei fatt{o|a}.',
+ 'Cinque market non mi pagano da mesi: il MARKET ALFA, il BETA, il GAMMA, il DELTA e l\'OMEGA. Stanotte pagano tutti, con gli interessi.',
+ 'Prendi questa mazza. Entri, la fai vedere, svuoti la cassa. I market li trovi segnati sulla mappa: vai nell\'ordine che preferisci.',
+ 'Quando li hai rapinati tutti, mi porti i soldi qui al Bar Sciarra. Tutti, fino all\'ultimo centesimo. La tua parte la decido io.'],
+ accept:'Accetta il lavoro',steps:[
+ {t:'give',weapon:'mazza'},
+ {t:'robAll',type:'market'},
+ go('bar','Porta i soldi a Don Aurelio, al BAR SCIARRA (cerchio arancione)',{r:5,veh:'foot'}),
+ {t:'handover',cut:0.3},
+ say('Don Aurelio','Conto giusto. Hai mani svelte e la bocca chiusa: due qualità rare. Salvo, il mio uomo, ti chiamerà presto.')]},
+{title:'Il pizzo',retry:0,brief:[
+ 'Dopo la tua visita i market hanno capito l\'antifona. Da questa settimana l\'ALFA, il BETA e il GAMMA pagano la protezione.',
+ 'Passa a ritirare le buste e portale a Salvo, al bar. Sii gentile... ma non troppo.'],steps:[
+ go('m1','Ritira la busta: MARKET ALFA',{r:4,pay:100}),
+ go('m2','Ritira la busta: MARKET BETA',{r:4,pay:100}),
+ go('m3','Ritira la busta: MARKET GAMMA',{r:4,pay:100}),
  go('bar','Porta le buste a Salvo, al bar',{r:5,pay:200}),
  say('Salvo','Ti sei fatt{o|a} notare dalle persone giuste. Vai così.')]},
-{title:'Un ferro per Salvo',retry:2,steps:[
- say('Salvo','Per strada i pugni non bastano. Ti anticipo 600 dollari: vai da Toni, l\'armiere, e comprati una pistola.'),
+{title:'Un ferro vero',retry:1,brief:[
+ 'Una mazza va bene per le casse. Per strada serve un ferro vero.',
+ 'Ti anticipo 600 dollari. Vai da Toni, l\'armiere, e comprati una pistola. E non farti vedere a sparare ai lampioni.'],steps:[
  {t:'give',money:600},
  go('armi','Vai all\'ARMERIA TONI (cerchio rosso)',{r:4,veh:'foot'}),
  {t:'buy',what:'pistola',txt:'Compra la pistola da Toni (E nel cerchio)'},
  say('Toni','Ricorda: sparare attira la polizia. Q cambia arma, Spazio spara e la camera è la tua mira. Non sprecare i colpi.')]},
-{title:'Il debito di Gino',retry:1,steps:[
- say('Salvo','Gino il Cane ci deve dei soldi e se ne vanta. Lo trovi vicino alla gioielleria. Fagli capire come funziona. Poi sparisci.'),
+{title:'Il debito di Gino',retry:0,brief:[
+ 'Gino il Cane mi deve dei soldi. E se ne vanta in giro, il che è peggio.',
+ 'Lo trovi vicino alla gioielleria. Fagli capire come funziona. Poi sparisci e torna al garage.'],steps:[
  {t:'kill',near:'gioi',name:'Gino il Cane',txt:'Trova e ferma Gino il Cane (punto rosso)'},
  {t:'clean',txt:'Sparisci: semina la polizia'},
  go('garage','Torna al GARAGE FERRANTE',{r:7,pay:600}),
  say('Salvo','Pulito. Don Aurelio ha sentito il tuo nome.')]},
-{title:'Colpo al market',retry:1,steps:[
- say('Salvo','Il MARKET SOLE paga i nostri rivali. Entraci con l\'arma in mano e svuota la cassa. Poi nascondi tutto al garage.'),
- {t:'rob',poi:'m2',txt:'Rapina il MARKET SOLE: arma in mano, premi E nel cerchio'},
+{title:'Oro sporco',retry:0,brief:[
+ 'GIOIELLI ORO ricicla i soldi dei nostri rivali. Non mi piace.',
+ 'Entraci con l\'arma in mano e svuota la cassaforte. Poi semina la polizia e nascondi tutto al garage.'],steps:[
+ {t:'rob',poi:'gioi',txt:'Rapina GIOIELLI ORO: arma in mano, premi E nel cerchio'},
  {t:'clean',txt:'Scappa e semina la polizia'},
  go('garage','Nasconditi al GARAGE FERRANTE',{r:7,pay:300}),
  say('Salvo','Ti sei tenut{o|a} la cassa, ma hai mandato un bel messaggio.')]},
-{title:'Il furgone blindato',retry:1,steps:[
- say('Salvo','Ogni settimana un blindato porta i soldi in banca. Ti segno il furgone sulla mappa. Fermalo: auto addosso o colpi, scegli tu.'),
+{title:'Il furgone blindato',retry:0,brief:[
+ 'Ogni settimana un blindato porta i soldi in banca. Questa settimana li porta a me.',
+ 'Te lo segno sulla mappa. Fermalo come vuoi: auto addosso o colpi, scegli tu. Poi prendi i sacchi e portali al garage.'],steps:[
  {t:'van',txt:'Ferma il furgone blindato (punto rosso): speronalo o sparagli'},
  {t:'loot',txt:'Prendi i sacchi dal furgone fermo'},
  {t:'clean',txt:'Scappa: semina la polizia'},
  go('garage','Porta i soldi al GARAGE FERRANTE',{r:7,pay:1000}),
  say('Salvo','Un bel colpo. Don Aurelio sorride, e non sorride mai.')]},
-{title:'La soffiata',retry:2,steps:[
- say('Salvo (urgente)','I fratelli di Gino sanno di te e la polizia è stata avvisata. Portami questo pacco al bar. Hai 110 secondi, buona fortuna.'),
+{title:'La soffiata',retry:0,brief:[
+ 'Qualcuno ha parlato. I fratelli di Gino sanno di te e la polizia è già stata avvisata.',
+ 'C\'è un pacco che deve arrivare al bar. Hai 110 secondi. Non farmi pentire di averti scelt{o|a}.'],steps:[
  {t:'getcar',txt:'Prendi un veicolo, in fretta!'},
  {t:'wanted',n:2},
  go('bar','Porta il pacco al BAR SCIARRA prima che scada il tempo',{r:6,time:110}),
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:800},
  say('Salvo','Respira. Ora Don Aurelio vuole parlarti di persona.')]},
-{title:'Il colpo grosso',retry:2,steps:[
- say('Don Aurelio','{Ragazzo|Ragazza}. La Banca del Lago. Il blindato era solo l\'antipasto. Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500.'),
+{title:'Il colpo grosso',retry:1,brief:[
+ '{Ragazzo|Ragazza}. La Banca del Lago. Il blindato era solo l\'antipasto.',
+ 'Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500. Toni sa già tutto.'],steps:[
  {t:'give',money:1500},
  {t:'buy',what:'fucile',txt:'Compra il fucile a pompa da Toni (ARMERIA TONI)'},
  go('banca','Raggiungi la BANCA DEL LAGO (cerchio arancione)',{r:5,veh:'any'}),
@@ -1559,14 +1591,19 @@ var CH=[
  go('garage','FUGGI! Raggiungi il GARAGE FERRANTE',{r:7}),
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:5000},
- say('Don Aurelio','Benvenuto in Famiglia.'),
+ say('Don Aurelio','Benvenut{o|a} in Famiglia.'),
  say('Salvo','Per ora i capitoli finiscono qui. La città è tua: rapine, consegne e guai. Altre missioni arriveranno.')]}];
 G.STORY=CH;
+function markets(type){return G.pois.filter(function(p){return p.type===(type||'market');});}
+function nextMarket(){var pl=G.pl,best=null,bd=1e9;markets(S.cur&&S.cur.type).forEach(function(p){if(S.robbed[p.id])return;var d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<bd){bd=d;best=p;}});return best;}
+S.robbed={};S.loot=0;
+G.storyRobbed=function(p){return S.active&&S.cur&&S.cur.t==='robAll'&&!!S.robbed[p.id];};
 function target(){
  var st=S.cur;if(!st)return null;
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return{x:q.x,z:q.z};}
  if(st.t==='buy')return{x:P('armi').x,z:P('armi').z};
  if(st.t==='rob')return{x:P(st.poi).x,z:P(st.poi).z};
+ if(st.t==='robAll'){var n=nextMarket();return n?{x:n.x,z:n.z}:null;}
  if(st.t==='kill'&&S.target)return{x:S.target.x,z:S.target.z,red:true};
  if(st.t==='van'&&S.van)return{x:S.van.x,z:S.van.z,red:true};
  if(st.t==='loot'&&S.lootPos)return{x:S.lootPos.x,z:S.lootPos.z};
@@ -1577,9 +1614,10 @@ G.storyTarget=function(){
  return S.active?target():null;};
 G.storyText=function(){
  if(S.done)return null;
- if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione) e parla con Salvo — oppure fai consegne al punto giallo':null;
- var st=S.cur;if(!st)return null;var tx=st.txt||'';if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
- return 'Cap.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
+ if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione), il boss ha un lavoro per te — oppure fai consegne al punto giallo':null;
+ var st=S.cur;if(!st)return null;var tx=st.txt||'';
+ if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
+ return 'Liv.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
 // dialogo
 G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=G.gtxt?G.gtxt(txt):txt;S.dlgCb=cb;};
 function dlgNext(){if($('dlg').style.display==='none')return;$('dlg').style.display='none';G.modal=false;var cb=S.dlgCb;S.dlgCb=null;if(cb)cb();}
@@ -1599,7 +1637,11 @@ function cleanup(){
 function beginStep(st){
  S.cur=st;S.t=0;
  if(st.t==='say'){G.say(st.who,st.txt,advance);return;}
- if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}advance();return;}
+ if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}
+  if(st.weapon){pl.weapons[st.weapon]=true;G.selectWeapon(st.weapon);G.msg('Don Aurelio ti ha dato: '+st.weapon,2.5);}advance();return;}
+ if(st.t==='robAll'){markets(st.type).forEach(function(p){if(!S.robbed[p.id])p.cool=0;});if(allRobbed())advance();return;}
+ if(st.t==='handover'){var pl2=G.pl,giv=Math.min(pl2.money,S.loot),cut=Math.round(S.loot*st.cut/10)*10;pl2.money+=cut-giv;
+  G.msg('Consegni $'+giv+' a Don Aurelio. La tua parte: $'+cut,4);S.loot=0;advance();return;}
  if(st.t==='wanted'){G.pl.crimeCool=0;G.crime(st.n,'La polizia ti sta cercando!');G.pl.wanted=Math.max(G.pl.wanted,st.n);G.pl.lastCrime=G.t;advance();return;}
  if(st.t==='goto'){S.timeLeft=st.time||0;return;}
  if(st.t==='rob'){var p=P(st.poi);p.cool=0;return;}
@@ -1615,21 +1657,26 @@ function advance(){
  S.step++;var ch=CH[S.idx];
  if(S.step>=ch.steps.length){chapterDone();return;}
  beginStep(ch.steps[S.step]);}
-function startChapter(i){S.idx=i;S.active=true;S.step=-1;cleanup();advance();}
+function allRobbed(){var st=S.cur;return markets(st&&st.type).every(function(p){return S.robbed[p.id];});}
+function startChapter(i){S.idx=i;S.active=true;S.step=-1;S.robbed={};S.loot=0;cleanup();var ch=CH[i];
+ if(ch.brief&&G.showBrief)G.showBrief({level:'LIVELLO '+(i+1),title:ch.title,lines:ch.brief,accept:ch.accept},advance);else advance();}
 function chapterDone(){
  cleanup();S.cur=null;S.active=false;S.idx++;G.msg('Capitolo completato!',3);
  if(S.idx>=CH.length){S.done=true;S.idx=CH.length;return;}
  startChapter(S.idx);}
 function fail(why){
- if(!S.active)return;G.msg(why,3.5);var ch=CH[S.idx];cleanup();S.step=Math.max(-1,(ch.retry||1)-1)-0;
- // riparte dal passo indicato (dopo i dialoghi)
+ if(!S.active)return;G.msg(why,3.5);var ch=CH[S.idx];cleanup();
+ // riparte dal passo indicato (il briefing non si ripete; i market già rapinati restano tali)
  S.step=(ch.retry||0)-1;advance();}
 G.onDie=function(){if(S.active)fail('Missione fallita: riprova il capitolo');};
 G.storyTalk=function(p){
- if(S.done){G.say('Salvo','Sei dei nostri, ormai. Goditi la città.');return;}
- if(S.active){G.say('Salvo','Hai già un lavoro da finire. Pensa a quello, poi ne riparliamo.');return;}
+ if(S.done){G.say('Don Aurelio','Sei dei nostri, ormai. Goditi la città.');return;}
+ if(S.active){G.say('Don Aurelio','Hai già un lavoro da finire. Pensa a quello, poi ne riparliamo.');return;}
  startChapter(S.idx);};
-G.onRob=function(p){var st=S.cur;if(S.active&&st&&st.t==='rob'&&st.poi===p.id)advance();};
+G.onRob=function(p,amt){var st=S.cur;if(!S.active||!st)return;
+ if(st.t==='rob'&&st.poi===p.id){advance();return;}
+ if(st.t==='robAll'&&p.type===(st.type||'market')&&!S.robbed[p.id]){S.robbed[p.id]=true;S.loot+=amt||0;
+  if(allRobbed()){G.msg('Tutti i market rapinati! Porta i soldi al boss.',3.5);advance();}}};
 G.onPedDown=function(p){if(S.active&&S.cur&&S.cur.t==='kill'&&p===S.target){G.msg('Fatto.',2);advance();}};
 G.onCarDown=function(c){if(S.active&&S.cur&&S.cur.t==='van'&&c===S.van){G.msg('Il furgone è fermo!',2.5);advance();}};
 function inVeh(){return G.pl.mode==='car';}
@@ -1663,6 +1710,206 @@ G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=fa
  p.weapons={mazza:false,pistola:false,fucile:false};p.ammo={pistola:0,fucile:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
  G.applyOutfit();G.refreshWeaponMesh();for(var i=0;i<G.pois.length;i++)G.pois[i].cool=0;G.closeModal();};
 G.resumeStoryAfterLoad=function(){if(!S.active&&!S.done&&S.idx>0){startChapter(S.idx);}};
+})();
+
+// Briefing del boss a inizio livello: schermata 2D con Don Aurelio in poltrona,
+// gatto in braccio, bicchiere in una mano e sigaro nell'altra; il testo scorre in una vignetta.
+(function(){
+var $=function(i){return document.getElementById(i);};
+var B=G.brief={open:false,lines:[],i:0,shown:0,cb:null,title:'',raf:0,t0:0};
+var cv=$('briefCv'),cx=cv.getContext('2d');
+
+// ---- disegno (spazio logico 600x600) ----
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function ell(x,y,rx,ry,rot){cx.beginPath();cx.ellipse(x,y,rx,ry,rot||0,0,6.2832);}
+function grad(x0,y0,x1,y1,stops){var g=cx.createLinearGradient(x0,y0,x1,y1);stops.forEach(function(s){g.addColorStop(s[0],s[1]);});return g;}
+function rgrad(x,y,r0,r1,stops){var g=cx.createRadialGradient(x,y,r0,x,y,r1);stops.forEach(function(s){g.addColorStop(s[0],s[1]);});return g;}
+var INK='#0b0a0c';
+function stroke(w){cx.lineWidth=w||3;cx.strokeStyle=INK;cx.lineJoin='round';cx.lineCap='round';cx.stroke();}
+
+function room(t){
+ // parete con carta da parati a righe, luce calda di una lampada a sinistra
+ cx.fillStyle='#24120f';cx.fillRect(0,0,600,600);
+ for(var x=0;x<600;x+=30){cx.fillStyle=(x/30)%2?'#2b1612':'#21100d';cx.fillRect(x,0,30,430);}
+ // finestra con veneziane e luce di luna (noir)
+ cx.fillStyle='#0e1420';cx.fillRect(400,40,170,230);
+ for(var y=48;y<268;y+=14){cx.fillStyle='rgba(150,175,215,.55)';cx.fillRect(404,y,162,6);}
+ cx.strokeStyle='#3a2418';cx.lineWidth=8;cx.strokeRect(400,40,170,230);
+ // fasci di luce delle veneziane sulla parete
+ cx.save();cx.globalAlpha=.08;cx.fillStyle='#cfe0ff';
+ for(var k=0;k<7;k++){cx.beginPath();cx.moveTo(400,60+k*30);cx.lineTo(400,68+k*30);cx.lineTo(150,250+k*40);cx.lineTo(150,232+k*40);cx.closePath();cx.fill();}
+ cx.restore();
+ // lampada
+ cx.fillStyle=rgrad(70,170,10,260,[[0,'rgba(255,190,110,.42)'],[1,'rgba(255,190,110,0)']]);cx.fillRect(0,0,600,600);
+ cx.fillStyle='#3a2a1a';cx.fillRect(66,190,8,240);
+ cx.beginPath();cx.moveTo(30,190);cx.lineTo(110,190);cx.lineTo(92,130);cx.lineTo(48,130);cx.closePath();cx.fillStyle='#d8a25a';cx.fill();stroke(3);
+ // pavimento e tappeto
+ cx.fillStyle='#160c0a';cx.fillRect(0,430,600,170);
+ ell(300,560,260,40);cx.fillStyle='#4a1414';cx.fill();
+ // fumo della stanza (lento)
+ cx.save();cx.globalAlpha=.06;for(var s=0;s<4;s++){ell(150+s*110+Math.sin(t*.2+s)*30,120+s*20,120,24);cx.fillStyle='#ddd';cx.fill();}cx.restore();
+}
+function chair(){
+ // poltrona chesterfield rosso scuro con orecchie
+ cx.fillStyle=grad(0,140,0,520,[[0,'#7a1a1a'],[1,'#3d0b0b']]);
+ rr(130,140,340,330,70);cx.fill();stroke(4);
+ // orecchie/braccioli
+ rr(100,280,90,220,40);cx.fillStyle='#5c1212';cx.fill();stroke(4);
+ rr(410,280,90,220,40);cx.fill();stroke(4);
+ // bottoni capitonné
+ cx.fillStyle='#2a0606';
+ for(var r=0;r<3;r++)for(var c=0;c<5;c++){ell(175+c*62+(r%2)*31,180+r*45,4,4);cx.fill();}
+ // gambe
+ cx.fillStyle='#2a1810';cx.fillRect(130,495,22,30);cx.fillRect(448,495,22,30);
+}
+function boss(t){
+ var br=Math.sin(t*1.6)*2; // respiro
+ cx.save();cx.translate(0,br*.5);
+ // gambe (pantaloni gessati) verso lo spettatore
+ cx.fillStyle='#1b1d26';rr(205,400,90,120,20);cx.fill();stroke(3);rr(305,400,90,120,20);cx.fill();stroke(3);
+ cx.strokeStyle='rgba(220,220,230,.18)';cx.lineWidth=1.5;for(var g=215;g<395;g+=12){if(g>292&&g<308)continue;cx.beginPath();cx.moveTo(g,405);cx.lineTo(g,515);cx.stroke();}
+ // scarpe
+ cx.fillStyle='#090909';ell(250,528,48,16);cx.fill();ell(350,528,48,16);cx.fill();
+ // busto: giacca gessata, pancia
+ cx.beginPath();cx.moveTo(185,255);cx.quadraticCurveTo(300,215,415,255);cx.lineTo(430,420);cx.quadraticCurveTo(300,455,170,420);cx.closePath();
+ cx.fillStyle='#20232e';cx.fill();stroke(4);
+ cx.save();cx.clip();cx.strokeStyle='rgba(220,220,230,.16)';cx.lineWidth=1.5;for(var x=180;x<430;x+=13){cx.beginPath();cx.moveTo(x,230);cx.lineTo(x,450);cx.stroke();}cx.restore();
+ // camicia e cravatta
+ cx.beginPath();cx.moveTo(262,240);cx.lineTo(338,240);cx.lineTo(312,340);cx.lineTo(288,340);cx.closePath();cx.fillStyle='#e9e4d8';cx.fill();
+ cx.beginPath();cx.moveTo(292,250);cx.lineTo(308,250);cx.lineTo(316,330);cx.lineTo(300,348);cx.lineTo(284,330);cx.closePath();cx.fillStyle='#8f1018';cx.fill();stroke(2);
+ // revers
+ cx.beginPath();cx.moveTo(258,238);cx.lineTo(290,345);cx.lineTo(250,300);cx.closePath();cx.fillStyle='#161821';cx.fill();stroke(2.5);
+ cx.beginPath();cx.moveTo(342,238);cx.lineTo(310,345);cx.lineTo(350,300);cx.closePath();cx.fill();stroke(2.5);
+ // collo
+ cx.fillStyle='#c48f6a';rr(272,205,56,40,14);cx.fill();
+ // testa
+ cx.save();cx.translate(300,165);cx.rotate(Math.sin(t*.7)*.02);
+ ell(0,0,58,66);cx.fillStyle='#d19c75';cx.fill();stroke(4);
+ ell(0,46,48,24);cx.fillStyle='#c48f6a';cx.fill(); // doppio mento
+ ell(-58,4,10,16);cx.fillStyle='#c48f6a';cx.fill();stroke(2.5);ell(58,4,10,16);cx.fill();stroke(2.5);
+ // capelli grigi impomatati all'indietro
+ cx.beginPath();cx.moveTo(-58,-10);cx.quadraticCurveTo(-60,-70,0,-72);cx.quadraticCurveTo(60,-70,58,-10);cx.quadraticCurveTo(40,-48,0,-50);cx.quadraticCurveTo(-40,-48,-58,-10);cx.closePath();
+ cx.fillStyle='#8d9096';cx.fill();stroke(3);
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=2;for(var h=-40;h<=40;h+=14){cx.beginPath();cx.moveTo(h,-50);cx.quadraticCurveTo(h*1.1,-66,h*.7,-70);cx.stroke();}
+ // sopracciglia folte e occhi socchiusi
+ cx.fillStyle='#3b3b40';rr(-40,-20,30,8,4);cx.fill();rr(10,-20,30,8,4);cx.fill();
+ var blink=(t%4.2)<.12?1:0;
+ cx.fillStyle='#111';if(blink){cx.fillRect(-36,-6,22,3);cx.fillRect(14,-6,22,3);}else{ell(-25,-5,9,4);cx.fill();ell(25,-5,9,4);cx.fill();}
+ // borse sotto gli occhi
+ cx.strokeStyle='rgba(90,50,40,.5)';cx.lineWidth=2;cx.beginPath();cx.arc(-25,2,10,.3,2.8);cx.stroke();cx.beginPath();cx.arc(25,2,10,.3,2.8);cx.stroke();
+ // naso
+ cx.beginPath();cx.moveTo(-4,-4);cx.quadraticCurveTo(-14,22,-2,26);cx.quadraticCurveTo(10,28,12,20);cx.strokeStyle=INK;cx.lineWidth=2.5;cx.stroke();
+ // baffi sottili
+ cx.beginPath();cx.moveTo(-26,36);cx.quadraticCurveTo(-12,28,0,33);cx.quadraticCurveTo(12,28,26,36);cx.quadraticCurveTo(12,34,0,37);cx.quadraticCurveTo(-12,34,-26,36);cx.fillStyle='#55565c';cx.fill();
+ // bocca: mezzo sorriso
+ cx.beginPath();cx.moveTo(-14,44);cx.quadraticCurveTo(2,50,18,41);cx.strokeStyle='#5a2a22';cx.lineWidth=3;cx.stroke();
+ // anello al lobo? no: cicatrice sulla guancia
+ cx.beginPath();cx.moveTo(34,8);cx.lineTo(42,26);cx.strokeStyle='rgba(120,50,40,.6)';cx.lineWidth=2;cx.stroke();
+ cx.restore();
+ cx.restore();
+}
+function cat(t){
+ // gatto bianco a pelo lungo in braccio, occhi verdi
+ var tail=Math.sin(t*2.3)*.35;
+ cx.save();cx.translate(300,372);
+ // coda
+ cx.save();cx.translate(-80,20);cx.rotate(-.4+tail);ell(-34,0,40,13);cx.fillStyle='#eeeae2';cx.fill();stroke(3);cx.restore();
+ // corpo
+ ell(0,10,92,46);cx.fillStyle='#f3efe7';cx.fill();stroke(3.5);
+ cx.strokeStyle='rgba(150,140,130,.45)';cx.lineWidth=2;for(var f=-60;f<=60;f+=20){cx.beginPath();cx.moveTo(f,0);cx.quadraticCurveTo(f+6,14,f,26);cx.stroke();}
+ // testa
+ cx.save();cx.translate(64,-26);cx.rotate(Math.sin(t*.9)*.05);
+ cx.beginPath();cx.moveTo(-26,-18);cx.lineTo(-20,-46);cx.lineTo(-4,-26);cx.closePath();cx.fillStyle='#f3efe7';cx.fill();stroke(3);
+ cx.beginPath();cx.moveTo(26,-18);cx.lineTo(20,-46);cx.lineTo(4,-26);cx.closePath();cx.fill();stroke(3);
+ cx.beginPath();cx.moveTo(-18,-24);cx.lineTo(-17,-38);cx.lineTo(-8,-26);cx.closePath();cx.fillStyle='#e7a7a7';cx.fill();
+ cx.beginPath();cx.moveTo(18,-24);cx.lineTo(17,-38);cx.lineTo(8,-26);cx.closePath();cx.fill();
+ ell(0,0,34,30);cx.fillStyle='#f6f2ea';cx.fill();stroke(3.5);
+ var ey=(t%5.3)<.15?1:6;
+ cx.fillStyle='#4fc76a';ell(-13,-4,8,ey);cx.fill();ell(13,-4,8,ey);cx.fill();
+ if(ey>2){cx.fillStyle='#111';ell(-13,-4,2,ey-1);cx.fill();ell(13,-4,2,ey-1);cx.fill();}
+ cx.beginPath();cx.moveTo(-4,8);cx.lineTo(4,8);cx.lineTo(0,13);cx.closePath();cx.fillStyle='#e48a9a';cx.fill();
+ cx.strokeStyle='rgba(40,40,40,.6)';cx.lineWidth=1.2;
+ [[-1,4],[1,4]].forEach(function(s){for(var w=0;w<3;w++){cx.beginPath();cx.moveTo(s[0]*8,12+w*3);cx.lineTo(s[0]*40,6+w*7);cx.stroke();}});
+ cx.restore();
+ cx.restore();
+}
+function hands(t){
+ var sip=Math.max(0,Math.sin(t*.5))*.0; // braccia ferme, fumo e ghiaccio si muovono
+ // braccio sinistro (alla nostra sinistra): bicchiere di whisky
+ cx.fillStyle='#20232e';cx.beginPath();cx.moveTo(190,265);cx.quadraticCurveTo(140,320,150,380);cx.lineTo(190,385);cx.quadraticCurveTo(195,330,222,300);cx.closePath();cx.fill();stroke(3.5);
+ // polsino
+ cx.fillStyle='#e9e4d8';rr(146,372,46,14,4);cx.fill();stroke(2);
+ // bicchiere basso con liquore ambrato e ghiaccio
+ cx.save();cx.translate(160,330+sip);
+ cx.beginPath();cx.moveTo(-26,0);cx.lineTo(26,0);cx.lineTo(22,58);cx.lineTo(-22,58);cx.closePath();cx.fillStyle='rgba(210,225,235,.22)';cx.fill();
+ cx.beginPath();cx.moveTo(-24,24);cx.lineTo(24,24);cx.lineTo(22,58);cx.lineTo(-22,58);cx.closePath();cx.fillStyle='rgba(196,118,30,.85)';cx.fill();
+ cx.save();cx.translate(Math.sin(t*1.3)*3,0);cx.fillStyle='rgba(235,245,255,.75)';rr(-14,16,15,14,3);cx.fill();rr(2,20,13,12,3);cx.fill();cx.restore();
+ cx.beginPath();cx.moveTo(-26,0);cx.lineTo(26,0);cx.lineTo(22,58);cx.lineTo(-22,58);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='rgba(230,240,250,.9)';cx.stroke();
+ cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-18,6,4,44);
+ cx.restore();
+ // la mano che stringe il bicchiere, con anello d'oro
+ rr(142,360,44,26,12);cx.fillStyle='#d19c75';cx.fill();stroke(2.5);
+ cx.strokeStyle='rgba(90,50,40,.55)';cx.lineWidth=1.5;for(var fi=0;fi<3;fi++){cx.beginPath();cx.moveTo(150+fi*10,362);cx.lineTo(150+fi*10,372);cx.stroke();}
+ cx.fillStyle='#d9b23a';rr(158,360,8,10,2);cx.fill();
+ // braccio destro (alla nostra destra): sigaro
+ cx.fillStyle='#20232e';cx.beginPath();cx.moveTo(410,265);cx.quadraticCurveTo(470,320,458,372);cx.lineTo(418,378);cx.quadraticCurveTo(415,330,380,300);cx.closePath();cx.fill();stroke(3.5);
+ cx.fillStyle='#e9e4d8';rr(414,366,46,14,4);cx.fill();stroke(2);
+ ell(440,390,22,17);cx.fillStyle='#d19c75';cx.fill();stroke(3);
+ // sigaro
+ cx.save();cx.translate(452,378);cx.rotate(-.35);
+ rr(0,-6,70,12,6);cx.fillStyle='#6b4423';cx.fill();stroke(2);
+ cx.fillStyle='#b8862b';cx.fillRect(10,-6,9,12); // fascetta
+ cx.fillStyle='#bdbdbd';rr(62,-6,8,12,3);cx.fill(); // cenere
+ var glow=.6+.4*Math.sin(t*3);ell(71,0,5,6);cx.fillStyle='rgba(255,'+Math.round(90+60*glow)+',40,'+(.7+.3*glow)+')';cx.fill();
+ cx.restore();
+ // fumo del sigaro che sale
+ var ox=520,oy=352;
+ cx.save();cx.lineCap='round';
+ for(var i=0;i<22;i++){var p=((t*.22+i/22)%1),y=oy-p*320,x=ox+Math.sin(p*5.5+t*.6)*28*p+Math.sin(i*2.7)*6*p-p*40;
+  cx.globalAlpha=Math.sin(p*3.1416)*.16;cx.fillStyle='#d8d8de';ell(x,y,5+p*34,4+p*14,Math.sin(i+t*.3)*.6);cx.fill();}
+ cx.restore();
+}
+function vignette(){
+ cx.fillStyle=rgrad(300,320,180,460,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.75)']]);cx.fillRect(0,0,600,600);
+}
+function draw(t){
+ cx.setTransform(cv.width/600,0,0,cv.height/600,0,0);
+ room(t);chair();boss(t);cat(t);hands(t);vignette();
+}
+G.drawBoss=draw;
+
+// ---- vignetta con testo che scorre ----
+var SPEED=38; // caratteri al secondo
+function cur(){return B.lines[B.i]||'';}
+function render(){
+ var txt=cur();$('briefTxt').textContent=txt.slice(0,Math.floor(B.shown));
+ var done=B.shown>=txt.length,last=B.i>=B.lines.length-1;
+ $('briefBtn').textContent=!done?'Salta \u25B6\u25B6':last?(B.accept||'Accetta il lavoro'):'Avanti \u25B6';
+ $('briefBtn').classList.toggle('go',done&&last);}
+function loop(now){
+ if(!B.open)return;
+ var dt=Math.min(.1,(now-(B.last||now))/1000);B.last=now;
+ var txt=cur();if(B.shown<txt.length){B.shown=Math.min(txt.length,B.shown+dt*SPEED);render();}
+ draw((now-B.t0)/1000);
+ B.raf=requestAnimationFrame(loop);}
+function fit(){var r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),s=Math.round(Math.max(r.width,r.height)*d)||600;if(cv.width!==s){cv.width=s;cv.height=s;}}
+function next(){
+ if(!B.open||performance.now()-B.openT<300)return;
+ var txt=cur();
+ if(B.shown<txt.length){B.shown=txt.length;render();return;}
+ if(B.i<B.lines.length-1){B.i++;B.shown=0;render();return;}
+ close();}
+function close(){B.open=false;cancelAnimationFrame(B.raf);$('brief').style.display='none';G.modal=false;var cb=B.cb;B.cb=null;if(cb)cb();}
+G.showBrief=function(o,cb){
+ B.lines=o.lines.map(function(s){return G.gtxt?G.gtxt(s):s;});B.i=0;B.shown=0;B.cb=cb;B.accept=o.accept;
+ $('briefLvl').textContent=o.level||'';$('briefTitle').textContent=o.title||'';$('briefWho').textContent=o.who||'Don Aurelio Ferrante';
+ G.modal=true;B.open=true;B.openT=performance.now();B.t0=B.openT;B.last=0;
+ $('brief').style.display='flex';fit();render();B.raf=requestAnimationFrame(loop);};
+$('briefBtn').onclick=function(e){e.stopPropagation();next();};
+$('briefBubble').onclick=next;$('briefCv').onclick=next;
+var tp=G.togglePause;G.togglePause=function(){if(B.open)return;tp();};
+addEventListener('resize',function(){if(B.open)fit();});
+addEventListener('keydown',function(e){if(B.open&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();next();}});
 })();
 
 (function(){
@@ -1731,7 +1978,7 @@ G.startGame=function(cont){
  G.cam.yaw=Math.PI/2;G.cam.pitch=0.35;
  if(cont){var s=G.loadSave();if(s){pl.money=s.money||0;pl.x=s.x;pl.z=s.z;if(G.hitStatic(pl.x,pl.z,0.5)){pl.x=sp0[0];pl.z=sp0[1];}if(G.extraLoad)G.extraLoad(s);}}else{pl.money=0;}
  G.newMission();G.running=true;G.paused=false;G.hideMenu();
- G.msg('Il BAR SCIARRA è il cerchio arancione: parla con Salvo (E)',5);if(cont)G.resumeStoryAfterLoad();};
+ G.msg('Il BAR SCIARRA è il cerchio arancione: il boss ti aspetta (E)',5);if(cont)G.resumeStoryAfterLoad();};
 var last=performance.now(),acc=0,saveT=0;
 function frame(now){
  var dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -1741,7 +1988,7 @@ function frame(now){
    if(G.aiCount<20&&Math.random()<dt*2)G.spawnAI();
    saveT+=dt;if(saveT>10){saveT=0;G.save();}
   }
-  if(built){
+  if(built&&!(G.brief&&G.brief.open)){
    if(G.running){G.updateCamera(dt);G.updateHUD(dt);G.drawMini();}
    else{G.camera.position.set(Math.cos(now/9000)*90,45,Math.sin(now/9000)*90);G.camera.lookAt(0,5,0);}
    G.sky.position.copy(camera.position);

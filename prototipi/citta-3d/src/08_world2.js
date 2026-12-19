@@ -19,14 +19,16 @@ var DEF=[
  {id:'moda1',type:'abiti',name:'MODA UOMO DONNA',bi:3,bj:3,side:'N',off:-10,col:0x3bd1ff},
  {id:'moda2',type:'abiti',name:'VESTITI & CO',bi:1,bj:4,side:'S',off:8,col:0x3bd1ff},
  {id:'armi',type:'armeria',name:'ARMERIA TONI',bi:4,bj:3,side:'W',off:0,col:0xff3b3b},
- {id:'m1',type:'market',name:'MINIMARKET 24',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},
- {id:'m2',type:'market',name:'MARKET SOLE',bi:4,bj:1,side:'N',off:-8,col:0x7dff6b},
- {id:'m3',type:'market',name:'ALIMENTARI ROSA',bi:1,bj:2,side:'S',off:10,col:0x7dff6b},
+ {id:'m1',type:'market',name:'MARKET ALFA',bi:2,bj:3,side:'E',off:12,col:0x7dff6b},
+ {id:'m2',type:'market',name:'MARKET BETA',bi:4,bj:1,side:'N',off:-8,col:0x7dff6b},
+ {id:'m3',type:'market',name:'MARKET GAMMA',bi:1,bj:2,side:'S',off:10,col:0x7dff6b},
+ {id:'m4',type:'market',name:'MARKET DELTA',bi:1,bj:0,side:'E',off:6,col:0x7dff6b},
+ {id:'m5',type:'market',name:'MARKET OMEGA',bi:5,bj:4,side:'W',off:-10,col:0x7dff6b},
  {id:'gioi',type:'gioielleria',name:'GIOIELLI ORO',bi:2,bj:4,side:'W',off:6,col:0xc86bff},
  {id:'banca',type:'banca',name:'BANCA DEL LAGO',bi:4,bj:4,side:'N',off:0,col:0xffa500},
  {id:'garage',type:'garage',name:'GARAGE FERRANTE',bi:4,bj:2,side:'E',off:0,col:0xb0b0b0}];
 var ROB={market:{min:150,max:400,w:2,t:2.5},gioielleria:{min:600,max:1000,w:3,t:4},banca:{min:2500,max:4000,w:4,t:6}};
-var HINT={bar:'Parla con Salvo',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Rapina (arma in mano)',gioielleria:'Rapina (arma in mano)',banca:'Rapina (arma in mano)',garage:'Garage della Famiglia'};
+var HINT={bar:'Parla con il boss',abiti:'Entra nel negozio',armeria:'Entra nell\'armeria',market:'Rapina (arma in mano)',gioielleria:'Rapina (arma in mano)',banca:'Rapina (arma in mano)',garage:'Garage della Famiglia'};
 G.pois=[];G.poiById={};
 function signTex(text,col){
  var c=document.createElement('canvas');c.width=512;c.height=160;var x=c.getContext('2d');
@@ -89,7 +91,7 @@ function updateRob(dt){
  if(pl.mode!=='foot'||Math.hypot(pl.x-rb.p.x,pl.z-rb.p.z)>5){G.rob=null;G.msg('Rapina annullata',2);return;}
  rb.t-=dt;G.msg('Rapina in corso... '+Math.max(0,Math.ceil(rb.t))+'s',0.5);
  if(rb.t<=0){var amt=Math.round(G.rrand(rb.r.min,rb.r.max)/10)*10;pl.money+=amt;rb.p.cool=G.t+300;pl.crimeCool=0;G.crime(rb.r.w,'Colpo riuscito! +$'+amt+'. Scappa!');
-  G.scarePeds(rb.p.x,rb.p.z,50);var pp=rb.p;G.rob=null;if(G.onRob)G.onRob(pp);}}
+  G.scarePeds(rb.p.x,rb.p.z,50);var pp=rb.p;G.rob=null;if(G.onRob)G.onRob(pp,amt);}}
 G.useE=function(){
  if(G.modal||!G.running)return;
  if(G.pl.mode==='foot'&&G.nearPoi){G.usePoi(G.nearPoi);return;}
@@ -106,7 +108,7 @@ G.updateWorld2=function(dt){
 G.drawMiniExtra=function(mx,S,pl){
  var lim=60/S*0.95;
  for(var i=0;i<G.pois.length;i++){var p=G.pois[i],dx=p.x-pl.x,dz=p.z-pl.z,dd=Math.hypot(dx,dz);
-  if(dd>lim)continue;mx.fillStyle='#'+('000000'+p.col.toString(16)).slice(-6);mx.fillRect(p.x-3,p.z-3,6,6);mx.strokeStyle='#000';mx.lineWidth=1;mx.strokeRect(p.x-3,p.z-3,6,6);}
+  if(dd>lim)continue;mx.fillStyle=G.storyRobbed&&G.storyRobbed(p)?'#555':'#'+('000000'+p.col.toString(16)).slice(-6);mx.fillRect(p.x-3,p.z-3,6,6);mx.strokeStyle='#000';mx.lineWidth=1;mx.strokeRect(p.x-3,p.z-3,6,6);}
  var t=G.storyTarget&&G.storyTarget();
  if(t){var dx2=t.x-pl.x,dz2=t.z-pl.z,d2=Math.hypot(dx2,dz2),tx=t.x,tz=t.z;if(d2>lim){tx=pl.x+dx2/d2*lim;tz=pl.z+dz2/d2*lim;}
   mx.fillStyle=t.red?'#ff2a2a':'#ffffff';mx.strokeStyle='#000';mx.lineWidth=1.5;mx.beginPath();mx.arc(tx,tz,5/S*(1+0.15*Math.sin(G.t*6)),0,6.283);mx.fill();mx.stroke();}};
