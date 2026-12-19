@@ -11,7 +11,7 @@ G.pl.outfit=0;G.pl.owned=[0];
 G.applyOutfit=function(){
  var pl=G.pl,o=G.OUTFITS[pl.outfit]||G.OUTFITS[0],old=pl.model.g,vis=old.visible;
  G.scene.remove(old);
- var pm=G.makePerson({skin:0xd9a37c,shirt:o.shirt,pants:o.pants,hair:0x111111});
+ var pm=G.makePerson({skin:0xd9a37c,shirt:o.shirt,pants:o.pants,hair:0x111111,hat:'fedora',band:0x9e1b1b});
  pm.g.visible=vis;pm.g.position.copy(old.position);pm.g.rotation.y=old.rotation.y;
  pl.model=pm;G.scene.add(pm.g);if(G.refreshWeaponMesh)G.refreshWeaponMesh();};
 var DEF=[
