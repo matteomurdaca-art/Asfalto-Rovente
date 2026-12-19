@@ -100,6 +100,21 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #brief.por #briefBubble{font-size:17px;min-height:7.5em}
 #brief.por #briefBubble:before{left:44%;top:-30px;border:15px solid transparent;border-bottom:30px solid #000;border-top:0}
 #brief.por #briefBubble:after{left:calc(44% + 3px);top:-23px;border:12px solid transparent;border-bottom:24px solid #fffdf3;border-top:0}
+/* guida al luogo da raggiungere e tasto Suggerimento (12_guida.js) */
+#tgtMk{--tc:#fff;position:fixed;left:0;top:0;display:none;pointer-events:none;z-index:3;width:0;height:0}
+#tgtLbl{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,10,14,.78);border:2px solid var(--tc);border-radius:9px;padding:3px 9px;font-size:13px;text-shadow:0 1px 2px #000;box-shadow:0 0 12px var(--tc)}
+#tgtLbl b{color:var(--tc);letter-spacing:.5px}
+#tgtArr{position:absolute;left:-11px;top:-11px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--tc);filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 1px 1px #000);animation:tgtB 1s ease-in-out infinite}
+#tgtMk.edge #tgtArr{animation:none;left:-8px;top:-11px;border:11px solid transparent;border-left:20px solid var(--tc);border-right:0;transform-origin:8px 11px}
+#tgtMk.edge #tgtLbl{bottom:auto;top:16px}
+#tgtMk.edge.up #tgtLbl{top:auto;bottom:16px}
+#tgtMk.boost #tgtLbl{font-size:16px;padding:5px 12px;animation:tgtP .6s ease-in-out infinite alternate}
+@keyframes tgtB{0%,100%{transform:translateY(-4px)}50%{transform:translateY(3px)}}
+@keyframes tgtP{to{box-shadow:0 0 26px var(--tc)}}
+#topbtn #bHint{background:rgba(70,58,10,.88);border-color:#ffd23b;color:#ffe9a0}
+#topbtn #bHint b{display:inline-block;min-width:18px;margin-left:2px;background:#ffd23b;color:#111;border-radius:9px;padding:0 4px}
+#topbtn #bHint.none{opacity:.5}
+@media (max-width:760px){#bHint .hl{display:none}}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
@@ -113,7 +128,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <div id="mVer" style="font-size:11px;opacity:.55">Versione __BUILD__</div>
-<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
+<div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
 <div id="brief"><canvas id="briefCv"></canvas><div id="briefHead"><div id="briefLvl"></div><div id="briefTitle"></div></div><div id="briefSide"><div id="briefBubble"><div id="briefWho"><span id="briefWhoN"></span><span id="briefPg"></span></div><div id="briefTxt"></div></div><button id="briefBtn">Avanti &#9654;</button></div></div>
