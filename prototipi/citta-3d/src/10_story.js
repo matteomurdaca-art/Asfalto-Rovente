@@ -8,11 +8,13 @@ function go(to,txt,o){o=o||{};return{t:'goto',to:to,txt:txt,r:o.r||5,veh:o.veh||
 // Ogni livello si apre con il briefing del boss (brief), mostrato in una schermata a parte.
 var CH=[
 {title:'Il giro dei market',retry:1,brief:[
- 'Siediti. No, non lì: quella è la poltrona di Duchessa. Lei c\'era prima di te.',
- 'Io sono Aurelio Ferrante. In questa città niente si muove senza il mio permesso, e tu vuoi lavorare per me. Bene. Vediamo di che pasta sei fatt{o|a}.',
- 'Cinque market non mi pagano da mesi: il MARKET ALFA, il BETA, il GAMMA, il DELTA e l\'OMEGA. Stanotte pagano tutti, con gli interessi.',
- 'Prendi questa mazza. Entri, la fai vedere, svuoti la cassa. I market li trovi segnati sulla mappa: vai nell\'ordine che preferisci.',
- 'Quando li hai rapinati tutti, mi porti i soldi qui al Bar Sciarra. Tutti, fino all\'ultimo centesimo. La tua parte la decido io.'],
+ 'Entra, entra. Chiudi la porta, che il fumo deve restare qui dentro. E non sederti su quella poltrona: è di Duchessa. Lei in questa casa c\'era prima di te, e ci sarà anche dopo.',
+ 'Mi hanno parlato di te. Dicono che hai le mani svelte e la lingua corta. Bene: la prima qualità mi serve, la seconda mi serve di più.',
+ 'Io sono Aurelio Ferrante. Da trent\'anni in questa città la gente dorme tranquilla perché io decido che può farlo. È un servizio. E i servizi, {ragazzo|ragazza}, si pagano.',
+ 'Cinque negozianti se ne sono dimenticati. Il MARKET ALFA, il BETA, il GAMMA, il DELTA e l\'OMEGA. Mesi senza una busta, e la settimana scorsa uno di loro ha perfino riso, quando ha sentito il mio nome.',
+ 'Non voglio sangue: il sangue sporca i tappeti e porta i giornalisti. Voglio che capiscano. Prendi questa mazza. Entri, la fai vedere, apri la cassa e prendi tutto. Una cassa vuota spiega le cose meglio di cento parole.',
+ 'I market li trovi segnati sulla mappa, l\'ordine lo scegli tu. La polizia si farà viva: tu sii più svelt{o|a} di lei.',
+ 'Quando li avrai visitati tutti, torni qui al Bar Sciarra e mi porti ogni centesimo. Ogni centesimo. Poi io ti darò la tua parte, perché chi è leale con me non resta mai a mani vuote.'],
  accept:'Accetta il lavoro',steps:[
  {t:'give',weapon:'mazza'},
  {t:'robAll',type:'market'},
@@ -20,45 +22,51 @@ var CH=[
  {t:'handover',cut:0.3},
  say('Don Aurelio','Conto giusto. Hai mani svelte e la bocca chiusa: due qualità rare. Salvo, il mio uomo, ti chiamerà presto.')]},
 {title:'Il pizzo',retry:0,brief:[
- 'Dopo la tua visita i market hanno capito l\'antifona. Da questa settimana l\'ALFA, il BETA e il GAMMA pagano la protezione.',
- 'Passa a ritirare le buste e portale a Salvo, al bar. Sii gentile... ma non troppo.'],steps:[
+ 'Duchessa ti saluta. Io pure: la tua visita ai market ha fatto più rumore di quanto speravo.',
+ 'L\'ALFA, il BETA e il GAMMA mi hanno fatto sapere che da questa settimana pagheranno puntuali. Hanno capito che la protezione costa meno di una vetrina nuova.',
+ 'Passa a ritirare le buste e portale a Salvo, al bar. Sii gentile, sorridi pure... ma fa\' in modo che il sorriso metta un po\' di paura.'],steps:[
  go('m1','Ritira la busta: MARKET ALFA',{r:4,pay:100}),
  go('m2','Ritira la busta: MARKET BETA',{r:4,pay:100}),
  go('m3','Ritira la busta: MARKET GAMMA',{r:4,pay:100}),
  go('bar','Porta le buste a Salvo, al bar',{r:5,pay:200}),
  say('Salvo','Ti sei fatt{o|a} notare dalle persone giuste. Vai così.')]},
 {title:'Un ferro vero',retry:1,brief:[
- 'Una mazza va bene per le casse. Per strada serve un ferro vero.',
- 'Ti anticipo 600 dollari. Vai da Toni, l\'armiere, e comprati una pistola. E non farti vedere a sparare ai lampioni.'],steps:[
+ 'Una mazza va bene per le casse. Ma per strada ci sono uomini che non si spaventano davanti a un pezzo di legno.',
+ 'Ti anticipo 600 dollari. Vai da Toni, l\'armiere: è un vecchio amico e non fa domande. Comprati una pistola.',
+ 'E ricorda: un\'arma è come un buon sigaro. Si tira fuori solo quando serve, e mai per farsi guardare.'],steps:[
  {t:'give',money:600},
  go('armi','Vai all\'ARMERIA TONI (cerchio rosso)',{r:4,veh:'foot'}),
  {t:'buy',what:'pistola',txt:'Compra la pistola da Toni (E nel cerchio)'},
  say('Toni','Ricorda: sparare attira la polizia. Q cambia arma, Spazio spara e la camera è la tua mira. Non sprecare i colpi.')]},
 {title:'Il debito di Gino',retry:0,brief:[
- 'Gino il Cane mi deve dei soldi. E se ne vanta in giro, il che è peggio.',
- 'Lo trovi vicino alla gioielleria. Fagli capire come funziona. Poi sparisci e torna al garage.'],steps:[
+ 'Gino il Cane. Gli ho prestato dei soldi quando nessuno gli avrebbe dato nemmeno un caffè. Ora non paga, e va in giro a dire che Ferrante è diventato vecchio.',
+ 'Lo trovi vicino alla gioielleria, a fare il galletto. Fagli capire come funzionano le cose in questa città.',
+ 'Poi sparisci, semina la polizia e torna al garage. Io non ti ho mandato, e tu non mi hai mai visto.'],steps:[
  {t:'kill',near:'gioi',name:'Gino il Cane',txt:'Trova e ferma Gino il Cane (punto rosso)'},
  {t:'clean',txt:'Sparisci: semina la polizia'},
  go('garage','Torna al GARAGE FERRANTE',{r:7,pay:600}),
  say('Salvo','Pulito. Don Aurelio ha sentito il tuo nome.')]},
 {title:'Oro sporco',retry:0,brief:[
- 'GIOIELLI ORO ricicla i soldi dei nostri rivali. Non mi piace.',
- 'Entraci con l\'arma in mano e svuota la cassaforte. Poi semina la polizia e nascondi tutto al garage.'],steps:[
+ 'Sai cosa c\'è dietro le vetrine di GIOIELLI ORO? I soldi dei nostri rivali, lavati e stirati come camicie.',
+ 'Entraci con l\'arma in mano e svuota la cassaforte. Non è un furto: è restituire l\'ordine naturale delle cose.',
+ 'Poi semina la polizia e nascondi tutto al garage. E stavolta, niente regali ai commessi.'],steps:[
  {t:'rob',poi:'gioi',txt:'Rapina GIOIELLI ORO: arma in mano, premi E nel cerchio'},
  {t:'clean',txt:'Scappa e semina la polizia'},
  go('garage','Nasconditi al GARAGE FERRANTE',{r:7,pay:300}),
  say('Salvo','Ti sei tenut{o|a} la cassa, ma hai mandato un bel messaggio.')]},
 {title:'Il furgone blindato',retry:0,brief:[
- 'Ogni settimana un blindato porta i soldi in banca. Questa settimana li porta a me.',
- 'Te lo segno sulla mappa. Fermalo come vuoi: auto addosso o colpi, scegli tu. Poi prendi i sacchi e portali al garage.'],steps:[
+ 'Ogni giovedì un furgone blindato attraversa la città e porta in banca i soldi di gente che non conosco. Questa settimana li porterà a me.',
+ 'Te lo segno sulla mappa. Fermalo come preferisci: un\'auto addosso o qualche colpo ben piazzato. Basta che si fermi.',
+ 'Prendi i sacchi e portali al garage. E non contarli per strada: i soldi contati in fretta portano sfortuna.'],steps:[
  {t:'van',txt:'Ferma il furgone blindato (punto rosso): speronalo o sparagli'},
  {t:'loot',txt:'Prendi i sacchi dal furgone fermo'},
  {t:'clean',txt:'Scappa: semina la polizia'},
  go('garage','Porta i soldi al GARAGE FERRANTE',{r:7,pay:1000}),
  say('Salvo','Un bel colpo. Don Aurelio sorride, e non sorride mai.')]},
 {title:'La soffiata',retry:0,brief:[
- 'Qualcuno ha parlato. I fratelli di Gino sanno di te e la polizia è già stata avvisata.',
- 'C\'è un pacco che deve arrivare al bar. Hai 110 secondi. Non farmi pentire di averti scelt{o|a}.'],steps:[
+ 'Qualcuno ha parlato. I fratelli di Gino sanno chi sei, e la polizia ha ricevuto una telefonata molto dettagliata.',
+ 'C\'è un pacco che deve arrivare al bar, e deve arrivarci adesso. Hai 110 secondi.',
+ 'Non farmi pentire di averti scelt{o|a}. Duchessa odia i cambi di programma, e io odio vederla nervosa.'],steps:[
  {t:'getcar',txt:'Prendi un veicolo, in fretta!'},
  {t:'wanted',n:2},
  go('bar','Porta il pacco al BAR SCIARRA prima che scada il tempo',{r:6,time:110}),
@@ -66,8 +74,9 @@ var CH=[
  {t:'give',money:800},
  say('Salvo','Respira. Ora Don Aurelio vuole parlarti di persona.')]},
 {title:'Il colpo grosso',retry:1,brief:[
- '{Ragazzo|Ragazza}. La Banca del Lago. Il blindato era solo l\'antipasto.',
- 'Fai il colpo e sei dei nostri per sempre. Ti serve un fucile: ecco 1500. Toni sa già tutto.'],steps:[
+ '{Ragazzo|Ragazza}. Siediti, stavolta puoi. Duchessa ha deciso che sei dei nostri, e lei non sbaglia mai.',
+ 'La Banca del Lago. Il blindato era solo l\'antipasto: dentro quel caveau c\'è la pensione di metà dei miei nemici.',
+ 'Ti serve un fucile, ecco 1500 dollari. Toni sa già tutto. Fai il colpo e da domani in questa città nessuno ti chiederà più chi sei.'],steps:[
  {t:'give',money:1500},
  {t:'buy',what:'fucile',txt:'Compra il fucile a pompa da Toni (ARMERIA TONI)'},
  go('banca','Raggiungi la BANCA DEL LAGO (cerchio arancione)',{r:5,veh:'any'}),
