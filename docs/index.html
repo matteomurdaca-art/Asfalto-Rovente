@@ -1213,7 +1213,7 @@ G.makeHero=function(o){
  else{b.ell(0,1.675,-.012,.121,.1,.129,ha,{R:8,C:14,p1:PI*.6});b.ell(0,1.645,-.012,.119,.11,.128,ha,{R:6,C:12,p0:PI*.3,p1:PI*.75,t0:PI*.6,t1:PI*1.4});
   if(H==='slick'){b.ell(.01,1.745,.01,.09,.03,.1,dk(0xffffff,.35),{R:4,C:8});b.tube([-.04,1.77,.1],[-.05,1.77,-.08],.004,.004,0x000000,4);}}
  // cappelli
- var hc=S.hatCol||0x17171a,ht=S.hat;
+ var hc=S.hatCol||0x17171a,ht=o.noHat?null:S.hat;
  if(ht==='fedora'){b.ell(0,1.765,0,.215,.012,.2,hc,{R:4,C:20});
   b.loft([{y:1.893,rx:0,rz:0},{y:1.895,rx:.05,rz:.045},{y:1.885,rx:.105,rz:.095},{y:1.86,rx:.12,rz:.113},{y:1.76,rx:.128,rz:.122}],hc,{C:16});
   b.loft([{y:1.815,rx:.129,rz:.123},{y:1.775,rx:.133,rz:.127}],S.band||0x9e1b1b,{C:16});}
@@ -1277,6 +1277,31 @@ $('pickBack').onclick=function(){pk.style.display='none';};
 // "Nuova partita" apre la scelta; "Riprova" dopo l'arresto riparte con lo stesso personaggio
 var _show=G.showMenu;G.showMenu=function(mode,extra){G.menuMode=mode;pk.style.display='none';return _show.apply(this,arguments);};
 $('bNew').onclick=function(){if(G.menuMode==='dead')G.startGame(false);else showPick();};
+// sui mezzi a due ruote e sulle tavole il guidatore resta il protagonista, con genere e stile scelti
+function limbs(gr){return gr.children.filter(function(c){return c.type==='Group';});}
+function dressRider(c){
+ if(!c||!c.rider||c._origRider)return;
+ var old=c.rider,par=old.parent;if(!par)return;
+ var pl=G.pl,o=G.OUTFITS&&G.OUTFITS[pl.outfit]||{},helmet=c.kind==='moto';
+ var h=G.makeHero({gender:pl.gender,style:pl.style,shirt:o.shirt,pants:o.pants,noHat:helmet});
+ h.g.position.copy(old.position);h.g.rotation.copy(old.rotation);h.g.visible=old.visible;
+ var ol=limbs(old),nl=[h.legL,h.legR,h.armL,h.armR];
+ for(var i=0;i<4&&i<ol.length;i++){nl[i].rotation.copy(ol[i].rotation);}
+ // il casco della moto: le parti aggiunte dopo l'ombra del pedone
+ var kids=old.children,bi=-1;for(i=0;i<kids.length;i++)if(kids[i].material&&kids[i].material.transparent){bi=i;break;}
+ if(bi>=0)for(i=bi+1;i<kids.length;i++)if(kids[i].type==='Mesh')h.g.add(kids[i].clone());
+ par.remove(old);par.add(h.g);
+ c._origRider={g:old,p:c.riderP};c.rider=h.g;c.riderP=h;}
+function undressRider(c){
+ if(!c||!c._origRider)return;var o=c._origRider,par=c.rider.parent;
+ if(par){par.remove(c.rider);o.g.visible=c.rider.visible;par.add(o.g);}
+ c.rider=o.g;c.riderP=o.p;c._origRider=null;}
+var _toggle=G.toggleCar;
+G.toggleCar=function(){var pl=G.pl,before=pl.car;var r=_toggle.apply(this,arguments);
+ if(before&&pl.car!==before)undressRider(before);
+ if(pl.mode==='car'&&pl.car&&pl.car!==before)dressRider(pl.car);
+ return r;};
+G.dressRider=dressRider;G.undressRider=undressRider;
 })();
 
 // Negozi, armeria, rapine, vestiti: punti di interesse (POI) sulla mappa
