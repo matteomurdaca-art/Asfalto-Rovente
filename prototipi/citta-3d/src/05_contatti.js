@@ -110,7 +110,8 @@ function movePed(p,mx,mz){
  if(p.static)return false;
  var nx=p.x+mx,nz=p.z+mz;if(G.hitStatic(nx,nz,0.3))return false;
  p.x=nx;p.z=nz;
- if(p.len&&p.dx!==undefined){if(p.off0===undefined)p.off0=p.off||0;
+ // chi cammina sul marciapiede (non chi litiga o torna al suo percorso) si sposta di lato sul suo tragitto
+ if(p.len&&p.dx!==undefined&&!(p.fight>0)&&!p.ret){if(p.off0===undefined)p.off0=p.off||0;
   p.off=G.clamp((p.off||0)+mx*-p.dz+mz*p.dx,-1.1,1.1);
   p.t=G.clamp(p.t+(mx*p.dx+mz*p.dz)/p.len,0,0.999);}
  if(p.p&&p.p.g)p.p.g.position.set(p.x,p.p.g.position.y,p.z);

@@ -1,0 +1,182 @@
+// Polizia più realistica e vite del giocatore.
+// - A piedi: l'auto della polizia si ferma vicino a te, un agente scende e ti insegue di corsa.
+//   Camminando ti prende, correndo puoi seminarlo. Se ti prende sei arrestato e perdi una vita.
+// - In auto: la polizia cerca di speronarti da dietro o di mettersi di traverso davanti a te.
+//   Se resti bloccato, l'agente scende, ti tira fuori dall'auto e ti arresta.
+//   Su moto, bici, monopattino e skateboard uno speronamento ti butta a terra.
+// - Vite: 3. Finite le vite il livello ricomincia da capo (con di nuovo 3 vite).
+(function(){
+var $=function(i){return document.getElementById(i);};
+var pl=G.pl,MAXL=3,MAXCOPS=3;
+pl.lives=MAXL;
+G.cops=[];G.arrest=null;
+var pinT=0;
+// ---------- agenti a piedi ----------
+var COP_LOOK={skin:0xd9a37c,shirt:0x1d2b45,pants:0x141a28,hair:0x161412,coat:0x16213a,hat:'cap',hatCol:0x0e1526,shoes:0x0a0a0a};
+var SKINS=[0xf1c8a5,0xd9a37c,0xa87550,0x7a5236];
+function doorOf(c,side){var k=side||1;return [c.x+Math.cos(c.a)*1.8*k,c.z-Math.sin(c.a)*1.8*k];}
+function deploy(c,st){
+ if(c.cop||G.cops.length>=MAXCOPS)return null;
+ var dp=doorOf(c),fs=G.freeSpot(dp[0],dp[1],0.4);
+ var look={};for(var k in COP_LOOK)look[k]=COP_LOOK[k];look.skin=G.rpick(SKINS);
+ var m=G.makePerson(look);
+ // distintivo dorato sul petto
+ var badge=new THREE.Mesh(new THREE.BoxGeometry(.07,.08,.02),new THREE.MeshBasicMaterial({color:0xe8c35a}));badge.position.set(-.1,1.22,.17);m.g.add(badge);
+ var cop={p:m,static:true,cop:true,x:fs[0],z:fs[1],a:c.a,down:0,scare:0,vis:true,sp:0,len:1,dx:0,dz:1,t:0,car:c,st:st,life:0,retT:0,spd:0};
+ m.g.position.set(cop.x,0,cop.z);G.scene.add(m.g);G.peds.push(cop);G.cops.push(cop);
+ c.crewOut=true;c.cop=cop;
+ return cop;}
+function removeCop(cop){
+ var i=G.peds.indexOf(cop);if(i>=0)G.peds.splice(i,1);
+ i=G.cops.indexOf(cop);if(i>=0)G.cops.splice(i,1);
+ G.scene.remove(cop.p.g);
+ if(cop.car&&cop.car.cop===cop){cop.car.cop=null;cop.car.crewOut=false;}}
+function clearCops(){while(G.cops.length)removeCop(G.cops[0]);
+ for(var i=0;i<G.cars.length;i++){G.cars[i].crewOut=false;G.cars[i].cop=null;}}
+G.clearCops=clearCops;
+function carAlive(c){return c&&!c.dead&&G.cars.indexOf(c)>=0;}
+// muove l'agente verso (tx,tz) scivolando lungo muri e marciapiedi
+function walk(cop,tx,tz,spd,dt){
+ var dx=tx-cop.x,dz=tz-cop.z,d=Math.hypot(dx,dz);
+ if(d<0.05||spd<=0){cop.spd=0;return d;}
+ var st=Math.min(spd*dt,d),nx=cop.x+dx/d*st,nz=cop.z+dz/d*st,moved=false;
+ if(!G.hitStatic(nx,cop.z,0.35)){cop.x=nx;moved=true;}
+ if(!G.hitStatic(cop.x,nz,0.35)){cop.z=nz;moved=true;}
+ cop.spd=moved?spd:0;
+ cop.a+=G.wrap(Math.atan2(dx,dz)-cop.a)*Math.min(1,dt*10);
+ return d;}
+function startArrest(cop,txt){
+ G.arrest={t:2.0,cop:cop};pl.down=99;pl.vx=pl.vz=0;
+ G.msg(txt||'Preso! Sei in arresto.',2.2);
+ if(G.sfx)G.sfx('hit');}
+function updateCops(dt){
+ var foot=pl.mode!=='car',pc=pl.car;
+ for(var i=G.cops.length-1;i>=0;i--){var cop=G.cops[i],g=cop.p.g;cop.life+=dt;
+  var dpl=Math.hypot(pl.x-cop.x,pl.z-cop.z);
+  if(cop.dead){cop.deadT=(cop.deadT||0)+dt;if(cop.deadT>10||dpl>120)removeCop(cop);continue;}
+  if(cop.down>0)continue; // a terra: lo anima updatePeds
+  if(cop.wasDown){cop.wasDown=false;}
+  // decide cosa fare
+  var st=cop.st;
+  if(G.arrest){st=G.arrest.cop===cop?'cuff':'hold';}
+  else if(pl.wanted===0)st='return';
+  else if(st==='chase'&&!foot)st=(dpl<10&&Math.abs(pc.sp)<3)?'pull':'return';
+  else if(st==='pull'&&foot)st='chase';
+  else if(st==='pull'&&Math.abs(pc.sp)>5&&dpl>3.5){st='return';G.msg('Sei ripartito: l\'agente torna alla volante',2);}
+  else if(st==='return'&&dpl<25&&pl.wanted>0&&carAlive(cop.car)&&cop.car.chase){st=foot?'chase':(dpl<9&&Math.abs(pc.sp)<2.5?'pull':'return');}
+  else if(st==='hold')st=foot?'chase':'return';
+  if(st!==cop.st){cop.st=st;cop.retT=0;}
+  var tx=cop.x,tz=cop.z,spd=0,d;
+  if(st==='chase'){tx=pl.x;tz=pl.z;spd=dpl<3?6.5:7.7;}
+  else if(st==='pull'){var dp=doorOf(pc);tx=dp[0];tz=dp[1];spd=6.5;}
+  else if(st==='cuff'){tx=pl.x+Math.cos(pl.a)*0.8;tz=pl.z-Math.sin(pl.a)*0.8;spd=3;}
+  else if(st==='return'){cop.retT+=dt;
+   if(carAlive(cop.car)&&Math.hypot(cop.car.x-cop.x,cop.car.z-cop.z)<45){var dc=doorOf(cop.car);tx=dc[0];tz=dc[1];spd=6.5;}
+   else{tx=cop.x+Math.sin(cop.a)*5;tz=cop.z+Math.cos(cop.a)*5;spd=3;if(cop.retT>6||dpl>60){removeCop(cop);continue;}}}
+  d=walk(cop,tx,tz,spd,dt);
+  if(st==='cuff'||st==='hold')cop.a+=G.wrap(Math.atan2(pl.x-cop.x,pl.z-cop.z)-cop.a)*Math.min(1,dt*8);
+  // il giocatore che fugge in auto può investirlo
+  g.position.set(cop.x,0,cop.z);g.rotation.y=cop.a;g.visible=dpl<130;
+  if(g.visible)G.animPerson(cop.p,cop.spd,dt,0);
+  if(st==='return'&&carAlive(cop.car)&&d<1.6){removeCop(cop);continue;}
+  if(st==='chase'&&foot&&!G.arrest&&dpl<1.05){startArrest(cop,'Preso! L\'agente ti ammanetta.');continue;}
+  if(st==='pull'&&!foot&&!G.arrest&&d<1.3){
+   var two=pc.two;G.toggleCar();pl.x+=0;startArrest(cop,two?'L\'agente ti tira giù dal mezzo: sei in arresto!':'L\'agente ti tira fuori dall\'auto: sei in arresto!');}
+ }}
+// ---------- auto della polizia all'inseguimento ----------
+G.policeChase=function(c,dt){
+ var foot=pl.mode!=='car',pc=pl.car,nx,nz;
+ if(c.bump>0)c.bump-=dt;
+ if(c.crewOut){ // ferma con lo sportello aperto mentre l'agente è fuori
+  if(!c.cop||G.cops.indexOf(c.cop)<0){c.crewOut=false;c.cop=null;}
+  c.sp*=Math.max(0,1-5*dt);nx=c.x+Math.sin(c.a)*c.sp*dt;nz=c.z+Math.cos(c.a)*c.sp*dt;if(!G.carHit(c,nx,nz,c.a)){c.x=nx;c.z=nz;}return;}
+ var dx=pl.x-c.x,dz=pl.z-c.z,d=Math.hypot(dx,dz),tx=pl.x,tz=pl.z,vmax=17,block=false,want;
+ if(foot||!pc){
+  // si avvicina e si ferma qualche metro prima, poi fa scendere l'agente
+  vmax=d<16?Math.max(0,(d-5)*1.3):17;
+  if(d<13&&!G.arrest&&pl.wanted>0&&deploy(c,'chase'))G.msg('Un agente scende dalla volante e ti insegue! Corri!',2.5);
+ }else{
+  var fx=Math.sin(pc.a),fz=Math.cos(pc.a),psp=pc.sp,ahead=-(dx*fx+dz*fz);
+  if(ahead>4&&psp>4&&d<35){ // è davanti a te: taglia la strada e si mette di traverso
+   block=true;tx=pl.x+fx*Math.min(d*0.6,9);tz=pl.z+fz*Math.min(d*0.6,9);vmax=Math.min(12,d*0.45);
+  }else{ // è dietro o di lato: punta dove sarai tra poco e ti sperona
+   var lead=G.clamp(d/22,0,1.1);tx=pl.x+fx*psp*lead;tz=pl.z+fz*psp*lead;vmax=d<12?Math.max(Math.abs(psp)+7,13):19;}
+ }
+ want=Math.atan2(tx-c.x,tz-c.z);
+ if(block&&d<12){var across=pc.a+Math.PI/2;if(Math.abs(G.wrap(across-c.a))>Math.PI/2)across+=Math.PI;want=across;}
+ var da=G.wrap(want-c.a);c.a+=G.clamp(da,-2.8*dt,2.8*dt);
+ vmax*=(1-Math.min(.5,Math.abs(da)*.6));
+ c.sp+=G.clamp(vmax-c.sp,-14*dt,8*dt);
+ nx=c.x+Math.sin(c.a)*c.sp*dt;nz=c.z+Math.cos(c.a)*c.sp*dt;
+ // muri e pali: la volante scivola lungo l'ostacolo invece di piantarsi (05_contatti.js)
+ c.x=nx;c.z=nz;if(G.carSlide(c,dt)&&Math.abs(c.sp)<2)c.stuck+=dt;else if(Math.abs(c.sp)>2||(foot&&d<16))c.stuck=Math.max(0,c.stuck-dt);
+ if(c.stuck>2.5){c.stuck=0;G.spawnPolice(true,true);G.removeCar(c);return;}
+ // speronamento
+ if(!foot&&pc&&d<3.7&&!(c.bump>0)&&!G.arrest){
+  var force=G.clamp((Math.abs(c.sp)+Math.abs(pc.sp)*0.3)/16,0.25,1);c.bump=0.9;
+  if(pc.two){if(Math.abs(c.sp)>4||Math.abs(pc.sp)>5){G.toggleCar();G.hurt(12);pl.vx=pl.vz=0;G.msg('Speronato! Sei caduto a terra',2.5);}c.sp*=.3;return;}
+  var side=Math.sin(c.a)*dz-Math.cos(c.a)*dx>0?1:-1;
+  pc.sp*=1-0.55*force;
+  var px=Math.sin(c.a)*0.9*force,pz=Math.cos(c.a)*0.9*force;
+  if(!G.carHit(pc,pc.x+px,pc.z+pz,pc.a)){pc.x+=px;pc.z+=pz;}
+  var na=pc.a+side*0.4*force;if(!G.carHit(pc,pc.x,pc.z,na))pc.a=na;
+  G.hurt(2+5*force);c.sp*=.35;
+  if(force>0.45)G.msg('Speronato dalla polizia!',1.6);
+  if(G.scarePeds)G.scarePeds(c.x,c.z,12);}
+};
+// ---------- giocatore: arresto, auto bloccata ----------
+var baseUpdatePlayer=G.updatePlayer;
+G.updatePlayer=function(dt){
+ var I=G.in;
+ if(G.arrest){I.fwd=0;I.right=0;I.run=false;I.brake=false;pl.vx=pl.vz=0;}
+ baseUpdatePlayer(dt);
+ if(G.arrest){
+  var a=G.arrest,m=pl.model;a.t-=dt;
+  // mani dietro la schiena
+  if(m&&pl.mode==='foot'){m.armL.rotation.x=0.55;m.armR.rotation.x=0.55;m.armL.rotation.z=0.35;m.armR.rotation.z=-0.35;m.legL.rotation.x=0;m.legR.rotation.x=0;}
+  if(a.t<=0){if(m){m.armL.rotation.z=0;m.armR.rotation.z=0;}G.arrest=null;pl.down=0;G.die('arrest');}
+  return;}
+ // auto bloccata dalla polizia: dopo un attimo l'agente scende
+ if(pl.mode==='car'&&pl.wanted>0){
+  var pc=pl.car,near=null,nd=8;
+  for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(!c.police||!c.chase||c.crewOut||c.dead)continue;var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<nd){nd=d;near=c;}}
+  var pulling=G.cops.some(function(k){return k.st==='pull';});
+  if(near&&Math.abs(pc.sp)<2.5&&!pulling){pinT+=dt;
+   if(pinT>1.1){pinT=0;if(deploy(near,'pull'))G.msg('Sei bloccato! L\'agente scende per arrestarti: riparti subito!',3);}}
+  else pinT=Math.max(0,pinT-dt*2);
+ }else pinT=0;
+ // finché la polizia ti sta addosso, le stelle non scendono
+ if(pl.wanted>0){var close=false;
+  for(var j=0;j<G.cops.length&&!close;j++)if(!G.cops[j].down&&Math.hypot(G.cops[j].x-pl.x,G.cops[j].z-pl.z)<18)close=true;
+  for(j=0;j<G.cars.length&&!close;j++){var q=G.cars[j];if(q.police&&q.chase&&Math.hypot(q.x-pl.x,q.z-pl.z)<15)close=true;}
+  if(close)pl.lastCrime=Math.max(pl.lastCrime,G.t-20);}
+};
+var baseUpdatePeds=G.updatePeds;
+G.updatePeds=function(dt){baseUpdatePeds(dt);
+ for(var i=0;i<G.cops.length;i++){var k=G.cops[i];if(k.down>0)k.wasDown=true;}
+ updateCops(dt);};
+// durante l'arresto non si può salire in auto né usare negozi
+var baseUseE=G.useE;G.useE=function(){if(G.arrest)return;return baseUseE.apply(this,arguments);};
+// ---------- vite ----------
+var baseDie=G.die;
+G.die=function(why){
+ clearCops();G.arrest=null;pl.down=0;pinT=0;
+ if(pl.model){pl.model.armL.rotation.z=0;pl.model.armR.rotation.z=0;}
+ var m0=pl.money;pl.lives=(pl.lives||MAXL)-1;var over=pl.lives<=0;
+ baseDie();var loss=Math.max(0,m0-pl.money),txt;
+ if(over){pl.lives=MAXL;
+  txt=(G.restartLevel&&G.restartLevel())?'Hai perso tutte le vite: il livello ricomincia da capo.':'Hai perso tutte le vite! Ricominci con '+MAXL+' vite.';}
+ else txt=(why==='arrest'?'Arrestato!':'Sei finito a terra!')+' Perdi una vita (ne restano '+pl.lives+') e $'+loss+'. Si riparte dal bar.';
+ G.msg(txt,5);};
+var baseReset=G.resetProgress;G.resetProgress=function(){clearCops();G.arrest=null;pl.down=0;pl.lives=MAXL;return baseReset.apply(this,arguments);};
+var baseSave=G.extraSave;G.extraSave=function(o){if(baseSave)baseSave(o);o.lives=pl.lives;};
+var baseLoad=G.extraLoad;G.extraLoad=function(s){if(baseLoad)baseLoad(s);pl.lives=s.lives>0?Math.min(MAXL,s.lives):MAXL;};
+// ---------- interfaccia: cuori e agenti sulla minimappa ----------
+var hud=$('hud'),lv=document.createElement('div');lv.id='lives';
+lv.style.cssText='font-size:20px;letter-spacing:2px;color:#ff4d5e;line-height:1.1';hud.insertBefore(lv,$('stars'));
+var shown=-1,baseHUD=G.updateHUD;
+G.updateHUD=function(dt){baseHUD(dt);if(pl.lives!==shown){shown=pl.lives;var s='';for(var i=0;i<MAXL;i++)s+=i<pl.lives?'\u2665':'\u2661';lv.textContent=s;lv.title='Vite';}};
+var baseMini=G.drawMiniExtra;
+G.drawMiniExtra=function(mx,S,p){if(baseMini)baseMini(mx,S,p);
+ for(var i=0;i<G.cops.length;i++){var k=G.cops[i];if(k.dead)continue;mx.fillStyle=Math.floor(G.t*4)%2?'#ff4040':'#4aa3ff';mx.beginPath();mx.arc(k.x,k.z,2.2/S*1.2,0,6.283);mx.fill();}};
+})();
