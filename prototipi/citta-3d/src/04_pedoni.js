@@ -32,6 +32,14 @@ G.pedPunched=function(p){
  p.down=4;
  if(p.fight>0)fineRissa(p);};
 
+// solo i passanti vicini che vedono la scena (guardano da quella parte, senza muri in mezzo) si allontanano
+G.scareSeen=function(x,z,r,except){
+ for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p===except||p.down>0||p.fight>0||p.static)continue;
+  var dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>r)continue;
+  if(d>2.5&&Math.abs(G.wrap(Math.atan2(dx,dz)-p.a))>1.9)continue; // di spalle: non vede
+  var ok=true;for(var t=.5;t<d;t+=.5){if(G.hitStatic(p.x+dx/d*t,p.z+dz/d*t,.05)){ok=false;break;}}
+  if(ok&&p.scare<6)p.scare=6;}};
+
 // chiamata da updatePeds per ogni pedone in piedi: true = l'ho gestito io in questo fotogramma
 G.pedMood=function(p,dt){
  var pl=G.pl,dx,dz,d;

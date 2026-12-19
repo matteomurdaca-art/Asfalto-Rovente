@@ -34,7 +34,7 @@ G.punch=function(){
  var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
  for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
   if(d<2.4&&(dx*fx+dz*fz)/(d||1)>0.2){if(G.pedPunched)G.pedPunched(p);else p.down=4;hit=true;}}
- if(hit){G.crime(1,'Aggressione! La polizia è stata avvisata');G.scarePeds(pl.x,pl.z,18);}};
+ if(hit){G.crime(1,'Aggressione! La polizia è stata avvisata');if(G.scareSeen)G.scareSeen(pl.x,pl.z,8);else G.scarePeds(pl.x,pl.z,18);}};
 var VP={car:{acc:14,top:24,steer:1.9,hurt:1,thr:7},moto:{acc:19,top:34,steer:2.7,hurt:1.7,thr:5},bici:{acc:6,top:9,steer:2.6,hurt:1.4,thr:4},
  monopattino:{acc:9,top:10.5,steer:2.4,hurt:1.5,thr:4},skate:{acc:4,top:7.5,steer:2.1,hurt:1.3,thr:3.5}};
 function updateCarDrive(dt){
