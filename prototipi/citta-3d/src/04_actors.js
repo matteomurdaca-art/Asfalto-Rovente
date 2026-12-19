@@ -158,12 +158,15 @@ G.makeBoardMesh=function(kind,color){
  }
  g.add(r.g);out.rider=r.g;out.riderP=r;
  out.g=g;out.L=sk?0.9:1.2;out.W=sk?0.4:0.5;return out;};
+// pezzi in comune con i modelli d'auto arrotondati
+G.carKit={addBeam:addBeam,blob:blob,wheel:wheel,addB:addB,litMat:litMat,carMat:carMat,dk:dk,CHROME:CHROME,GLASS:GLASS,TIRE:TIRE};
 G.LIGHT={bici:1,monopattino:1,skate:1}; // mezzi leggeri: niente reato se urti un pedone
 G.makeCarMesh=function(kind,color){
  if(kind==='moto'||kind==='bici')return G.makeBikeMesh(kind,color);
  if(kind==='monopattino'||kind==='skate')return G.makeBoardMesh(kind,color);
+ // berline, station wagon, SUV e decappottabili (anche taxi e polizia): forme arrotondate in 04_auto_modelli.js
+ if(kind!=='van'&&kind!=='blindato')return G.makeRoundCar(kind,color);
  var b=new G.Batch(),lt=new G.Batch(),L=4.3,W=1.9,g=new THREE.Group(),out={},wz=1.4,wr=0.38;
- if(kind==='police')color=0x15161a;
  var body=kind==='blindato'?0x5d6266:color,dkb=dk(body,.5);
  if(kind==='blindato'||kind==='van'){
   var arm=kind==='blindato';L=arm?5.4:5.0;W=arm?2.2:2.0;wz=L*0.3;wr=arm?0.45:0.4;
@@ -185,37 +188,9 @@ G.makeCarMesh=function(kind,color){
    b.box(W/2+0.008,0.95,-0.6,0.01,0.12,L-1.6,dk(body,.7));b.box(-W/2-0.008,0.95,-0.6,0.01,0.12,L-1.6,dk(body,.7));}
   lt.box(-0.7,0.62,L/2+0.02,0.3,0.2,0.04,0xfff4cc);lt.box(0.7,0.62,L/2+0.02,0.3,0.2,0.04,0xfff4cc);
   lt.box(-0.85,0.5,-L/2-0.02,0.2,0.3,0.04,0xff1a1a);lt.box(0.85,0.5,-L/2-0.02,0.2,0.3,0.04,0xff1a1a);
- }else{
-  // berlina dalle forme d'epoca
-  b.box(0,0.12,0,W-0.3,0.22,L-0.9,0x0b0b0b);
-  b.box(0,0.3,0,W,0.44,L-0.3,body);b.box(0,0.34,L/2-0.2,W-0.08,0.36,0.4,body);b.box(0,0.34,-L/2+0.2,W-0.08,0.36,0.4,body);
-  b.taper(0,0.74,1.35,W-0.04,1.5,W-0.3,1.3,0.05,body);b.taper(0,0.74,-1.62,W-0.04,0.95,W-0.3,0.8,0.05,body);
-  b.taper(0,0.74,-0.28,W-0.14,2.4,W-0.4,1.45,0.6,GLASS,-0.08);
-  b.taper(0,1.34,-0.36,W-0.38,1.5,W-0.52,1.28,0.08,body);
-  [-1,1].forEach(function(s){
-   var xo=s*(W/2-0.08),xi=s*(W/2-0.21);
-   b.beam([xo,0.76,0.9],[xi,1.36,0.36],0.08,body);b.beam([xo,0.76,-1.48],[xi,1.36,-1.0],0.1,body);b.beam([xo,0.76,-0.3],[xi,1.36,-0.3],0.08,body);
-   b.box(s*(W/2+0.01),0.7,0,0.02,0.035,L-0.5,CHROME);
-   b.box(s*(W/2+0.006),0.34,0.32,0.01,0.38,0.022,dkb);b.box(s*(W/2+0.006),0.34,-0.9,0.01,0.38,0.022,dkb);
-   b.box(s*(W/2+0.015),0.6,0.12,0.02,0.04,0.14,CHROME);b.box(s*(W/2+0.015),0.6,-1.08,0.02,0.04,0.14,CHROME);
-   b.box(s*(W/2+0.09),0.82,0.95,0.12,0.09,0.06,body);
-   b.box(s*(W/2+0.005),0.12,wz,0.012,0.6,1.0,0x080808);b.box(s*(W/2+0.005),0.12,-wz,0.012,0.6,1.0,0x080808);
-   wheel(b,s*(W/2-0.12),wr,wz,wr,0.26,s);wheel(b,s*(W/2-0.12),wr,-wz,wr,0.26,s);
-   b.box(s*0.68,0.36,L/2-0.04,0.38,0.28,0.04,CHROME);lt.box(s*0.68,0.38,L/2-0.02,0.3,0.2,0.04,0xfff4cc);
-   lt.box(s*0.72,0.46,-L/2+0.02,0.34,0.14,0.04,0xff1a1a);});
-  b.box(0,0.3,L/2-0.0,W*0.42,0.28,0.04,CHROME);for(var sl=-2;sl<=2;sl++)b.box(sl*0.14,0.33,L/2+0.02,0.03,0.22,0.02,0x111);
-  b.box(0,0.18,L/2+0.02,W+0.08,0.14,0.16,CHROME);b.box(0,0.18,-L/2-0.02,W+0.08,0.14,0.16,CHROME);
-  b.box(0,0.22,L/2+0.105,0.42,0.11,0.01,0xd8d4c0);b.box(0,0.22,-L/2-0.105,0.42,0.11,0.01,0xd8d4c0);
-  if(kind==='taxi'){b.box(0,1.42,-0.36,0.74,0.04,0.3,0x111);lt.box(0,1.46,-0.36,0.66,0.2,0.26,0xffd23b);
-   for(var t=-9;t<=9;t+=2){b.box(W/2+0.012,0.5,t*0.18,0.012,0.08,0.18,0x111);b.box(-W/2-0.012,0.5,t*0.18,0.012,0.08,0.18,0x111);}}
-  if(kind==='police'){b.box(W/2+0.008,0.32,-0.3,0.012,0.4,1.95,0xe8e8e8);b.box(-W/2-0.008,0.32,-0.3,0.012,0.4,1.95,0xe8e8e8);
-   b.box(0,0.15,L/2+0.2,W*0.6,0.5,0.06,0x111);b.box(-0.45,0.15,L/2+0.1,0.06,0.5,0.2,0x111);b.box(0.45,0.15,L/2+0.1,0.06,0.5,0.2,0x111);
-   b.box(0,1.42,-0.36,1.3,0.06,0.35,0x1a1a1a);b.box(0,0.5,0,0.01,0.01,0.01,0x000);}
  }
  addB(g,b);out.lights=addB(g,lt,litMat());
  blob(g,W+0.6,L+0.6);addBeam(g,out,5,11,L/2);
- if(kind==='police'){out.lL=new THREE.Mesh(unit,new THREE.MeshBasicMaterial({color:0x440000}));out.lR=new THREE.Mesh(unit,new THREE.MeshBasicMaterial({color:0x000044}));
-  [out.lL,out.lR].forEach(function(m,i){m.scale.set(0.55,0.16,0.3);m.position.set(i?0.32:-0.32,1.56,-0.36);g.add(m);});}
  out.g=g;out.L=L;out.W=W;return out;};
 G.cars=[];
 function carObj(kind,color){
