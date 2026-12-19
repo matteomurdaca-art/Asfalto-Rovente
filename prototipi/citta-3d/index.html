@@ -128,7 +128,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="ctl"><div id="ctlState"></div></div>
 <div id="menu"><h1 id="mTitle" style="margin:0">Asfalto Rovente</h1><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 19/12 20:07</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 19/12 19:17</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -720,7 +720,7 @@ G.updatePeds=function(dt){
   if(p.static){var q2=Math.hypot(p.x-pl.x,p.z-pl.z);g.visible=q2<130;if(g.visible){g.position.set(p.x,0,p.z);g.rotation.y=p.a;G.animPerson(p.p,0,dt,0);}continue;}
   if(G.pedMood&&G.pedMood(p,dt))continue; // carattere: rissa, fuga a vuoto, ritorno sul marciapiede
   if(p.scare>0)p.scare-=dt;
-  var spd=p.scare>0?(p.tipo==='spaventato'?7:5.5):p.sp;p.t+=spd*dt/p.len;
+  var spd=p.scare>0?(p.panic>0?7:5.5):p.sp;p.t+=spd*dt/p.len;
   if(p.t>=1){p.prev=p.cur;p.cur=p.nxt;p.nxt=chooseNext(p);setSeg(p);p.t-=1;}
   p.x=p.ax+(p.bx-p.ax)*p.t-p.dz*p.off;p.z=p.az+(p.bz-p.az)*p.t+p.dx*p.off;
   var want=Math.atan2(p.dx,p.dz);p.a+=G.wrap(want-p.a)*Math.min(1,dt*10);
@@ -1122,7 +1122,9 @@ G.pedPunched=function(p){
  if(p.tipo==='reattivo'&&!(p.hits>=1)&&!p.static){
   p.hits=1;p.fight=14;p.stun=.45;p.atk=.8;icona(p,true);
   G.msg('Questo passante non ci sta: reagisce!',2);return;}
- p.down=p.tipo==='spaventato'?3:4;
+ if(p.tipo==='spaventato'&&!p.static&&!(p.fight>0)){ // non cade: si spaventa e scappa a mani alzate
+  p.panic=8;p.scare=8;G.msg('Il passante scappa terrorizzato!',1.5);return;}
+ p.down=4;
  if(p.fight>0)fineRissa(p);};
 
 // chiamata da updatePeds per ogni pedone in piedi: true = l'ho gestito io in questo fotogramma
@@ -1149,16 +1151,13 @@ G.pedMood=function(p,dt){
   p.a+=G.wrap(Math.atan2(dx,dz)-p.a)*Math.min(1,dt*8);
   var nx=p.x+dx/d*1.8*dt,nz=p.z+dz/d*1.8*dt;p.x=nx;p.z=nz;
   mostra(p,1.8,dt);p.p.armL.rotation.z=p.p.armR.rotation.z=0;return true;}
- if(p.tipo==='spaventato'&&p.scare<=0&&pl.mode==='foot'&&!(pl.down>0)){
-  d=Math.hypot(pl.x-p.x,pl.z-p.z);
-  var arma=pl.weapon&&pl.weapon!=='pugni';
-  if(d<4||(arma&&d<12)||(pl.wanted>0&&d<9)){p.scare=7;}}   // ti vede arrivare e scappa
+ if(p.panic>0){p.panic-=dt;if(p.scare<1)p.scare=1;}
  return false;};
 
-// posa dopo l'animazione di camminata: gli spaventati in fuga alzano le mani
+// posa dopo l'animazione di camminata: lo spaventato colpito scappa a mani alzate
 G.pedPose=function(p){
  var m=p.p;
- if(p.tipo==='spaventato'&&p.scare>0){var w=Math.sin(G.t*14+p.off*9)*.25;
+ if(p.panic>0){var w=Math.sin(G.t*14+p.off*9)*.25;
   m.armL.rotation.x=-2.75+w;m.armR.rotation.x=-2.75-w;m.armL.rotation.z=-.35;m.armR.rotation.z=.35;}
  else if(m.armL.rotation.z!==0){m.armL.rotation.z=m.armR.rotation.z=0;}};
 })();

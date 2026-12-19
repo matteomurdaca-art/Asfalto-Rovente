@@ -79,7 +79,7 @@ G.updatePeds=function(dt){
   if(p.static){var q2=Math.hypot(p.x-pl.x,p.z-pl.z);g.visible=q2<130;if(g.visible){g.position.set(p.x,0,p.z);g.rotation.y=p.a;G.animPerson(p.p,0,dt,0);}continue;}
   if(G.pedMood&&G.pedMood(p,dt))continue; // carattere: rissa, fuga a vuoto, ritorno sul marciapiede
   if(p.scare>0)p.scare-=dt;
-  var spd=p.scare>0?(p.tipo==='spaventato'?7:5.5):p.sp;p.t+=spd*dt/p.len;
+  var spd=p.scare>0?(p.panic>0?7:5.5):p.sp;p.t+=spd*dt/p.len;
   if(p.t>=1){p.prev=p.cur;p.cur=p.nxt;p.nxt=chooseNext(p);setSeg(p);p.t-=1;}
   p.x=p.ax+(p.bx-p.ax)*p.t-p.dz*p.off;p.z=p.az+(p.bz-p.az)*p.t+p.dx*p.off;
   var want=Math.atan2(p.dx,p.dz);p.a+=G.wrap(want-p.a)*Math.min(1,dt*10);

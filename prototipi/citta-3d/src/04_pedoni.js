@@ -27,7 +27,9 @@ G.pedPunched=function(p){
  if(p.tipo==='reattivo'&&!(p.hits>=1)&&!p.static){
   p.hits=1;p.fight=14;p.stun=.45;p.atk=.8;icona(p,true);
   G.msg('Questo passante non ci sta: reagisce!',2);return;}
- p.down=p.tipo==='spaventato'?3:4;
+ if(p.tipo==='spaventato'&&!p.static&&!(p.fight>0)){ // non cade: si spaventa e scappa a mani alzate
+  p.panic=8;p.scare=8;G.msg('Il passante scappa terrorizzato!',1.5);return;}
+ p.down=4;
  if(p.fight>0)fineRissa(p);};
 
 // chiamata da updatePeds per ogni pedone in piedi: true = l'ho gestito io in questo fotogramma
@@ -54,16 +56,13 @@ G.pedMood=function(p,dt){
   p.a+=G.wrap(Math.atan2(dx,dz)-p.a)*Math.min(1,dt*8);
   var nx=p.x+dx/d*1.8*dt,nz=p.z+dz/d*1.8*dt;p.x=nx;p.z=nz;
   mostra(p,1.8,dt);p.p.armL.rotation.z=p.p.armR.rotation.z=0;return true;}
- if(p.tipo==='spaventato'&&p.scare<=0&&pl.mode==='foot'&&!(pl.down>0)){
-  d=Math.hypot(pl.x-p.x,pl.z-p.z);
-  var arma=pl.weapon&&pl.weapon!=='pugni';
-  if(d<4||(arma&&d<12)||(pl.wanted>0&&d<9)){p.scare=7;}}   // ti vede arrivare e scappa
+ if(p.panic>0){p.panic-=dt;if(p.scare<1)p.scare=1;}
  return false;};
 
-// posa dopo l'animazione di camminata: gli spaventati in fuga alzano le mani
+// posa dopo l'animazione di camminata: lo spaventato colpito scappa a mani alzate
 G.pedPose=function(p){
  var m=p.p;
- if(p.tipo==='spaventato'&&p.scare>0){var w=Math.sin(G.t*14+p.off*9)*.25;
+ if(p.panic>0){var w=Math.sin(G.t*14+p.off*9)*.25;
   m.armL.rotation.x=-2.75+w;m.armR.rotation.x=-2.75-w;m.armL.rotation.z=-.35;m.armR.rotation.z=.35;}
  else if(m.armL.rotation.z!==0){m.armL.rotation.z=m.armR.rotation.z=0;}};
 })();
