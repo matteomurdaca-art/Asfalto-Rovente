@@ -161,6 +161,8 @@ function fail(why){
  if(!S.active)return;G.msg(why,3.5);var ch=CH[S.idx];cleanup();
  // riparte dal passo indicato (il briefing non si ripete; i market già rapinati restano tali)
  S.step=(ch.retry||0)-1;advance();}
+// finite le vite: il livello in corso ricomincia dal briefing
+G.restartLevel=function(){if(!S.active)return false;var i=S.idx;cleanup();S.active=false;S.cur=null;startChapter(i);return true;};
 G.onDie=function(){if(S.active)fail('Missione fallita: riprova il capitolo');};
 G.storyTalk=function(p){
  if(S.done){G.say('Don Aurelio','Sei dei nostri, ormai. Goditi la città.');return;}
