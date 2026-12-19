@@ -49,14 +49,18 @@ G.loadSave=function(){try{var s=localStorage.getItem(SK);return s?JSON.parse(s):
 // menu
 G.showMenu=function(mode,extra){
  var m=$('menu');m.style.display='flex';var save=G.loadSave();
- $('mTitle').textContent=mode==='pause'?'Pausa':mode==='dead'?'Arrestato!':'Asfalto Rovente';
+ var isMain=mode==='main';m.className=isMain?'main':'';
+ $('mKick').style.display=$('mRoad').style.display=isMain?'block':'none';
+ if(isMain){$('mTitle').className='big';$('mTitle').innerHTML='<span>Asfalto</span><span class="b2">Rovente</span>';}
+ else{$('mTitle').className='';$('mTitle').textContent=mode==='pause'?'Pausa':'Arrestato!';}
  $('mSub').textContent=mode==='dead'?'La polizia ti ha fermato. Hai perso $'+extra+'.':mode==='pause'?'Il gioco è fermo.':'Gioco per adulti, violenza stilizzata. Nomi e grafiche originali.';
  $('bResume').style.display=mode==='pause'?'block':'none';
  $('bCont').style.display=(mode==='main'&&save)?'block':'none';
  $('bNew').style.display=(mode==='main'||mode==='dead')?'block':'none';
  $('bNew').textContent=mode==='dead'?'Riprova':'Nuova partita';
  $('bExit').style.display=mode==='pause'?'block':'none';
- $('mHelp').style.display=mode==='pause'?'none':'block';};
+ $('mHelp').style.display='none';$('bHelp').style.display=mode==='pause'?'none':'block';};
+$('bHelp').onclick=function(){var h=$('mHelp');h.style.display=h.style.display==='block'?'none':'block';};
 G.hideMenu=function(){$('menu').style.display='none';};
 G.togglePause=function(){if(!G.running)return;G.paused=!G.paused;if(G.paused)G.showMenu('pause');else G.hideMenu();};
 G.exitToMenu=function(){if(G.running)G.save();G.running=false;G.paused=false;G.showMenu('main');};
