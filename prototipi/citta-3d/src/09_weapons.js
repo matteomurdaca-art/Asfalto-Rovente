@@ -38,7 +38,8 @@ function ray(ox,oz,ang,range,dmg){
    else{var s=Math.sin(o.a),co=Math.cos(o.a);for(var q=-1;q<=1;q+=2)if(Math.hypot(o.x+s*o.off*q-x,o.z+co*o.off*q-z)<t.r)return{d:d,x:x,z:z,car:o};}}}
  return{d:range,x:ox+dx*range,z:oz+dz*range};}
 function killPed(p){p.down=45;p.dead=true;G.crime(2,'Hai colpito un passante!');G.scarePeds(p.x,p.z,35);if(G.onPedDown)G.onPedDown(p);}
-function shoot(w){
+var shotN=0;
+function shoot(w){shotN++;
  var c=CFG[w];if(pl.ammo[w]<=0){G.msg('Senza munizioni! Compra altre cartucce all\'armeria',2);return;}
  pl.ammo[w]--;pl.atkT=c.cd;pl.punchT=0;
  var cam=G.cam,ang=cam.yaw,best=null,ba=c.cone,i;
@@ -50,7 +51,9 @@ function shoot(w){
  for(var r=0;r<c.rays;r++){
   var an=ang+(Math.random()-.5)*2*c.spread,h=ray(pl.x,pl.z,an,c.range,c.dmg);
   tracer(mx,1.4,mz,h.x,1.2,h.z);
-  if(h.ped)killPed(h.ped);else if(h.car){hurtCar(h.car,c.dmg);G.sfx('hit');}}}
+  // la polizia ha regole sue (12_polizia.js): agenti feriti rallentano, volanti colpite si guastano
+  if(h.ped){if(!(G.shotCop&&G.shotCop(h.ped,shotN)))killPed(h.ped);}
+  else if(h.car){if(!(G.shotPoliceCar&&G.shotPoliceCar(h.car,shotN,h)))hurtCar(h.car,c.dmg);G.sfx('hit');}}}
 function melee(){
  pl.punchT=0.3;pl.atkT=0.5;var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
  for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
