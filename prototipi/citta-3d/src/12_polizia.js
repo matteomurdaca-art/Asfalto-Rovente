@@ -66,7 +66,7 @@ function removeCop(cop){
 function clearCops(){while(G.cops.length)removeCop(G.cops[0]);
  for(var i=0;i<G.cars.length;i++){G.cars[i].crewOut=false;G.cars[i].cop=null;}}
 G.clearCops=clearCops;
-function carAlive(c){return c&&!c.dead&&G.cars.indexOf(c)>=0;}
+function carAlive(c){return c&&!c.dead&&!c.wreck&&G.cars.indexOf(c)>=0;}
 // muove l'agente verso (tx,tz) scivolando lungo muri e marciapiedi
 function walk(cop,tx,tz,spd,dt){
  var dx=tx-cop.x,dz=tz-cop.z,d=Math.hypot(dx,dz);
@@ -91,6 +91,9 @@ function updateCops(dt){
   var dpl=Math.hypot(pl.x-cop.x,pl.z-cop.z);
   if(cop.dead){cop.deadT=(cop.deadT||0)+dt;if(cop.deadT>10||dpl>120)removeCop(cop);continue;}
   if(cop.down>0)continue; // a terra: lo anima updatePeds
+  if(cop.out){cop.outT+=dt;var m=cop.p;g.position.set(cop.x,-0.32,cop.z);g.rotation.y=cop.a;g.visible=dpl<130;
+   m.legL.rotation.x=-1.5;m.legR.rotation.x=0.2;m.armL.rotation.x=-0.6;m.armR.rotation.x=-0.9;
+   if(cop.outT>40||dpl>140)removeCop(cop);continue;}
   if(cop.wasDown){cop.wasDown=false;}
   // decide cosa fare
   var st=cop.st;
@@ -130,6 +133,30 @@ function updateCops(dt){
   if(st==='pull'&&!foot&&!G.arrest&&d<1.3){
    var two=pc.two;G.toggleCar();pl.x+=0;startArrest(cop,two?'L\'agente ti tira giù dal mezzo: sei in arresto!':'L\'agente ti tira fuori dall\'auto: sei in arresto!');}
  }}
+// ---------- spari contro la polizia ----------
+// agente colpito: rallenta e barcolla; al 3° colpo smette di inseguirti e resta a terra in ginocchio
+G.shotCop=function(p,shot){
+ if(!p.cop)return false;if(p.out)return true;
+ if(p.lastShot===shot)return true;p.lastShot=shot; // un colpo di fucile conta una volta sola
+ p.hits=(p.hits||0)+1;G.crime(2,'');if(G.sfx)G.sfx('hit');
+ if(p.hits>=3){p.out=true;p.st='out';p.outT=0;
+  if(p.car&&p.car.cop===p){var c=p.car;c.cop=null;c.crewOut=false;c.chase=false;c.ai=false;c.parked=true;c.sp=0;} // volante abbandonata
+  G.msg('Agente ferito: si ferma e smette di inseguirti',2.5);}
+ else{p.run*=0.72;p.wind=Math.min(p.wind,2);p.grabT=0.9;G.msg('Agente colpito ('+p.hits+'/3): rallenta',1.8);}
+ return true;};
+// volante colpita: si ammacca, dal 4° colpo fuma e va piano, al 5° si guasta e resta ferma
+G.shotPoliceCar=function(c,shot,h){
+ if(!c.police)return false;if(c.wreck)return true;
+ if(c.lastShot===shot)return true;c.lastShot=shot;
+ c.shotHits=(c.shotHits||0)+1;G.crime(2,'Hai sparato alla polizia!');
+ var lv=[0,1,1,2,3,4][Math.min(5,c.shotHits)];
+ try{if(G.dentCar&&h){var dx=h.x-c.x,dz=h.z-c.z,l=Math.hypot(dx,dz)||1;G.dentCar(c,dx/l,dz/l,(G.DAMAGE&&G.DAMAGE.TH||4)*1.1);}}catch(e){}
+ c.dmg=Math.max(c.dmg||0,lv);
+ if(c.shotHits>=5){c.wreck=true;c.wreckT=G.t;c.chase=false;c.ai=false;c.sp*=0.3;
+  // l'agente a bordo scende e resta lì vicino, senza più inseguirti
+  G.msg('Volante colpita 5 volte: motore guasto, esce fumo!',2.5);}
+ else G.msg('Volante colpita ('+c.shotHits+'/5)',1.4);
+ return true;};
 // ---------- auto della polizia all'inseguimento ----------
 G.policeChase=function(c,dt){
  var foot=pl.mode!=='car',pc=pl.car,nx,nz;
@@ -137,7 +164,7 @@ G.policeChase=function(c,dt){
  if(c.crewOut){ // ferma con lo sportello aperto mentre l'agente è fuori
   if(!c.cop||G.cops.indexOf(c.cop)<0){c.crewOut=false;c.cop=null;}
   c.sp*=Math.max(0,1-5*dt);nx=c.x+Math.sin(c.a)*c.sp*dt;nz=c.z+Math.cos(c.a)*c.sp*dt;if(!G.carHit(c,nx,nz,c.a)){c.x=nx;c.z=nz;}return;}
- var sk=skill(c),know=seenRecently(1.5);
+ var sk=skill(c)*((c.dmg||0)>=3?0.6:(c.dmg||0)>=1?0.9:1),know=seenRecently(1.5);
  if(c.reactT===undefined)c.reactT=c.react;
  // se non ti vede va dove sei stato visto l'ultima volta e poi gira lì intorno a cercarti
  if(!know){var kx=K.x,kz=K.z;
