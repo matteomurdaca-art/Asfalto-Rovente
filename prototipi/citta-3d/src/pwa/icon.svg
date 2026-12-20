@@ -2,6 +2,8 @@
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0f1f"/><stop offset=".55" stop-color="#7a1d1d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
 <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a42"/><stop offset="1" stop-color="#15151a"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0610" stop-opacity=".92"/><stop offset=".8" stop-color="#0b0610" stop-opacity=".75"/><stop offset="1" stop-color="#0b0610" stop-opacity="0"/></linearGradient>
+<linearGradient id="ttl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#e8341c"/></linearGradient>
 <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="512" height="512" fill="url(#sky)"/>
@@ -11,4 +13,8 @@
 <polygon points="215,290 297,290 512,512 0,512" fill="url(#road)"/>
 <g fill="#f2f2f2"><polygon points="253,296 259,296 261,318 251,318"/><polygon points="250,340 262,340 266,380 246,380"/><polygon points="244,410 268,410 276,478 236,478"/></g>
 <g><rect x="205" y="395" width="102" height="52" rx="10" fill="#e11d2e"/><rect x="223" y="378" width="66" height="30" rx="8" fill="#1d2230"/><rect x="212" y="440" width="22" height="12" rx="3" fill="#0a0a0a"/><rect x="278" y="440" width="22" height="12" rx="3" fill="#0a0a0a"/><rect x="212" y="404" width="16" height="8" fill="#ffd23b"/><rect x="284" y="404" width="16" height="8" fill="#ffd23b"/></g>
+<rect width="512" height="250" fill="url(#shade)"/>
+<g font-family="Montserrat,Poppins,DejaVu Sans,sans-serif" font-weight="900" text-anchor="middle" fill="url(#ttl)" stroke="#2a0604" stroke-width="5" paint-order="stroke" stroke-linejoin="round">
+<text x="256" y="124" font-size="74" letter-spacing="2">ASFALTO</text>
+<text x="256" y="198" font-size="68" letter-spacing="5">ROVENTE</text></g>
 </svg>
