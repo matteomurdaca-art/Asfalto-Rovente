@@ -61,7 +61,7 @@ G.updateCrocs=function(dt){
    var want=d>3?6.8:1.2;c.sp+=G.clamp(want-c.sp,-12*dt,6*dt);
    if(!step(c,c.sp,dt))c.sp*=0.5;moving=c.sp;
    if(d<2.7+c.sc*0.4&&G.t-c.lastBite>1.3){c.lastBite=G.t;c.biteT=0.35;
-    var dmg=prey===1?9:prey===2?16:12;G.hurt(dmg*(0.8+c.sc*0.3));
+    if(G.sfx)G.sfx('bite');var dmg=prey===1?9:prey===2?16:12;G.hurt(dmg*(0.8+c.sc*0.3));
     if(prey===1){pl.car.sp*=0.55;}
     if(biteMsgT<=0){biteMsgT=2.5;G.msg('Un coccodrillo ti ha morso!',1.8);}}}
   else{

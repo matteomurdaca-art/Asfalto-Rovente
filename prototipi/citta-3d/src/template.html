@@ -35,6 +35,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #menu .big span{display:block}
 #menu .big .b2{font-size:50px;letter-spacing:5px}
 #menu .road{width:230px;height:5px;margin:4px 0 8px;background:repeating-linear-gradient(90deg,#ffb347 0 22px,transparent 22px 34px);opacity:.85}
+#bSndM{min-width:0!important;font-size:14px!important;padding:6px 14px!important;background:transparent;border:1px solid #666;color:#ccc}
 #bHelp{min-width:0!important;font-size:14px!important;padding:6px 14px!important;background:transparent;border:1px solid #666;color:#ccc}
 #mHelp{font-size:13px;max-width:460px;line-height:1.5;opacity:.9}
 #errbox{position:fixed;left:8px;right:8px;bottom:8px;background:#fff;color:#000;padding:8px;font-size:14px;z-index:20;border-radius:6px;display:none}
@@ -128,14 +129,14 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
 <div id="mission"></div><div id="msg"></div>
 <canvas id="mini" width="160" height="160"></canvas>
-<div id="topbtn"><button id="bBack">&#9664; Indietro</button><button id="bPause">&#10074;&#10074; Pausa</button></div>
+<div id="topbtn"><button id="bSnd" title="Audio">&#128266;</button><button id="bBack">&#9664; Indietro</button><button id="bPause">&#10074;&#10074; Pausa</button></div>
 <div id="touchUI"><div id="stick"><div id="knob"></div></div></div>
 <div id="hint"></div>
 <div id="stickHome"><div class="kl" id="stickLbl">Muoviti</div></div>
 <div id="ctl"><div id="ctlState"></div></div>
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
-<button id="bHelp">Come si gioca</button>
+<button id="bHelp">Come si gioca</button><button id="bSndM">Audio</button>
 <div id="mVer" style="font-size:11px;opacity:.55">Versione __BUILD__</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
