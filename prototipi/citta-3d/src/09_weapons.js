@@ -31,10 +31,12 @@ function ray(ox,oz,ang,range,dmg){
  var dx=Math.sin(ang),dz=Math.cos(ang),i,d,x,z;
  var cand=[];for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;if(Math.hypot(p.x-ox,p.z-oz)<range+2)cand.push({k:'p',o:p,r:.5});}
  for(i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.driven||c.dead||Math.hypot(c.x-ox,c.z-oz)<2.5&&false)continue;if(Math.hypot(c.x-ox,c.z-oz)<range+4)cand.push({k:'c',o:c,r:c.rad+0.2});}
+ for(i=0;i<(G.crocs||[]).length;i++){var cr=G.crocs[i];if(cr.dead>0)continue;if(Math.hypot(cr.x-ox,cr.z-oz)<range+3)cand.push({k:'x',o:cr,r:1.1*cr.sc});}
  for(d=1.2;d<range;d+=0.5){x=ox+dx*d;z=oz+dz*d;
   if(G.hitStatic(x,z,0.04))return{d:d,x:x,z:z};
   for(i=0;i<cand.length;i++){var t=cand[i],o=t.o;
    if(t.k==='p'){if(Math.hypot(o.x-x,o.z-z)<t.r)return{d:d,x:x,z:z,ped:o};}
+   else if(t.k==='x'){if(Math.hypot(o.x-x,o.z-z)<t.r)return{d:d,x:x,z:z,croc:o};}
    else{var s=Math.sin(o.a),co=Math.cos(o.a);for(var q=-1;q<=1;q+=2)if(Math.hypot(o.x+s*o.off*q-x,o.z+co*o.off*q-z)<t.r)return{d:d,x:x,z:z,car:o};}}}
  return{d:range,x:ox+dx*range,z:oz+dz*range};}
 function killPed(p){p.down=45;p.dead=true;G.crime(2,'Hai colpito un passante!');G.scarePeds(p.x,p.z,35);if(G.onPedDown)G.onPedDown(p);}
@@ -45,6 +47,7 @@ function shoot(w){shotN++;
  var cam=G.cam,ang=cam.yaw,best=null,ba=c.cone,i;
  for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,dd=Math.hypot(dx,dz);if(dd>c.range||dd<1)continue;var a=Math.abs(G.wrap(Math.atan2(dx,dz)-ang));if(a<ba){ba=a;best=Math.atan2(dx,dz);}}
  for(i=0;i<G.cars.length;i++){var o=G.cars[i];if(o.driven||o.dead||!(o.police&&o.chase||o.kind==='blindato'))continue;var dx2=o.x-pl.x,dz2=o.z-pl.z,d2=Math.hypot(dx2,dz2);if(d2>c.range||d2<2)continue;var a2=Math.abs(G.wrap(Math.atan2(dx2,dz2)-ang));if(a2<ba){ba=a2;best=Math.atan2(dx2,dz2);}}
+ for(i=0;i<(G.crocs||[]).length;i++){var kc=G.crocs[i];if(kc.dead>0)continue;var cx3=kc.x-pl.x,cz3=kc.z-pl.z,cd=Math.hypot(cx3,cz3);if(cd>c.range||cd<1)continue;var ca=Math.abs(G.wrap(Math.atan2(cx3,cz3)-ang));if(ca<ba){ba=ca;best=Math.atan2(cx3,cz3);}}
  if(best!==null)ang=best;
  pl.a=ang;G.crime(1,'Spari in strada!');G.scarePeds(pl.x,pl.z,45);G.sfx(w==='fucile'?'boom':'shot');
  var mx=pl.x+Math.sin(ang)*0.7,mz=pl.z+Math.cos(ang)*0.7;
@@ -53,6 +56,7 @@ function shoot(w){shotN++;
   tracer(mx,1.4,mz,h.x,1.2,h.z);
   // la polizia ha regole sue (12_polizia.js): agenti feriti rallentano, volanti colpite si guastano
   if(h.ped){if(!(G.shotCop&&G.shotCop(h.ped,shotN)))killPed(h.ped);}
+  else if(h.croc){G.crocHit(h.croc,c.dmg);G.sfx('hit');}
   else if(h.car){if(!(G.shotPoliceCar&&G.shotPoliceCar(h.car,shotN,h)))hurtCar(h.car,c.dmg);G.sfx('hit');}}}
 function melee(){
  pl.punchT=0.3;pl.atkT=0.5;var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;

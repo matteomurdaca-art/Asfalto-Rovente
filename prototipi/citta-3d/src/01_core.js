@@ -1,6 +1,6 @@
 var G={running:false,paused:false,t:0,keys:{},touch:{x:0,y:0},in:{fwd:0,right:0,run:0,brake:0}};
 G.P=64;G.R=14;G.N=6;G.SPAN=G.P*G.N;G.HALF=G.SPAN/2;G.SW=3;G.LANE=3.5;G.HH=23.3;
-G.LIM=G.HALF+G.R/2+G.SW; G.MH=G.LIM+10;
+G.LIM=G.HALF+G.R/2+G.SW; G.MH=G.LIM+10; G.GATE=7.5; // G.GATE = mezza larghezza del cancello est nelle mura
 G.DX=[1,0,-1,0];G.DZ=[0,1,0,-1];G.DA=[Math.PI/2,0,-Math.PI/2,Math.PI];G.LO=[[0,1],[-1,0],[0,-1],[1,0]];
 G.mulberry=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 G.rng=G.mulberry(20261218);
@@ -16,8 +16,12 @@ G.col=function(h){return[((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255];};
 G.solids=[];G.circles=[];
 G.addSolid=function(cx,cz,w,d,h){G.solids.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,h:h});};
 G.addCircle=function(x,z,r){G.circles.push({x:x,z:z,r:r});};
+// bordo del mondo: restituisce lo spostamento [px,pz] che riporta il cerchio (x,z,r) nell'area ammessa, oppure null.
+// Qui c'è solo la città; 14_natura.js lo sostituisce con città + cancello + campagna, lago e mare.
+G.wmode=0; // 0 mezzi di terra, 1 barca, 2 persona a nuoto
+G.edgePush=function(x,z,r){var L=G.LIM-r,px=0,pz=0;if(x>L)px=L-x;else if(x<-L)px=-L-x;if(z>L)pz=L-z;else if(z<-L)pz=-L-z;return(px||pz)?[px,pz]:null;};
 G.hitStatic=function(x,z,r){
- if(x>G.LIM-r||x<-G.LIM+r||z>G.LIM-r||z<-G.LIM+r)return true;
+ if(G.edgePush(x,z,r))return true;
  var i,s,dx,dz,c;
  for(i=0;i<G.solids.length;i++){s=G.solids[i];dx=x<s.x0?s.x0-x:(x>s.x1?x-s.x1:0);dz=z<s.z0?s.z0-z:(z>s.z1?z-s.z1:0);if(dx*dx+dz*dz<r*r)return true;}
  for(i=0;i<G.circles.length;i++){c=G.circles[i];dx=x-c.x;dz=z-c.z;if(dx*dx+dz*dz<(r+c.r)*(r+c.r))return true;}

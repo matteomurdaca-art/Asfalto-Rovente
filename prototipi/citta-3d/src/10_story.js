@@ -1,7 +1,8 @@
 // Storia: la Famiglia Ferrante (livelli a missioni, ognuno aperto dal briefing del boss)
 (function(){
 var $=function(i){return document.getElementById(i);};
-var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null};
+var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null,ext:{}};
+// S.ext: tipi di passo aggiunti da altri moduli (per esempio 15_mare.js): {begin(st),update(dt,st),target(st),text(st),clean()}
 function P(id){return G.poiById[id];}
 function PT(q){return{x:q.x,z:q.z,name:q.name,col:q.col};}
 function say(who,txt){return{t:'say',who:who,txt:txt};}
@@ -86,7 +87,7 @@ var CH=[
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:5000},
  say('Don Aurelio','Benvenut{o|a} in Famiglia.'),
- say('Salvo','Per ora i capitoli finiscono qui. La città è tua: rapine, consegne e guai. Altre missioni arriveranno.')]}];
+ say('Salvo','Aspetta, non esultare ancora: Don Aurelio ha già un altro lavoro per te. Stavolta si va fuori dalle mura, e c\'è di mezzo l\'acqua.')]}];
 G.STORY=CH;
 function markets(type){return G.pois.filter(function(p){return p.type===(type||'market');});}
 function nextMarket(){var pl=G.pl,best=null,bd=1e9;markets(S.cur&&S.cur.type).forEach(function(p){if(S.robbed[p.id])return;var d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<bd){bd=d;best=p;}});return best;}
@@ -94,6 +95,7 @@ S.robbed={};S.loot=0;
 G.storyRobbed=function(p){return S.active&&S.cur&&S.cur.t==='robAll'&&!!S.robbed[p.id];};
 function target(){
  var st=S.cur;if(!st)return null;
+ if(S.ext[st.t]&&S.ext[st.t].target)return S.ext[st.t].target(st);
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return PT(q);}
  if(st.t==='buy')return PT(P('armi'));
  if(st.t==='rob')return PT(P(st.poi));
@@ -110,7 +112,7 @@ G.storyText=function(){
  if(S.done)return null;
  if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione), il boss ha un lavoro per te — oppure fai consegne al punto giallo':null;
  var st=S.cur;if(!st)return null;var tx=st.txt||'';
- if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
+ if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.ext[st.t]&&S.ext[st.t].text)tx=S.ext[st.t].text(st)||tx;if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
  return 'Liv.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
 // dialogo
 G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=G.gtxt?G.gtxt(txt):txt;S.dlgCb=cb;};
@@ -120,16 +122,18 @@ addEventListener('keydown',function(e){if($('dlg').style.display!=='none'&&perfo
 // beacon
 var bg=null,bcyl,bring;
 function ensureBeacon(){if(bg)return;bg=new THREE.Group();
- bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,120,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));bcyl.position.y=60;bg.add(bcyl);
- bring=new THREE.Mesh(new THREE.TorusGeometry(2.9,.28,6,20),new THREE.MeshBasicMaterial({color:0xffffff}));bring.rotation.x=Math.PI/2;bring.position.y=1;bg.add(bring);
+ bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,120,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,fog:false}));bcyl.position.y=60;bg.add(bcyl);
+ bring=new THREE.Mesh(new THREE.TorusGeometry(2.9,.28,6,20),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));bring.rotation.x=Math.PI/2;bring.position.y=1;bg.add(bring);
  bg.visible=false;G.scene.add(bg);}
 // avanzamento
 function cleanup(){
  if(S.target){var i=G.peds.indexOf(S.target);if(i>=0){G.peds.splice(i,1);}G.scene.remove(S.target.p.g);S.target=null;}
  if(S.van){G.removeCar(S.van);S.van=null;}
+ for(var k in S.ext)if(S.ext[k].clean)S.ext[k].clean();
  S.lootPos=null;S.timeLeft=0;}
 function beginStep(st){
  S.cur=st;S.t=0;
+ if(S.ext[st.t]){if(S.ext[st.t].begin)S.ext[st.t].begin(st);return;}
  if(st.t==='say'){G.say(st.who,st.txt,advance);return;}
  if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}
   if(st.weapon){pl.weapons[st.weapon]=true;G.selectWeapon(st.weapon);G.msg('Don Aurelio ti ha dato: '+st.weapon,2.5);}advance();return;}
@@ -182,9 +186,10 @@ G.updateStory=function(dt){
  if(tg){bg.visible=true;bg.position.set(tg.x,0,tg.z);var c=tg.red?0xff2a2a:(tg.col||0xffffff);bcyl.material.color.setHex(c);bring.material.color.setHex(c);bring.rotation.z+=dt*2;bring.position.y=1+Math.sin(G.t*3)*.3;}
  else bg.visible=false;
  if(!S.active||!st)return;
+ if(S.ext[st.t]){if(S.ext[st.t].update)S.ext[st.t].update(dt,st);return;}
  if(S.timeLeft>0){S.timeLeft-=dt;if(S.timeLeft<=0){fail('Tempo scaduto!');return;}}
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to,d=Math.hypot(q.x-pl.x,q.z-pl.z);
-  var okv=st.veh==='any'||(st.veh==='foot'&&!inVeh())||(st.veh==='veh'&&inVeh());
+  var okv=st.veh==='any'||(st.veh==='foot'&&!inVeh())||(st.veh==='veh'&&inVeh())||(st.veh==='boat'&&inVeh()&&pl.car.kind==='barca');
   if(d<st.r&&okv){if(st.pay){pl.money+=st.pay;G.msg('+$'+st.pay,2.5);}advance();}}
  else if(st.t==='getcar'){if(inVeh())advance();}
  else if(st.t==='buy'){if(pl.weapons[st.what])advance();}
@@ -201,9 +206,10 @@ G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.
 G.extraLoad=function(s){var p=G.pl;
  if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];p.gender=s.gender==='f'?'f':'m';p.style=s.style||'mala';
  G.applyOutfit();G.refreshWeaponMesh();
- if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;}};
+ if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;if(S.done&&(s.story.idx||0)<CH.length){S.done=false;S.idx=s.story.idx;}}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;
  p.weapons={mazza:false,pistola:false,fucile:false};p.ammo={pistola:0,fucile:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
  G.applyOutfit();G.refreshWeaponMesh();for(var i=0;i<G.pois.length;i++)G.pois[i].cool=0;G.closeModal();};
+S.advance=advance;S.fail=fail; // usati dai passi aggiunti da altri moduli (S.ext)
 G.resumeStoryAfterLoad=function(){if(!S.active&&!S.done&&S.idx>0){startChapter(S.idx);}};
 })();

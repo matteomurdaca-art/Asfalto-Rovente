@@ -28,6 +28,8 @@
 - [x] Installabile sul telefono (PWA) e pubblicabile da `docs/`
 - [x] Briefing del boss a inizio livello: Don Aurelio in poltrona con gatto, whisky e sigaro, testo che scorre in una vignetta
 - [x] Livello 1 "Il giro dei market": rapinare i 5 market (Alfa, Beta, Gamma, Delta, Omega) e portare i soldi al boss
+- [x] Fuori dalle mura: cancello est, campagna (campi, fattorie, alberi), Lago Nero con pontile, 4 barche guidabili, 14 coccodrilli (mordono, si possono colpire), container galleggianti, isolotti
+- [x] Capitolo 9 "Il carico in mare": barca, 3 casse tra i container, polizia al pontile, consegna al garage
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 

@@ -75,6 +75,7 @@ function hintText(){
   return 'Vai al BAR SCIARRA, '+dirTo(b.x,b.z)+'.'+seeIt(t)+(car?' Nel cerchio arancione scendi dal veicolo ('+K('Escendi')+'), poi ':' Con un\'auto fai prima: avvicinati a una macchina e premi '+K('Esali')+'. Nel cerchio arancione, a piedi, ')+'premi '+K('E')+' per parlare con Don Aurelio.';}
  if(!st)return 'Segui le indicazioni in alto.';
  var where=t?dirTo(t.x,t.z):'';
+ if(st.hint)return typeof st.hint==='function'?st.hint(where,t,K):st.hint;
  switch(st.t){
  case 'robAll':{var all=G.pois.filter(function(p){return p.type===(st.type||'market');}),k=all.filter(function(p){return S.robbed[p.id];}).length;
   return 'Ti mancano '+(all.length-k)+' market su '+all.length+'. Il più vicino è il '+t.name+', '+where+'.'+seeIt(t)+' Lì, a piedi, entra nel cerchio verde e premi '+K('E')+' per entrare nel market. Dentro avvicinati alla cassa: se il cassiere alza le mani o scappa premi il pulsante Prendi la refurtiva, se reagisce colpiscilo con '+K('atk')+' e spostati quando compare il punto esclamativo. Poi esci con '+K('E')+' e scappa.';}

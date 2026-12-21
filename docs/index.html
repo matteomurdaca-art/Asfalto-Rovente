@@ -136,7 +136,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <button id="bHelp">Come si gioca</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 20/12 11:13</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 21/12 12:48</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -154,7 +154,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <script>
 var G={running:false,paused:false,t:0,keys:{},touch:{x:0,y:0},in:{fwd:0,right:0,run:0,brake:0}};
 G.P=64;G.R=14;G.N=6;G.SPAN=G.P*G.N;G.HALF=G.SPAN/2;G.SW=3;G.LANE=3.5;G.HH=23.3;
-G.LIM=G.HALF+G.R/2+G.SW; G.MH=G.LIM+10;
+G.LIM=G.HALF+G.R/2+G.SW; G.MH=G.LIM+10; G.GATE=7.5; // G.GATE = mezza larghezza del cancello est nelle mura
 G.DX=[1,0,-1,0];G.DZ=[0,1,0,-1];G.DA=[Math.PI/2,0,-Math.PI/2,Math.PI];G.LO=[[0,1],[-1,0],[0,-1],[1,0]];
 G.mulberry=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
 G.rng=G.mulberry(20261218);
@@ -170,8 +170,12 @@ G.col=function(h){return[((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255];};
 G.solids=[];G.circles=[];
 G.addSolid=function(cx,cz,w,d,h){G.solids.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,h:h});};
 G.addCircle=function(x,z,r){G.circles.push({x:x,z:z,r:r});};
+// bordo del mondo: restituisce lo spostamento [px,pz] che riporta il cerchio (x,z,r) nell'area ammessa, oppure null.
+// Qui c'è solo la città; 14_natura.js lo sostituisce con città + cancello + campagna, lago e mare.
+G.wmode=0; // 0 mezzi di terra, 1 barca, 2 persona a nuoto
+G.edgePush=function(x,z,r){var L=G.LIM-r,px=0,pz=0;if(x>L)px=L-x;else if(x<-L)px=-L-x;if(z>L)pz=L-z;else if(z<-L)pz=-L-z;return(px||pz)?[px,pz]:null;};
 G.hitStatic=function(x,z,r){
- if(x>G.LIM-r||x<-G.LIM+r||z>G.LIM-r||z<-G.LIM+r)return true;
+ if(G.edgePush(x,z,r))return true;
  var i,s,dx,dz,c;
  for(i=0;i<G.solids.length;i++){s=G.solids[i];dx=x<s.x0?s.x0-x:(x>s.x1?x-s.x1:0);dz=z<s.z0?s.z0-z:(z>s.z1?z-s.z1:0);if(dx*dx+dz*dz<r*r)return true;}
  for(i=0;i<G.circles.length;i++){c=G.circles[i];dx=x-c.x;dz=z-c.z;if(dx*dx+dz*dz<(r+c.r)*(r+c.r))return true;}
@@ -442,9 +446,10 @@ G.buildCity=function(scene){
  paveRect(0,OC,OL,SW,0.125);paveRect(0,-OC,OL,SW,0.125);paveRect(OC,0,SW,G.SPAN+R,0.125);paveRect(-OC,0,SW,G.SPAN+R,0.125);
  // mura di cinta con contrafforti e merli
  var WL=G.LIM+1.2,WC=0x3a3836;
- flat.box(0,0,WL,OL+4,8,1.6,WC);flat.box(0,0,-WL,OL+4,8,1.6,WC);flat.box(WL,0,0,1.6,8,OL+4,WC);flat.box(-WL,0,0,1.6,8,OL+4,WC);
- for(var wq=-OL/2;wq<=OL/2;wq+=12){[[wq,WL-0.9],[wq,-WL+0.9],[WL-0.9,wq],[-WL+0.9,wq]].forEach(function(p){flat.box(p[0],0,p[1],1.4,8.6,1.4,0x302e2d);flat.spire(p[0],8.6,p[1],1.4,1.6,0x302e2d);});}
- for(wq=-OL/2+3;wq<OL/2;wq+=3){flat.box(wq,8,WL,1.4,0.9,1.6,WC);flat.box(wq,8,-WL,1.4,0.9,1.6,WC);flat.box(WL,8,wq,1.6,0.9,1.4,WC);flat.box(-WL,8,wq,1.6,0.9,1.4,WC);}
+ flat.box(0,0,WL,OL+4,8,1.6,WC);flat.box(0,0,-WL,OL+4,8,1.6,WC);var GT=G.GATE,gl=(OL+4)/2-GT,gc=GT+gl/2; // il lato est ha un cancello al centro (la strada per la campagna)
+ flat.box(WL,0,gc,1.6,8,gl,WC);flat.box(WL,0,-gc,1.6,8,gl,WC);flat.box(-WL,0,0,1.6,8,OL+4,WC);
+ for(var wq=-OL/2;wq<=OL/2;wq+=12){[[wq,WL-0.9],[wq,-WL+0.9],[WL-0.9,wq],[-WL+0.9,wq]].forEach(function(p,ix){if(ix===2&&Math.abs(p[1])<G.GATE+1)return;flat.box(p[0],0,p[1],1.4,8.6,1.4,0x302e2d);flat.spire(p[0],8.6,p[1],1.4,1.6,0x302e2d);});}
+ for(wq=-OL/2+3;wq<OL/2;wq+=3){flat.box(wq,8,WL,1.4,0.9,1.6,WC);flat.box(wq,8,-WL,1.4,0.9,1.6,WC);if(Math.abs(wq)>G.GATE+1)flat.box(WL,8,wq,1.6,0.9,1.4,WC);flat.box(-WL,8,wq,1.6,0.9,1.4,WC);}
  function treeOf(B,x,z,s){s=s||1;var p=dp(treePal);B.box(x,0.12,z,0.32*s,2.2*s,0.32*s,0x2e2118);
   B.box(x,0.12+1.9*s,z,2.6*s,1.5*s,2.6*s,p[0]);B.box(x,0.12+3.2*s,z,2.0*s,1.2*s,2.0*s,p[1]);B.box(x,0.12+4.2*s,z,1.2*s,0.9*s,1.2*s,p[1]);
   B.box(x+0.9*s,0.12+2.5*s,z+0.5*s,1.2*s,1.0*s,1.2*s,p[0]);G.addCircle(x,z,0.4);}
@@ -615,9 +620,10 @@ G.buildCity=function(scene){
  // sfondo: skyline di sagome gotiche con finestre accese
  var grays=[0x3a3c44,0x34363d,0x2e3037,0x40424a];
  for(var q=0;q<110;q++){var an=G.rng()*6.283,rr=G.LIM+G.rr(50,230),w=G.rr(20,45),hh=G.rr(25,140),bx=Math.cos(an)*rr,bz=Math.sin(an)*rr,gc=G.pick(grays);
-  twr.box(bx,0,bz,w,hh,w,gc,16,14,G.rng(),0);
-  var v=D();if(v<.35)flat.spire(bx,hh,bz,w*0.6,dr(15,40),0x15161a);
-  else if(v<.6){twr.box(bx,hh,bz,w*0.6,hh*0.2,w*0.6,gc,16,14,D(),0);flat.spire(bx,hh*1.2,bz,w*0.3,dr(10,25),0x15161a);}}
+  var east=bx>G.LIM+15&&Math.abs(bz)<420,TW=east?new G.Batch():twr,FL=east?new G.Batch():flat; // a est c'è la campagna: sagome fuori mappa
+  TW.box(bx,0,bz,w,hh,w,gc,16,14,G.rng(),0);
+  var v=D();if(v<.35)FL.spire(bx,hh,bz,w*0.6,dr(15,40),0x15161a);
+  else if(v<.6){TW.box(bx,hh,bz,w*0.6,hh*0.2,w*0.6,gc,16,14,D(),0);FL.spire(bx,hh*1.2,bz,w*0.3,dr(10,25),0x15161a);}}
  // mesh
  var mFlat=new THREE.MeshLambertMaterial({vertexColors:true});
  var mBld=new THREE.MeshLambertMaterial({vertexColors:true,map:G.tex.win,emissive:0xffffff,emissiveMap:G.tex.winE});
@@ -1200,9 +1206,8 @@ G.carImpact=function(c,info){
 
 // spinta minima per far uscire un cerchio (x,z,r) dagli ostacoli fissi; null se è libero
 function staticPush(x,z,r){
- var px=0,pz=0,kind=null,i,s,c,dx,dz,d2,d,m,L=G.LIM-r;
- if(x>L){px+=L-x;kind='bordo';}else if(x<-L){px+=-L-x;kind='bordo';}
- if(z>L){pz+=L-z;kind='bordo';}else if(z<-L){pz+=-L-z;kind='bordo';}
+ var px=0,pz=0,kind=null,i,s,c,dx,dz,d2,d,m,ep=G.edgePush(x,z,r);
+ if(ep){px+=ep[0];pz+=ep[1];kind='bordo';}
  for(i=0;i<G.solids.length;i++){s=G.solids[i];
   if(x+r<=s.x0||x-r>=s.x1||z+r<=s.z0||z-r>=s.z1)continue;
   dx=x-G.clamp(x,s.x0,s.x1);dz=z-G.clamp(z,s.z0,s.z1);d2=dx*dx+dz*dz;
@@ -2160,10 +2165,12 @@ function ray(ox,oz,ang,range,dmg){
  var dx=Math.sin(ang),dz=Math.cos(ang),i,d,x,z;
  var cand=[];for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;if(Math.hypot(p.x-ox,p.z-oz)<range+2)cand.push({k:'p',o:p,r:.5});}
  for(i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.driven||c.dead||Math.hypot(c.x-ox,c.z-oz)<2.5&&false)continue;if(Math.hypot(c.x-ox,c.z-oz)<range+4)cand.push({k:'c',o:c,r:c.rad+0.2});}
+ for(i=0;i<(G.crocs||[]).length;i++){var cr=G.crocs[i];if(cr.dead>0)continue;if(Math.hypot(cr.x-ox,cr.z-oz)<range+3)cand.push({k:'x',o:cr,r:1.1*cr.sc});}
  for(d=1.2;d<range;d+=0.5){x=ox+dx*d;z=oz+dz*d;
   if(G.hitStatic(x,z,0.04))return{d:d,x:x,z:z};
   for(i=0;i<cand.length;i++){var t=cand[i],o=t.o;
    if(t.k==='p'){if(Math.hypot(o.x-x,o.z-z)<t.r)return{d:d,x:x,z:z,ped:o};}
+   else if(t.k==='x'){if(Math.hypot(o.x-x,o.z-z)<t.r)return{d:d,x:x,z:z,croc:o};}
    else{var s=Math.sin(o.a),co=Math.cos(o.a);for(var q=-1;q<=1;q+=2)if(Math.hypot(o.x+s*o.off*q-x,o.z+co*o.off*q-z)<t.r)return{d:d,x:x,z:z,car:o};}}}
  return{d:range,x:ox+dx*range,z:oz+dz*range};}
 function killPed(p){p.down=45;p.dead=true;G.crime(2,'Hai colpito un passante!');G.scarePeds(p.x,p.z,35);if(G.onPedDown)G.onPedDown(p);}
@@ -2174,6 +2181,7 @@ function shoot(w){shotN++;
  var cam=G.cam,ang=cam.yaw,best=null,ba=c.cone,i;
  for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.down>0)continue;var dx=p.x-pl.x,dz=p.z-pl.z,dd=Math.hypot(dx,dz);if(dd>c.range||dd<1)continue;var a=Math.abs(G.wrap(Math.atan2(dx,dz)-ang));if(a<ba){ba=a;best=Math.atan2(dx,dz);}}
  for(i=0;i<G.cars.length;i++){var o=G.cars[i];if(o.driven||o.dead||!(o.police&&o.chase||o.kind==='blindato'))continue;var dx2=o.x-pl.x,dz2=o.z-pl.z,d2=Math.hypot(dx2,dz2);if(d2>c.range||d2<2)continue;var a2=Math.abs(G.wrap(Math.atan2(dx2,dz2)-ang));if(a2<ba){ba=a2;best=Math.atan2(dx2,dz2);}}
+ for(i=0;i<(G.crocs||[]).length;i++){var kc=G.crocs[i];if(kc.dead>0)continue;var cx3=kc.x-pl.x,cz3=kc.z-pl.z,cd=Math.hypot(cx3,cz3);if(cd>c.range||cd<1)continue;var ca=Math.abs(G.wrap(Math.atan2(cx3,cz3)-ang));if(ca<ba){ba=ca;best=Math.atan2(cx3,cz3);}}
  if(best!==null)ang=best;
  pl.a=ang;G.crime(1,'Spari in strada!');G.scarePeds(pl.x,pl.z,45);G.sfx(w==='fucile'?'boom':'shot');
  var mx=pl.x+Math.sin(ang)*0.7,mz=pl.z+Math.cos(ang)*0.7;
@@ -2182,6 +2190,7 @@ function shoot(w){shotN++;
   tracer(mx,1.4,mz,h.x,1.2,h.z);
   // la polizia ha regole sue (12_polizia.js): agenti feriti rallentano, volanti colpite si guastano
   if(h.ped){if(!(G.shotCop&&G.shotCop(h.ped,shotN)))killPed(h.ped);}
+  else if(h.croc){G.crocHit(h.croc,c.dmg);G.sfx('hit');}
   else if(h.car){if(!(G.shotPoliceCar&&G.shotPoliceCar(h.car,shotN,h)))hurtCar(h.car,c.dmg);G.sfx('hit');}}}
 function melee(){
  pl.punchT=0.3;pl.atkT=0.5;var fx=Math.sin(pl.a),fz=Math.cos(pl.a),hit=false;
@@ -2210,7 +2219,8 @@ G.updateWeapons=function(dt){
 // Storia: la Famiglia Ferrante (livelli a missioni, ognuno aperto dal briefing del boss)
 (function(){
 var $=function(i){return document.getElementById(i);};
-var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null};
+var S=G.story={idx:0,step:-1,active:false,done:false,t:0,cur:null,van:null,target:null,tgt:null,ext:{}};
+// S.ext: tipi di passo aggiunti da altri moduli (per esempio 15_mare.js): {begin(st),update(dt,st),target(st),text(st),clean()}
 function P(id){return G.poiById[id];}
 function PT(q){return{x:q.x,z:q.z,name:q.name,col:q.col};}
 function say(who,txt){return{t:'say',who:who,txt:txt};}
@@ -2295,7 +2305,7 @@ var CH=[
  {t:'clean',txt:'Semina la polizia'},
  {t:'give',money:5000},
  say('Don Aurelio','Benvenut{o|a} in Famiglia.'),
- say('Salvo','Per ora i capitoli finiscono qui. La città è tua: rapine, consegne e guai. Altre missioni arriveranno.')]}];
+ say('Salvo','Aspetta, non esultare ancora: Don Aurelio ha già un altro lavoro per te. Stavolta si va fuori dalle mura, e c\'è di mezzo l\'acqua.')]}];
 G.STORY=CH;
 function markets(type){return G.pois.filter(function(p){return p.type===(type||'market');});}
 function nextMarket(){var pl=G.pl,best=null,bd=1e9;markets(S.cur&&S.cur.type).forEach(function(p){if(S.robbed[p.id])return;var d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<bd){bd=d;best=p;}});return best;}
@@ -2303,6 +2313,7 @@ S.robbed={};S.loot=0;
 G.storyRobbed=function(p){return S.active&&S.cur&&S.cur.t==='robAll'&&!!S.robbed[p.id];};
 function target(){
  var st=S.cur;if(!st)return null;
+ if(S.ext[st.t]&&S.ext[st.t].target)return S.ext[st.t].target(st);
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to;return PT(q);}
  if(st.t==='buy')return PT(P('armi'));
  if(st.t==='rob')return PT(P(st.poi));
@@ -2319,7 +2330,7 @@ G.storyText=function(){
  if(S.done)return null;
  if(!S.active)return S.idx===0?'STORIA: vai al BAR SCIARRA (cerchio arancione), il boss ha un lavoro per te — oppure fai consegne al punto giallo':null;
  var st=S.cur;if(!st)return null;var tx=st.txt||'';
- if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
+ if(st.t==='robAll'){var all=markets(st.type),k=all.filter(function(p){return S.robbed[p.id];}).length,n=nextMarket();tx='Rapina tutti i market: '+k+'/'+all.length+(n?' · il più vicino è '+n.name:'');}if(S.ext[st.t]&&S.ext[st.t].text)tx=S.ext[st.t].text(st)||tx;if(S.timeLeft>0)tx+=' ('+Math.ceil(S.timeLeft)+'s)';
  return 'Liv.'+(S.idx+1)+' · '+CH[S.idx].title+': '+tx;};
 // dialogo
 G.say=function(who,txt,cb){S.dlgT=performance.now();G.modal=true;$('dlg').style.display='flex';$('dlgWho').textContent=who;$('dlgTxt').textContent=G.gtxt?G.gtxt(txt):txt;S.dlgCb=cb;};
@@ -2329,16 +2340,18 @@ addEventListener('keydown',function(e){if($('dlg').style.display!=='none'&&perfo
 // beacon
 var bg=null,bcyl,bring;
 function ensureBeacon(){if(bg)return;bg=new THREE.Group();
- bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,120,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));bcyl.position.y=60;bg.add(bcyl);
- bring=new THREE.Mesh(new THREE.TorusGeometry(2.9,.28,6,20),new THREE.MeshBasicMaterial({color:0xffffff}));bring.rotation.x=Math.PI/2;bring.position.y=1;bg.add(bring);
+ bcyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,120,16,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,fog:false}));bcyl.position.y=60;bg.add(bcyl);
+ bring=new THREE.Mesh(new THREE.TorusGeometry(2.9,.28,6,20),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));bring.rotation.x=Math.PI/2;bring.position.y=1;bg.add(bring);
  bg.visible=false;G.scene.add(bg);}
 // avanzamento
 function cleanup(){
  if(S.target){var i=G.peds.indexOf(S.target);if(i>=0){G.peds.splice(i,1);}G.scene.remove(S.target.p.g);S.target=null;}
  if(S.van){G.removeCar(S.van);S.van=null;}
+ for(var k in S.ext)if(S.ext[k].clean)S.ext[k].clean();
  S.lootPos=null;S.timeLeft=0;}
 function beginStep(st){
  S.cur=st;S.t=0;
+ if(S.ext[st.t]){if(S.ext[st.t].begin)S.ext[st.t].begin(st);return;}
  if(st.t==='say'){G.say(st.who,st.txt,advance);return;}
  if(st.t==='give'){var pl=G.pl;if(st.money){pl.money+=st.money;G.msg('+$'+st.money,2.5);}
   if(st.weapon){pl.weapons[st.weapon]=true;G.selectWeapon(st.weapon);G.msg('Don Aurelio ti ha dato: '+st.weapon,2.5);}advance();return;}
@@ -2391,9 +2404,10 @@ G.updateStory=function(dt){
  if(tg){bg.visible=true;bg.position.set(tg.x,0,tg.z);var c=tg.red?0xff2a2a:(tg.col||0xffffff);bcyl.material.color.setHex(c);bring.material.color.setHex(c);bring.rotation.z+=dt*2;bring.position.y=1+Math.sin(G.t*3)*.3;}
  else bg.visible=false;
  if(!S.active||!st)return;
+ if(S.ext[st.t]){if(S.ext[st.t].update)S.ext[st.t].update(dt,st);return;}
  if(S.timeLeft>0){S.timeLeft-=dt;if(S.timeLeft<=0){fail('Tempo scaduto!');return;}}
  if(st.t==='goto'){var q=typeof st.to==='string'?P(st.to):st.to,d=Math.hypot(q.x-pl.x,q.z-pl.z);
-  var okv=st.veh==='any'||(st.veh==='foot'&&!inVeh())||(st.veh==='veh'&&inVeh());
+  var okv=st.veh==='any'||(st.veh==='foot'&&!inVeh())||(st.veh==='veh'&&inVeh())||(st.veh==='boat'&&inVeh()&&pl.car.kind==='barca');
   if(d<st.r&&okv){if(st.pay){pl.money+=st.pay;G.msg('+$'+st.pay,2.5);}advance();}}
  else if(st.t==='getcar'){if(inVeh())advance();}
  else if(st.t==='buy'){if(pl.weapons[st.what])advance();}
@@ -2410,10 +2424,11 @@ G.extraSave=function(o){var p=G.pl;o.weapons=p.weapons;o.ammo=p.ammo;o.weapon=p.
 G.extraLoad=function(s){var p=G.pl;
  if(s.weapons)p.weapons=s.weapons;if(s.ammo)p.ammo=s.ammo;p.weapon=s.weapon||'pugni';p.outfit=s.outfit||0;p.owned=s.owned||[0];p.gender=s.gender==='f'?'f':'m';p.style=s.style||'mala';
  G.applyOutfit();G.refreshWeaponMesh();
- if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;}};
+ if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;if(S.done&&(s.story.idx||0)<CH.length){S.done=false;S.idx=s.story.idx;}}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;
  p.weapons={mazza:false,pistola:false,fucile:false};p.ammo={pistola:0,fucile:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
  G.applyOutfit();G.refreshWeaponMesh();for(var i=0;i<G.pois.length;i++)G.pois[i].cool=0;G.closeModal();};
+S.advance=advance;S.fail=fail; // usati dai passi aggiunti da altri moduli (S.ext)
 G.resumeStoryAfterLoad=function(){if(!S.active&&!S.done&&S.idx>0){startChapter(S.idx);}};
 })();
 
@@ -2996,6 +3011,7 @@ function hintText(){
   return 'Vai al BAR SCIARRA, '+dirTo(b.x,b.z)+'.'+seeIt(t)+(car?' Nel cerchio arancione scendi dal veicolo ('+K('Escendi')+'), poi ':' Con un\'auto fai prima: avvicinati a una macchina e premi '+K('Esali')+'. Nel cerchio arancione, a piedi, ')+'premi '+K('E')+' per parlare con Don Aurelio.';}
  if(!st)return 'Segui le indicazioni in alto.';
  var where=t?dirTo(t.x,t.z):'';
+ if(st.hint)return typeof st.hint==='function'?st.hint(where,t,K):st.hint;
  switch(st.t){
  case 'robAll':{var all=G.pois.filter(function(p){return p.type===(st.type||'market');}),k=all.filter(function(p){return S.robbed[p.id];}).length;
   return 'Ti mancano '+(all.length-k)+' market su '+all.length+'. Il più vicino è il '+t.name+', '+where+'.'+seeIt(t)+' Lì, a piedi, entra nel cerchio verde e premi '+K('E')+' per entrare nel market. Dentro avvicinati alla cassa: se il cassiere alza le mani o scappa premi il pulsante Prendi la refurtiva, se reagisce colpiscilo con '+K('atk')+' e spostati quando compare il punto esclamativo. Poi esci con '+K('E')+' e scappa.';}
@@ -3879,6 +3895,473 @@ var baseUseE=G.useE;G.useE=function(){if(G.inside){if(IN&&!IN.dead&&IN.grabT<=0)
 var baseLbl=G.eLabel;G.eLabel=function(){if(G.inside)return 'Esci';return baseLbl.apply(this,arguments);};
 var baseExit=G.exitToMenu;G.exitToMenu=function(){if(IN){var S=IN;IN=null;S.rm.sc.remove(pl.model.g);G.scene.add(pl.model.g);pl.model.g.rotation.x=0;pl.model.g.visible=true;G.inside=null;document.body.classList.remove('inside');
  title.style.display='none';bub.style.display='none';foeUI.style.display='none';lootB.style.display='none';fade.style.opacity=0;if(shopP)shopP.style.display='none';}return baseExit.apply(this,arguments);};
+})();
+
+// Fuori dalle mura: dal cancello est parte la strada per la campagna, il Lago Nero e il mare aperto.
+// Qui ci sono il terreno, l'acqua, il pontile, le cascine, i confini del mondo (G.edgePush) e la minimappa della zona.
+// Per le barche vedi 14_barche.js, i coccodrilli 14_coccodrilli.js, la missione in mare 15_mare.js.
+(function(){
+var LIM=G.LIM,XC0=LIM+2.2,GH=G.GATE||7.5,XW=1005,ZW=335,XMAXL=1030,ZMAXL=355,SWIM=32;
+var NAT=G.NAT={XC0:XC0,XW:XW,ZW:ZW,SWIM:SWIM};
+var R0=G.mulberry(7771),rr=function(a,b){return a+R0()*(b-a);},rp=function(a){return a[Math.floor(R0()*a.length)];};
+function shoreX(z){return 360+10*Math.sin(z*0.021)+6*Math.sin(z*0.055+1.3);}
+NAT.shoreX=shoreX;
+var piers=[],islands=[];
+NAT.addPier=function(x0,x1,z0,z1){piers.push({x0:x0,x1:x1,z0:z0,z1:z1});};
+NAT.addIsland=function(x,z,r){islands.push({x:x,z:z,r:r});};
+function boxD(x,z,b){var dx=Math.max(b.x0-x,x-b.x1),dz=Math.max(b.z0-z,z-b.z1);return(dx>0||dz>0)?Math.hypot(Math.max(dx,0),Math.max(dz,0)):Math.max(dx,dz);}
+// distanza con segno dall'acqua: negativa dentro l'acqua, positiva a terra
+function dWater(x,z){
+ var d=Math.max(shoreX(z)-x,x-XW,Math.abs(z)-ZW),i;
+ if(d>40)return d;
+ for(i=0;i<piers.length;i++)d=Math.max(d,-boxD(x,z,piers[i]));
+ for(i=0;i<islands.length;i++){var s=islands[i];d=Math.max(d,-(Math.hypot(x-s.x,z-s.z)-s.r));}
+ return d;}
+NAT.dWater=dWater;
+G.inWater=function(x,z){return x>XC0&&dWater(x,z)<0;};
+function grad(x,z){var e=0.7,gx=(dWater(x+e,z)-dWater(x-e,z))/(2*e),gz=(dWater(x,z+e)-dWater(x,z-e))/(2*e),l=Math.hypot(gx,gz);
+ if(l<0.05)return[1,0];return[gx/l,gz/l];}
+// ostacoli fissi della campagna (alberi, casse, container...) in una griglia da 16 m
+var CELL=16,grid={};
+NAT.addCircle=function(x,z,r){var k=Math.floor(x/CELL)+','+Math.floor(z/CELL);(grid[k]=grid[k]||[]).push({x:x,z:z,r:r});};
+NAT.addBox=function(cx,cz,w,d){var o={x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,box:1},ix0=Math.floor(o.x0/CELL),ix1=Math.floor(o.x1/CELL),iz0=Math.floor(o.z0/CELL),iz1=Math.floor(o.z1/CELL);
+ for(var i=ix0;i<=ix1;i++)for(var j=iz0;j<=iz1;j++){var k=i+','+j;(grid[k]=grid[k]||[]).push(o);}};
+function colliders(x,z,r,out){
+ var ix=Math.floor(x/CELL),iz=Math.floor(z/CELL),i,j,k,a,o,dx,dz,d2,d,m;
+ for(i=ix-1;i<=ix+1;i++)for(j=iz-1;j<=iz+1;j++){a=grid[i+','+j];if(!a)continue;
+  for(k=0;k<a.length;k++){o=a[k];
+   if(o.box){if(x+r<=o.x0||x-r>=o.x1||z+r<=o.z0||z-r>=o.z1)continue;
+    dx=x-G.clamp(x,o.x0,o.x1);dz=z-G.clamp(z,o.z0,o.z1);d2=dx*dx+dz*dz;if(d2>=r*r)continue;
+    if(d2>1e-8){d=Math.sqrt(d2);out[0]+=dx/d*(r-d);out[1]+=dz/d*(r-d);}
+    else{var l=x-o.x0,rt=o.x1-x,b=z-o.z0,t=o.z1-z;m=Math.min(l,rt,b,t);if(m===l)out[0]-=l+r;else if(m===rt)out[0]+=rt+r;else if(m===b)out[1]-=b+r;else out[1]+=t+r;}
+   }else{dx=x-o.x;dz=z-o.z;m=r+o.r;d2=dx*dx+dz*dz;if(d2>=m*m)continue;d=Math.sqrt(d2);if(d<1e-4){dx=1;dz=0;d=1;}
+    out[0]+=dx/d*(m-d);out[1]+=dz/d*(m-d);}}}}
+// bordo del mondo: città (con il cancello est), campagna, e le regole dell'acqua per ogni tipo di mezzo
+G.edgePush=function(x,z,r){
+ var Lc=LIM-r;
+ if(x<=Lc&&x>=-Lc&&z<=Lc&&z>=-Lc)return null; // caso più comune: dentro la città
+ var best=null,bm=1e18,inside=false;
+ function tryBox(x0,x1,z0,z1){
+  if(x>=x0&&x<=x1&&z>=z0&&z<=z1){inside=true;return;}
+  var cx=G.clamp(x,x0,x1),cz=G.clamp(z,z0,z1),dx=cx-x,dz=cz-z,mm=dx*dx+dz*dz;if(mm<bm){bm=mm;best=[dx,dz];}}
+ tryBox(-Lc,Lc,-Lc,Lc);if(!inside)tryBox(Lc,XC0+r,-(GH-r),GH-r);if(!inside)tryBox(XC0+r,XMAXL-r,-(ZMAXL-r),ZMAXL-r);
+ if(!inside)return best;
+ if(x<XC0-2)return null;
+ var out=[0,0],mode=G.wmode|0,g,d;
+ if(r>=0.1){ // i proiettili (r piccolo) passano sopra l'acqua
+  d=dWater(x,z);
+  if(mode===1){if(d>-r){g=grad(x,z);out[0]-=g[0]*(d+r);out[1]-=g[1]*(d+r);}}
+  else if(mode===2){if(d<-SWIM){g=grad(x,z);out[0]+=g[0]*(-d-SWIM);out[1]+=g[1]*(-d-SWIM);}}
+  else if(d<r){g=grad(x,z);out[0]+=g[0]*(r-d);out[1]+=g[1]*(r-d);}}
+ colliders(x,z,r,out);
+ return(out[0]||out[1])?out:null;};
+
+// ------------------------------------------------------------------ costruzione
+var Cc=128;
+function sign(text,col,w,h){var c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);var x=c.getContext('2d'),hx='#'+('000000'+col.toString(16)).slice(-6);
+ x.fillStyle='#16161c';x.fillRect(0,0,c.width,c.height);x.fillStyle=hx;x.fillRect(0,0,c.width,12);x.fillRect(0,c.height-12,c.width,12);
+ x.fillStyle='#fff';var f=Math.round(c.height*0.4);x.font='bold '+f+'px Arial';x.textAlign='center';x.textBaseline='middle';
+ while(x.measureText(text).width>c.width-30&&f>14){f-=3;x.font='bold '+f+'px Arial';}x.fillText(text,c.width/2,c.height/2+2);
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));}
+function stripeTex(a,b,c2){var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d');
+ x.fillStyle=a;x.fillRect(0,0,64,64);for(var i=0;i<8;i++){x.fillStyle=i%2?b:c2;x.fillRect(i*8,0,4,64);}
+ for(i=0;i<60;i++){x.fillStyle='rgba(0,0,0,.08)';x.fillRect(Math.random()*64,Math.random()*64,2,2);}
+ var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function lay(tex,off,col){return new THREE.MeshLambertMaterial({vertexColors:true,map:tex||null,polygonOffset:true,polygonOffsetFactor:-off,polygonOffsetUnits:-off});}
+
+G.buildNature=function(scene){
+ var flat=new G.Batch(Cc),glow=new G.Batch(Cc),gr=new G.Batch(Cc),dirt=new G.Batch(Cc),road=new G.Batch(Cc),mark=new G.Batch(Cc),sand=new G.Batch(Cc),pool=new G.Batch(Cc);
+ var fW=new G.Batch(Cc),fC=new G.Batch(Cc),fP=new G.Batch(Cc);
+ var occ=[]; // zone occupate (niente alberi qui)
+ function occupy(x0,x1,z0,z1){occ.push([x0,x1,z0,z1]);}
+ function free(x,z,p){for(var i=0;i<occ.length;i++){var o=occ[i];if(x>o[0]-p&&x<o[1]+p&&z>o[2]-p&&z<o[3]+p)return false;}return true;}
+ function quadY(B,x0,z0,x1,z1,col,tile){ // rettangolo orizzontale a y=0.03
+  var c=G.col(col),y=0.03;B.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],0,1,0,c,0,0,tile?(x1-x0)/tile:0.01,tile?(z1-z0)/tile:0.01);}
+ // ---- prato, strada, cancello
+ quadY(gr,XC0-1,-ZMAXL,430,ZMAXL,0x24402a);
+ quadY(road,XC0-6,-4.6,372,4.6,0x2c2d33);   // strada del lago
+ quadY(road,338,-15,368,15,0x2c2d33);      // piazzale davanti al pontile
+ for(var mx=XC0+4;mx<352;mx+=9)quadY(mark,mx,-0.12,mx+4.5,0.12,0xd2d2c8);
+ quadY(mark,XC0-6,4.1,368,4.3,0xb8b8ae);quadY(mark,XC0-6,-4.3,368,-4.1,0xb8b8ae);
+ quadY(dirt,282,-340,288,340,0x3b3126);     // sterrata nord-sud
+ // ---- sabbia lungo la riva
+ for(var zs=-ZW;zs<ZW;zs+=8){var za=zs,zb=zs+8;sand.quad([shoreX(za)-7,0.03,zb],[shoreX(za)+1.2,0.03,zb],[shoreX(zb)+1.2,0.03,za],[shoreX(zb)-7,0.03,za],0,1,0,G.col(0x4d4733),0,0,1,1);}
+ // ---- campi
+ var fields=[[215,20,275,70,'W'],[215,-70,275,-20,'C'],[295,20,352,80,'P'],[295,-90,352,-20,'W'],[215,112,266,182,'C'],[215,-192,266,-122,'P'],[298,135,352,215,'W'],[298,-250,352,-132,'C'],[215,200,275,330,'W'],[215,-340,275,-215,'C']];
+ fields.forEach(function(f){var B=f[4]==='W'?fW:f[4]==='C'?fC:fP;quadY(B,f[0],f[1],f[2],f[3],0xffffff,9);occupy(f[0],f[2],f[1],f[3]);});
+ occupy(XC0-8,372,-7,7);occupy(279,291,-345,345);occupy(336,372,-18,18);
+ // ---- alberi
+ var treeCols=[[0x1c3a26,0x264a30,0x2c5636],[0x1a3424,0x22402d,0x2a4d33],[0x243e22,0x2f5029,0x3a6030]];
+ function tree(x,z,s,solid){var c=rp(treeCols);flat.box(x,0.03,z,0.38*s,2.3*s,0.38*s,0x2e2118);
+  flat.box(x,0.03+1.8*s,z,2.8*s,1.6*s,2.8*s,c[0]);flat.box(x,0.03+3.1*s,z,2.1*s,1.3*s,2.1*s,c[1]);flat.box(x,0.03+4.2*s,z,1.3*s,1.0*s,1.3*s,c[2]);
+  if(solid!==false)NAT.addCircle(x,z,0.45*s);}
+ NAT.tree=tree;
+ var n=0,tr=0;
+ while(n<150&&tr<2500){tr++;var tx=rr(XC0+8,426),tz=rr(-ZMAXL+5,ZMAXL-5);
+  if(tx>shoreX(tz)-9)continue;if(!free(tx,tz,3))continue;
+  // più fitti ai margini nord e sud
+  if(Math.abs(tz)<220&&R0()<0.55)continue;
+  tree(tx,tz,rr(0.9,1.5));n++;}
+ // ---- lampioni lungo la strada del lago
+ function lamp(x,z,side){flat.box(x,0.03,z,0.3,0.3,0.3,0x1c1d21);flat.box(x,0.2,z,0.14,5.2,0.14,0x1c1d21);
+  flat.beam([x,5.3,z],[x,5.45,z+side*1.3],0.1,0x1c1d21);flat.taper(x,5.0,z+side*1.3,0.4,0.4,0.28,0.28,0.1,0x1c1d21);
+  glow.taper(x,5.04,z+side*1.3,0.34,0.34,0.4,0.4,0.34,0xffd58a);pool.decal(x,0.05,z+side*0.6,9,9,0xffb35c);NAT.addCircle(x,z,0.3);}
+ for(var lx=XC0+14,li=0;lx<352;lx+=34,li++){var sd=li%2?1:-1;lamp(lx,sd*5.6,-sd);}
+ // ---- cancello nelle mura: pilastri, architrave con insegna
+ var WL=LIM+1.2,pz=GH+1.4;
+ [-1,1].forEach(function(s){flat.box(WL,0,s*pz,3.2,11,2.6,0x2e2c2b);flat.spire(WL,11,s*pz,2.6,3.2,0x252423);glow.box(WL-1.7,9.0,s*pz,0.14,0.5,0.5,0xffc66e);glow.box(WL+1.7,9.0,s*pz,0.14,0.5,0.5,0xffc66e);});
+ flat.box(WL,8.6,0,3,2.4,2*pz+2.4,0x2a2928);
+ var sg=sign('STRADA DEL LAGO',0x3bd1ff,11,2.0);sg.position.set(WL+1.55,9.8,0);sg.rotation.y=Math.PI/2;scene.add(sg);
+ var sg2=sign('CITTA\u0027 ASFALTO ROVENTE',0xff8a3b,11,2.0);sg2.position.set(WL-1.55,9.8,0);sg2.rotation.y=-Math.PI/2;scene.add(sg2);
+ // ---- cascine
+ function farm(cx,cz,flip){
+  var hx=cx,hz=cz,wall=0x7a6a56,roof=0x5a2e24;
+  flat.box(hx,0.03,hz,10,5,8,wall);flat.taper(hx,5.03,hz,10.8,8.8,9.7,0.3,2.8,roof);flat.box(hx+3,5.03,hz,1,3.2,1,0x3d3a38);
+  flat.box(hx,0.03,hz+4.02,1.6,2.5,0.1,0x3a2a1e);
+  [-3,3].forEach(function(o){glow.box(hx+o,1.5,hz+4.05,1.1,1.1,0.1,rp([0xffc66e,0xffc66e,0x3a3220]));glow.box(hx+o,1.5,hz-4.05,1.1,1.1,0.1,rp([0xffc66e,0x3a3220]));});
+  NAT.addBox(hx,hz,10.4,8.4);occupy(hx-7,hx+7,hz-6,hz+6);
+  var bx=cx+(flip?-24:24),bz=cz+2;
+  flat.box(bx,0.03,bz,14,6,10,0x6b3a2a);flat.taper(bx,6.03,bz,14.8,10.8,13.6,0.3,3.2,0x40302a);flat.box(bx,0.03,bz+5.02,5,4.6,0.1,0x2a1b14);
+  glow.box(bx,5.2,bz+5.05,1.2,0.6,0.1,0xffc66e);NAT.addBox(bx,bz,14.4,10.4);occupy(bx-9,bx+9,bz-7,bz+7);
+  var sx=bx+(flip?-11:11),sz=bz-3;flat.box(sx,0.03,sz,3.6,9,3.6,0x8d9298);flat.taper(sx,9.03,sz,3.9,3.9,0.4,0.4,1.8,0x6e7378);NAT.addBox(sx,sz,4,4);occupy(sx-4,sx+4,sz-4,sz+4);
+  for(var k=0;k<4;k++){flat.box(bx+(flip?-1:1)*(8+k%2*1.7),0.03,bz+8+Math.floor(k/2)*1.5,1.6,1.2,1.3,0x9a8440);NAT.addCircle(bx+(flip?-1:1)*(8+k%2*1.7),bz+8+Math.floor(k/2)*1.5,0.9);}
+  occupy(bx-12,bx+12,bz+6,bz+12);
+  quadY(dirt,hx-3,hz+4,hx+3,hz+8,0x3b3126);
+  // lampada sul palo davanti alla casa
+  flat.box(hx+6,0.03,hz+6,0.14,3.4,0.14,0x1c1d21);glow.box(hx+6,3.4,hz+6,0.3,0.3,0.3,0xffd58a);pool.decal(hx+6,0.05,hz+6,8,8,0xffb35c);}
+ farm(232,92,false);farm(232,-95,false);farm(312,-110,true);farm(312,114,true);
+ // trattore abbandonato davanti a una cascina
+ flat.box(258,0.5,70,1.7,1.0,2.6,0xa63a1c);flat.box(258,1.4,69.4,1.5,1.1,1.2,0x2a2f36);flat.box(257.1,0.03,70.6,0.5,1.2,1.4,0x111);flat.box(258.9,0.03,70.6,0.5,1.2,1.4,0x111);NAT.addCircle(258,70,1.4);
+ // recinti in legno lungo la sterrata
+ function fenceRun(x0,z0,x1,z1){var L=Math.hypot(x1-x0,z1-z0),nn=Math.round(L/3.2),k;
+  for(k=0;k<=nn;k++){var t=k/nn;flat.box(x0+(x1-x0)*t,0.03,z0+(z1-z0)*t,0.14,1.2,0.14,0x4a3624);}
+  flat.beam([x0,0.95,z0],[x1,0.95,z1],0.09,0x5a4630);flat.beam([x0,0.5,z0],[x1,0.5,z1],0.09,0x5a4630);}
+ [[-330,-200],[-120,-30],[30,120],[200,330]].forEach(function(r){fenceRun(280.5,r[0],280.5,r[1]);fenceRun(289.5,r[0],289.5,r[1]);});
+ // ---- il pontile e la capanna
+ var pb=[shoreX(0)-4,398,-2.3,2.3];NAT.addPier(pb[0],pb[1],pb[2],pb[3]);
+ for(var px=pb[0];px<pb[1];px+=1.1)flat.box(px+0.55,0.0,0,1.0,0.12,4.6,(px*3|0)%2?0x6b4f33:0x5d4429);
+ for(px=pb[0]+2;px<pb[1];px+=6){[-2.2,2.2].forEach(function(zz){flat.box(px,-0.4,zz,0.28,1.6,0.28,0x3a2a1c);});}
+ [-2.2,2.2].forEach(function(zz){flat.box((pb[0]+pb[1])/2,0.9,zz,pb[1]-pb[0],0.08,0.08,0x3a2a1c);});
+ for(px=pb[0]+8;px<pb[1];px+=9){[-2.2,2.2].forEach(function(zz){flat.box(px,0.1,zz,0.16,2.6,0.16,0x1c1d21);glow.box(px,2.7,zz,0.34,0.3,0.34,0xffd58a);});pool.decal(px,0.15,0,10,10,0xffb35c);}
+ flat.box(396,0.0,0,3,0.5,6,0x5d4429);
+ var ps=sign('PORTO DEL LAGO NERO',0x3bd1ff,6.5,1.5);ps.position.set(shoreX(0)+1,4.8,-5.5);scene.add(ps);flat.box(shoreX(0)+1,0.03,-5.5-0.05,0.2,4.2,0.2,0x2a2f36);
+ [[366,44],[366,-44]].forEach(function(p){var w=sign('PERICOLO COCCODRILLI',0xff3b3b,5.5,1.4);w.position.set(shoreX(p[1])-3,2.7,p[1]);w.rotation.y=-Math.PI/2;scene.add(w);flat.box(shoreX(p[1])-3.05,0.03,p[1],0.2,2.3,0.2,0x2a2f36);NAT.addCircle(shoreX(p[1])-3,p[1],0.3);});
+ var hu=[352,-15];flat.box(hu[0],0.03,hu[1],9,4.6,6.5,0x5b4a3a);flat.taper(hu[0],4.63,hu[1],9.8,7.2,8.6,0.3,2.2,0x32302e);glow.box(hu[0]+4.55,1.8,hu[1]-1.5,0.1,1.0,1.0,0xffc66e);NAT.addBox(hu[0],hu[1],9.4,6.9);
+ // reti e barili davanti alla capanna
+ [[347,-9],[349,-9.5],[347,-10.5]].forEach(function(p){flat.box(p[0],0.03,p[1],0.8,1.0,0.8,0x2f3a44);NAT.addCircle(p[0],p[1],0.5);});
+ // ---- canneto e acque basse (laguna a sud-ovest)
+ var rc=[0x4a5a2a,0x6a5a30,0x3a4a24];
+ for(n=0;n<150;n++){var rx=rr(shoreX(0)+3,490),rz=rr(46,300);if(dWater(rx,rz)>-1)continue;
+  for(var q=0;q<5;q++)flat.box(rx+rr(-1,1),0.06,rz+rr(-1,1),0.09,rr(1.2,2.4),0.09,rp(rc));}
+ for(n=0;n<70;n++){var rz2=rr(-ZW+4,ZW-4),rx2=shoreX(rz2)+rr(0.5,4);for(q=0;q<4;q++)flat.box(rx2+rr(-.8,.8),0.06,rz2+rr(-.8,.8),0.09,rr(1.0,2.0),0.09,rp(rc));}
+ // alberi secchi e tronchi nella palude
+ for(n=0;n<9;n++){var dx2=rr(375,480),dz2=rr(70,290);if(dWater(dx2,dz2)>-2)continue;
+  var b0=[dx2,0.06,dz2],t0=[dx2+0.2,rr(2.6,4),dz2];flat.beam(b0,t0,0.3,0x2a2018);
+  for(q=0;q<4;q++){var an=q*1.6+n,ll=rr(1,2);flat.beam(t0,[t0[0]+Math.cos(an)*ll,t0[1]+rr(0.4,1.2),t0[2]+Math.sin(an)*ll],0.1,0x2a2018);}NAT.addCircle(dx2,dz2,0.5);}
+ // ---- isole, scogli e sagome della costa lontana
+ [[560,-120,15],[640,150,28],[705,-215,19],[900,150,16],[950,-170,22]].forEach(function(s){NAT.addIsland(s[0],s[1],s[2]);
+  var im=new THREE.Mesh(new THREE.CylinderGeometry(s[2],s[2]*1.05,0.5,28),new THREE.MeshLambertMaterial({color:0x3b4a2c}));im.position.set(s[0],0.1,s[1]);scene.add(im);
+  var n2=Math.round(s[2]/4);for(var k=0;k<n2;k++){var a=R0()*6.283,d=R0()*s[2]*0.6,x=s[0]+Math.cos(a)*d,z=s[1]+Math.sin(a)*d;tree(x,z,rr(.8,1.2));}
+  for(k=0;k<8;k++){var a2=R0()*6.283,x2=s[0]+Math.cos(a2)*s[2]*0.9,z2=s[1]+Math.sin(a2)*s[2]*0.9;flat.box(x2,0,z2,rr(1.5,3),rr(0.8,2),rr(1.5,3),0x3a3d40);}});
+ // costa lontana: sagome scure oltre il bordo est e ai lati
+ for(n=0;n<24;n++){var ang=n*0.6,rx3=XW-4+(n%3),rz3=-ZW+n*28;flat.box(1008+(n%4)*3,0,-ZW+n*29,rr(14,30),rr(6,22),rr(14,30),0x181d1b);}
+ for(n=0;n<14;n++){flat.box(500+n*36,0,ZW+3,rr(16,30),rr(6,16),rr(10,20),0x181d1b);flat.box(500+n*36,0,-ZW-3,rr(16,30),rr(6,16),rr(10,20),0x181d1b);}
+ // boe luminose lungo la rotta verso i container
+ NAT.buoys=[];for(var bx2=430;bx2<800;bx2+=62){var bz2=-36+Math.sin(bx2*0.03)*14;NAT.buoys.push([bx2,bz2]);
+  glow.box(bx2,0.5,bz2,0.5,0.5,0.5,0xff3b3b);flat.box(bx2,0.0,bz2,0.9,0.6,0.9,0xe8e8e8);}
+ // ---- mesh
+ var mFlat=new THREE.MeshLambertMaterial({vertexColors:true}),mGlow=new THREE.MeshBasicMaterial({vertexColors:true});
+ var mPool=new THREE.MeshBasicMaterial({vertexColors:true,map:G.tex.glow,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ [[flat,mFlat],[glow,mGlow],[gr,lay(null,1)],[dirt,lay(null,3)],[road,lay(null,4)],[mark,lay(null,5)],[sand,lay(null,3)],
+  [fW,lay(stripeTex('#6a5a22','#8a7430','#5a4a1c'),2)],[fC,lay(stripeTex('#2c4a24','#3c6430','#24401e'),2)],[fP,lay(stripeTex('#3a2c20','#4a3828','#2e2218'),2)]
+ ].forEach(function(p){p[0].meshes(p[1]).forEach(function(m){scene.add(m);});});
+ pool.meshes(mPool).forEach(function(m){m.renderOrder=2;scene.add(m);});
+ // ---- acqua (riva irregolare), con ondine che scorrono
+ var wc=document.createElement('canvas');wc.width=wc.height=128;var wx=wc.getContext('2d');wx.fillStyle='#c9d6e4';wx.fillRect(0,0,128,128);
+ for(n=0;n<90;n++){wx.strokeStyle=n%3?'rgba(255,255,255,.35)':'rgba(40,70,100,.35)';wx.lineWidth=1+R0()*1.5;var ax=R0()*128,ay=R0()*128;wx.beginPath();wx.moveTo(ax,ay);wx.quadraticCurveTo(ax+10,ay-3,ax+22,ay);wx.stroke();}
+ var wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+ var P=[],U=[],I=[],zi=0,steps=Math.round(2*ZW/8);
+ for(var s=0;s<=steps;s++){var z=-ZW+s*8,xl=shoreX(z);P.push(xl,0.06,z,XW,0.06,z);U.push(xl/16,z/16,XW/16,z/16);if(s>0){var a=(s-1)*2;I.push(a,a+1,a+3,a,a+3,a+2);}}
+ // verso dei triangoli: normale verso l'alto
+ var wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+ var nn=[];for(var i2=0;i2<P.length/3;i2++)nn.push(0,1,0);wg.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));
+ // l'ordine (a,a+1,a+3) guarda verso il basso con z crescente: li giro
+ for(i2=0;i2<I.length;i2+=3){var t=I[i2+1];I[i2+1]=I[i2+2];I[i2+2]=t;}
+ wg.setIndex(I);wg.computeBoundingSphere();
+ var wm=new THREE.MeshPhongMaterial({color:0x1b3b55,specular:0x8fb0e0,shininess:70,map:wt});
+ var wmesh=new THREE.Mesh(wg,wm);wmesh.frustumCulled=false;scene.add(wmesh);NAT.water=wmesh;NAT.waterTex=wt;
+};
+// onde che scorrono
+G.updateNature=function(dt){if(NAT.waterTex){NAT.waterTex.offset.x+=dt*0.012;NAT.waterTex.offset.y+=dt*0.007;}};
+
+// ------------------------------------------------------------------ minimappa della campagna
+var baseMini=G.drawMiniExtra;
+G.drawMiniExtra=function(mx,S,pl){
+ if(pl.x>LIM-70){
+  mx.save();mx.fillStyle='#1d2c22';mx.fillRect(XC0,-ZMAXL,430-XC0,2*ZMAXL);
+  mx.fillStyle='#24241f';mx.fillRect(XC0-4,-4.5,372-XC0+4,9);mx.fillStyle='#3b3126';mx.fillRect(282,-340,6,680);
+  mx.fillStyle='#15405e';mx.beginPath();var z;mx.moveTo(shoreX(-ZW),-ZW);for(z=-ZW;z<=ZW;z+=10)mx.lineTo(shoreX(z),z);mx.lineTo(XW,ZW);mx.lineTo(XW,-ZW);mx.closePath();mx.fill();
+  mx.fillStyle='#3a4a2a';islands.forEach(function(s){mx.beginPath();mx.arc(s.x,s.z,s.r,0,6.283);mx.fill();});
+  mx.fillStyle='#8a6a3a';piers.forEach(function(p){mx.fillRect(p.x0,p.z0,p.x1-p.x0,p.z1-p.z0);});
+  mx.fillStyle='#6a5a40';[[232,92],[232,-95],[312,-110],[312,114]].forEach(function(f){mx.fillRect(f[0]-5,f[1]-4,10,8);});
+  mx.restore();}
+ if(baseMini)baseMini(mx,S,pl);};
+})();
+
+// Barche guidabili sul Lago Nero e sul mare, nuoto, onde e scia.
+// Una barca è un mezzo come gli altri (G.cars, kind 'barca') ma sta solo sull'acqua: G.wmode dice a G.edgePush (14_natura.js) che regole usare.
+(function(){
+var K=G.carKit,BOAT={acc:9,top:17,steer:1.55,hurt:1.1,thr:6};
+function dk(h,f){return K.dk(h,f);}
+G.makeBoatMesh=function(color){
+ var b=G.softBatch(),bow=G.softBatch(),lt=G.softBatch(),g=new THREE.Group(),out={},W=1.9,L=5.0,WHITE=0xe8e6dc,DECK=0xb89a6a,D2=0x1a1a1c;
+ g.rotation.order='YXZ';
+ // scafo, fascia bianca, ponte di legno
+ b.box(0,-0.15,-0.8,W,0.85,3.4,color);b.box(0,0.3,-0.8,W+0.08,0.1,3.5,WHITE);b.box(0,0.7,-0.85,W-0.22,0.06,3.2,DECK);
+ b.box(0,-0.2,-0.8,W-0.3,0.12,3.3,dk(color,0.4));
+ // consolle, parabrezza, panca, motore fuoribordo
+ b.box(0,0.76,-0.05,0.9,0.42,0.5,WHITE);b.box(0,1.1,-0.05,0.5,0.06,0.3,D2);
+ b.taper(0,0.76,0.3,1.6,0.1,1.5,0.06,0.5,K.GLASS,-0.3);
+ b.box(0,0.76,-1.15,1.4,0.3,0.5,0x2a2f36);b.box(0,1.06,-1.4,1.4,0.34,0.1,0x2a2f36);
+ b.box(0,0.1,-2.6,0.3,0.95,0.4,D2);b.box(0,1.0,-2.6,0.34,0.3,0.46,dk(color,0.8));b.box(0,-0.45,-2.65,0.08,0.45,0.2,K.CHROME);
+ [-1,1].forEach(function(s){b.box(s*0.95,0.76,-1.0,0.06,0.07,3.0,K.CHROME);b.box(s*0.6,0.76,1.2,0.06,0.07,0.9,K.CHROME);});
+ // prua a punta (un tronco di piramide ruotato in avanti)
+ bow.taper(0,0,0,W,0.85,0.18,0.3,1.7,color);bow.taper(0,0,0.28,W-0.3,0.14,0.1,0.1,1.5,DECK);
+ var bg=new THREE.Group();K.addB(bg,bow);bg.rotation.x=Math.PI/2;bg.position.set(0,0.275,0.9);g.add(bg);
+ // luci di navigazione: rossa a sinistra, verde a destra, fanale bianco a poppa e faro a prua
+ lt.box(-0.78,0.66,1.0,0.12,0.12,0.12,0xff2a2a);lt.box(0.78,0.66,1.0,0.12,0.12,0.12,0x2aff6a);lt.box(0,1.1,-2.6,0.14,0.14,0.14,0xfff4cc);lt.box(0,0.9,1.65,0.2,0.14,0.14,0xfff4cc);
+ K.addB(g,b);out.lights=K.addB(g,lt,K.litMat());
+ K.addBeam(g,out,3.4,10,2.2);
+ // pilota
+ var r=G.makePerson({skin:0xd9a37c,shirt:0x2f4a6b,pants:0x1c1d24,hair:0x161412});
+ r.g.position.set(0,0.3,-0.85);r.legL.rotation.x=-1.45;r.legR.rotation.x=-1.45;r.armL.rotation.x=-1.15;r.armR.rotation.x=-1.15;
+ g.add(r.g);out.rider=r.g;
+ // scia di schiuma dietro la poppa
+ if(!G._wakeGeo){G._wakeGeo=new THREE.PlaneGeometry(1,1);G._wakeGeo.rotateX(-Math.PI/2);
+  var c=document.createElement('canvas');c.width=64;c.height=128;var x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gr;x.beginPath();x.moveTo(26,0);x.lineTo(38,0);x.lineTo(64,128);x.lineTo(0,128);x.closePath();x.fill();
+  G._wakeMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending});}
+ var wk=new THREE.Mesh(G._wakeGeo,G._wakeMat.clone());wk.position.set(0,0.1,-2.7);wk.renderOrder=3;wk.userData.wake=1;g.add(wk);out.wake=wk;
+ out.g=g;out.L=L;out.W=W;return out;};
+var _mk=G.makeCarMesh;
+G.makeCarMesh=function(kind,color){if(kind==='barca')return G.makeBoatMesh(color);return _mk.apply(this,arguments);};
+// parametri di guida
+var _vs=G.vehStats;G.vehStats=function(c,VP){if(c.kind==='barca')return BOAT;return _vs?_vs(c,VP):(VP[c.kind]||VP.car);};
+// ogni mezzo usa le regole d'acqua giuste negli urti
+var _cs=G.carSlide;G.carSlide=function(c,dt){var m=G.wmode;G.wmode=c.kind==='barca'?1:0;try{return _cs.call(this,c,dt);}finally{G.wmode=m;}};
+// dondolio sull'acqua
+var _sp=G.setCarPose;G.setCarPose=function(c){_sp.call(this,c);
+ if(c.kind!=='barca')return;
+ var sp=Math.abs(c.sp),st=c.driven?G.in.right:0;
+ c.g.position.y=0.07+Math.sin(G.t*1.7+c.x*0.3)*0.04;
+ c.g.rotation.x=-0.05*Math.min(1,sp/13)+Math.sin(G.t*1.3+c.z*0.2)*0.015;
+ c.g.rotation.z=Math.sin(G.t*1.1+c.z)*0.02-st*Math.min(1,sp/14)*0.12;};
+// a nuoto: più lento, mezzo corpo sott'acqua
+var _up=G.updatePlayer;
+G.updatePlayer=function(dt){var pl=G.pl,I=G.in,f0=I.fwd,r0=I.right,run0=I.run,sw=false;
+ if(pl.mode==='foot'){G.wmode=2;if(G.inWater(pl.x,pl.z)){sw=true;I.fwd*=0.45;I.right*=0.45;I.run=0;}}
+ try{_up.call(this,dt);}finally{G.wmode=0;I.fwd=f0;I.right=r0;I.run=run0;}
+ var was=pl.swim;pl.swim=pl.mode==='foot'&&G.inWater(pl.x,pl.z);
+ if(pl.swim&&!was)G.msg('Sei in acqua! Torna su una barca (E) o nuota a riva. Attento ai coccodrilli!',3.5);};
+var _uc=G.updateContacts;
+G.updateContacts=function(dt){_uc.call(this,dt);var pl=G.pl;
+ if(pl.mode==='foot'&&pl.model&&pl.swim){pl.model.g.position.y=-0.85;}};
+// salire e scendere
+var _tg=G.toggleCar;
+G.toggleCar=function(){var pl=G.pl,c=pl.mode==='car'?pl.car:null,boat=c&&c.kind==='barca';
+ var r=_tg.apply(this,arguments);
+ if(boat&&pl.mode==='foot'){
+  c.sp=0;
+  if(G.inWater(pl.x,pl.z)){ // sceso in acqua: cerca la riva o il pontile più vicino
+   var best=null,bd=1e9,a,d;
+   G.wmode=0;
+   for(d=1.5;d<=10&&!best;d+=1)for(a=0;a<24;a++){var x=c.x+Math.cos(a/24*6.283)*d,z=c.z+Math.sin(a/24*6.283)*d;if(!G.hitStatic(x,z,0.5)){var dd=Math.hypot(x-c.x,z-c.z);if(dd<bd){bd=dd;best=[x,z];}}}
+   if(best){pl.x=best[0];pl.z=best[1];G.msg('Sei sceso dalla barca',1.5);}
+   else G.msg('Sei sceso in acqua! Risali sulla barca (E) o nuota a riva',3);}
+  else G.msg('Sei sceso dalla barca',1.5);}
+ else if(!boat&&pl.mode==='car'&&pl.car&&pl.car.kind==='barca')G.msg('In barca: W/S acceleri e freni, A/D sterzi. Attenzione ai coccodrilli!',3.5);
+ return r;};
+// scia
+var _ucs=G.updateCars;
+G.updateCars=function(dt){_ucs.call(this,dt);
+ for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.kind!=='barca'||!c.g.visible)continue;
+  var wk=c._wk;if(!wk){for(var q=0;q<c.g.children.length;q++)if(c.g.children[q].userData&&c.g.children[q].userData.wake)wk=c._wk=c.g.children[q];}
+  if(!wk)continue;
+  var sp=Math.abs(c.sp),k=Math.min(1,sp/12);wk.visible=sp>0.6;wk.scale.set(1.6+k*2.2,1,2+k*7);wk.position.z=-2.6-(2+k*7)/2;wk.material.opacity=0.15+0.4*k;}};
+// barche ormeggiate al pontile
+G.spawnBoats=function(){
+ var cols=[0xb5342a,0x1d4e89,0x2f6b3a,0xc98a1e];
+ [[372,-4.5],[372,4.5],[383,-4.5],[383,4.5]].forEach(function(p,i){var c=G.spawnParked(cols[i],'barca',p[0],p[1],Math.PI/2);c.moored=true;});};
+})();
+
+// Coccodrilli del Lago Nero: stilizzati, niente sangue. Pattugliano le acque basse, inseguono barche, nuotatori e chi cammina vicino alla riva.
+(function(){
+var NAT=G.NAT,crocs=G.crocs=[];
+function dk(h,f){return G.carKit.dk(h,f);}
+G.makeCrocMesh=function(sc){
+ var b=G.softBatch(),t1=G.softBatch(),t2=G.softBatch(),lt=G.softBatch(),g=new THREE.Group(),OL=0x39452a,DK=0x242d1a,BEL=0x8a9466,K=G.carKit;
+ // corpo e dorso a creste
+ b.box(0,0,0.1,0.95,0.5,2.0,OL);for(var i=0;i<6;i++)b.box(0,0.5,-0.5+i*0.32,0.2,0.1,0.18,DK);
+ // testa, muso e mandibola inferiore con i denti
+ b.box(0,0.02,1.4,0.64,0.34,0.62,OL);b.box(0,0.04,2.0,0.4,0.2,0.85,OL);b.box(0,-0.1,1.95,0.36,0.08,0.9,BEL);
+ for(i=0;i<5;i++){b.box(-0.2,-0.04,1.65+i*0.17,0.03,0.07,0.04,0xe8e4d0);b.box(0.2,-0.04,1.65+i*0.17,0.03,0.07,0.04,0xe8e4d0);}
+ // zampe
+ [[-0.58,-0.2,0.65],[0.58,-0.2,0.65],[-0.58,-0.2,-0.45],[0.58,-0.2,-0.45]].forEach(function(p){b.box(p[0],p[1],p[2],0.3,0.16,0.5,DK);});
+ // occhi che brillano nel buio
+ lt.box(-0.2,0.38,1.32,0.1,0.07,0.1,0xffd23b);lt.box(0.2,0.38,1.32,0.1,0.07,0.1,0xffd23b);
+ // coda in due pezzi che ondeggiano
+ t1.box(0,0.0,-0.5,0.62,0.36,1.0,OL);for(i=0;i<3;i++)t1.box(0,0.36,-0.3-i*0.28,0.16,0.08,0.16,DK);
+ t2.box(0,0.0,-0.5,0.4,0.26,1.0,OL);t2.box(0,0.0,-1.45,0.2,0.16,0.9,OL);
+ K.addB(g,b);K.addB(g,lt,K.litMat());
+ var g1=new THREE.Group(),g2=new THREE.Group();g1.position.set(0,0.0,-0.9);g2.position.set(0,0,-1.0);
+ K.addB(g1,t1);K.addB(g2,t2);g1.add(g2);g.add(g1);
+ g.rotation.order='YXZ';g.scale.set(sc,sc,sc);g.userData.t1=g1;g.userData.t2=g2;return g;};
+var HOMES=[[420,110,38,2],[455,200,42,2],[400,265,40,2],[500,95,34,1],[385,60,22,1],[640,150,40,4],[800,-70,70,2]];
+G.spawnCrocs=function(){
+ HOMES.forEach(function(h){for(var k=0;k<h[3];k++){
+  var sc=0.95+Math.random()*0.5,g=G.makeCrocMesh(sc),x=h[0],z=h[1],t;
+  for(t=0;t<40;t++){var a=Math.random()*6.283,d=Math.random()*h[2],px=h[0]+Math.cos(a)*d,pz=h[1]+Math.sin(a)*d;if(NAT.dWater(px,pz)<-3){x=px;z=pz;break;}}
+  var c={g:g,x:x,z:z,a:Math.random()*6.283,sp:0,sc:sc,hp:40+sc*30,maxhp:40+sc*30,home:h,tx:x,tz:z,wt:0,lastBite:-9,dead:0,sight:h[2]>35?36:30,hunt:false};
+  g.position.set(x,0.02,z);G.scene.add(g);crocs.push(c);}});};
+G.crocHit=function(c,dmg){
+ if(c.dead>0)return;c.hp-=dmg;c.hunt=true;c.hurtT=0.3;
+ if(c.hp<=0){c.dead=50;c.hunt=false;G.msg('Coccodrillo fuori combattimento',1.8);}};
+function nearestCroc(x,z,r){var best=null,bd=r;for(var i=0;i<crocs.length;i++){var c=crocs[i];if(c.dead>0)continue;var d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;best=c;}}return best;}
+G.nearestCroc=nearestCroc;
+// pugni e mazza contro i coccodrilli
+var _pu=G.punch;G.punch=function(){var pl=G.pl,had=pl.punchT>0;_pu.apply(this,arguments);
+ if(!had&&pl.punchT>0){var c=nearestCroc(pl.x+Math.sin(pl.a)*1.4,pl.z+Math.cos(pl.a)*1.4,2.6);if(c)G.crocHit(c,10);}};
+var _at=G.attack;G.attack=function(){var pl=G.pl,w=pl.weapon,ready=pl.atkT<=0;_at.apply(this,arguments);
+ if(ready&&w==='mazza'&&pl.atkT>0){var c=nearestCroc(pl.x+Math.sin(pl.a)*1.5,pl.z+Math.cos(pl.a)*1.5,2.8);if(c)G.crocHit(c,28);}};
+function turn(c,want,rate,dt){c.a+=G.clamp(G.wrap(want-c.a),-rate*dt,rate*dt);}
+function step(c,sp,dt){
+ var nx=c.x+Math.sin(c.a)*sp*dt,nz=c.z+Math.cos(c.a)*sp*dt;
+ if(NAT.dWater(nx,nz)<2.5){c.x=nx;c.z=nz;return true;}
+ return false;}
+var biteMsgT=0;
+G.updateCrocs=function(dt){
+ var pl=G.pl,i,c;if(biteMsgT>0)biteMsgT-=dt;
+ var inBoat=pl.mode==='car'&&pl.car&&pl.car.kind==='barca',swim=pl.mode==='foot'&&pl.swim,shore=pl.mode==='foot'&&!pl.swim&&pl.x>NAT.XC0&&NAT.dWater(pl.x,pl.z)<3.5;
+ var prey=inBoat?1:swim?2:shore?3:0;
+ for(i=0;i<crocs.length;i++){c=crocs[i];
+  var dx=pl.x-c.x,dz=pl.z-c.z,d=Math.hypot(dx,dz);
+  c.g.visible=d<240;
+  if(c.dead>0){c.dead-=dt;c.g.position.y=Math.max(-0.7,c.g.position.y-dt*0.5);c.g.rotation.z=Math.min(Math.PI,c.g.rotation.z+dt*3);
+   if(c.dead<=0){c.hp=c.maxhp;c.g.rotation.z=0;c.g.position.y=0.02;c.hunt=false;}continue;}
+  if(d>260){continue;}
+  // inseguimento
+  if(prey&&d<c.sight)c.hunt=true;else if(!prey||d>c.sight*1.7)c.hunt=false;
+  var moving=0;
+  if(c.hunt&&prey){
+   turn(c,Math.atan2(dx,dz),3.4,dt);
+   var want=d>3?6.8:1.2;c.sp+=G.clamp(want-c.sp,-12*dt,6*dt);
+   if(!step(c,c.sp,dt))c.sp*=0.5;moving=c.sp;
+   if(d<2.7+c.sc*0.4&&G.t-c.lastBite>1.3){c.lastBite=G.t;c.biteT=0.35;
+    var dmg=prey===1?9:prey===2?16:12;G.hurt(dmg*(0.8+c.sc*0.3));
+    if(prey===1){pl.car.sp*=0.55;}
+    if(biteMsgT<=0){biteMsgT=2.5;G.msg('Un coccodrillo ti ha morso!',1.8);}}}
+  else{
+   c.wt-=dt;
+   if(c.wt<=0||Math.hypot(c.tx-c.x,c.tz-c.z)<2.5){c.wt=3+Math.random()*5;
+    for(var t=0;t<12;t++){var a=Math.random()*6.283,r=Math.random()*c.home[2],px=c.home[0]+Math.cos(a)*r,pz=c.home[1]+Math.sin(a)*r;if(NAT.dWater(px,pz)<-3){c.tx=px;c.tz=pz;break;}}}
+   turn(c,Math.atan2(c.tx-c.x,c.tz-c.z),1.2,dt);
+   var tw=c.wt>5?0.4:1.3;c.sp+=(tw-c.sp)*Math.min(1,dt*2);if(!step(c,c.sp,dt)){c.wt=0;c.sp*=0.5;}moving=c.sp;}
+  c.g.position.set(c.x,NAT.dWater(c.x,c.z)<0?0.02:0.16,c.z);c.g.rotation.y=c.a;
+  var w=Math.sin(G.t*(2+moving*0.9)+i)*(0.2+Math.min(0.5,moving*0.07)),u=c.g.userData;u.t1.rotation.y=w;u.t2.rotation.y=-w*1.3;
+  // morso: il muso si solleva un istante
+  if(c.biteT>0){c.biteT-=dt;c.g.rotation.x=-Math.sin(c.biteT/0.35*Math.PI)*0.35;}else c.g.rotation.x=0;
+ }};
+var br=G.resetProgress;
+G.resetProgress=function(){if(br)br();for(var i=0;i<crocs.length;i++){var c=crocs[i];c.hp=c.maxhp;c.dead=0;c.hunt=false;c.g.rotation.z=0;c.g.position.y=0.02;}};
+})();
+
+// Mare aperto: container alla deriva, casse da recuperare in barca e il capitolo 9 della storia ("Il carico in mare").
+(function(){
+var NAT=G.NAT,S=G.story;
+var CONT=[[800,-70,0.3,0,12.2],[814,-79,1.2,1,6.1],[788,-60,-0.6,2,12.2],[826,-64,0.1,3,6.1],[774,-78,1.9,4,12.2],[806,-48,2.4,0,6.1],[795,-94,0.8,1,12.2],[832,-92,-1.0,3,6.1],[770,-46,0.5,2,6.1],[860,-20,1.4,1,12.2],[742,-100,2.8,4,6.1]];
+var CCOL=[0xc4521e,0x1f4e8c,0x8a1c1c,0x2f6b3a,0x8a8f94];
+var conts=[],cratePts=[[812,-56],[762,-98],[676,142]];
+var PIER={x:396,z:0,name:'PONTILE DEL LAGO',col:0x3bd1ff};
+G.buildMare=function(scene){
+ CONT.forEach(function(c,i){
+  var L=c[4],col=CCOL[c[3]],dkc=G.carKit.dk(col,0.6),b=new G.Batch(),g=new THREE.Group();
+  b.box(0,0.0,0,2.44,2.6,L,col);
+  for(var k=-L/2+0.4;k<L/2-0.3;k+=0.45){b.box(1.24,0.15,k,0.08,2.3,0.2,dkc);b.box(-1.24,0.15,k,0.08,2.3,0.2,dkc);}
+  b.box(0,2.6,0,2.5,0.1,L+0.05,dkc);b.box(0,-0.05,0,2.5,0.12,L+0.05,dkc);
+  b.box(0,0.1,L/2+0.03,2.3,2.4,0.08,dk2(col));b.box(-0.55,0.3,L/2+0.09,0.08,2.0,0.06,0xb9bcc2);b.box(0.55,0.3,L/2+0.09,0.08,2.0,0.06,0xb9bcc2);
+  b.box(0,1.2,-L/2-0.03,2.3,1.2,0.04,0xe8e8e8);
+  b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){g.add(m);});
+  g.position.set(c[0],0.5,c[1]);g.rotation.y=c[2];g.rotation.z=(i%3-1)*0.04;g.userData.ph=i*1.7;scene.add(g);conts.push(g);
+  for(var q=-L/2+1.4;q<=L/2-1.2;q+=2.4)NAT.addCircle(c[0]+Math.sin(c[2])*q,c[1]+Math.cos(c[2])*q,1.5);});
+ function dk2(h){return G.carKit.dk(h,0.8);}
+};
+// ---- casse galleggianti
+var crates=[];
+function crateMesh(){
+ var g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x6b4a2a}),d=new THREE.MeshLambertMaterial({color:0x2e2012});
+ var b=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.9,1.3),m);b.position.y=0.3;g.add(b);
+ [-0.35,0.35].forEach(function(z){var s=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.94,0.1),d);s.position.set(0,0.3,z);g.add(s);});
+ var lb=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.3,0.02),new THREE.MeshBasicMaterial({color:0xf2f2f2}));lb.position.set(0,0.4,0.66);g.add(lb);
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.12,6,24),new THREE.MeshBasicMaterial({color:0x7dff6b,fog:false}));ring.rotation.x=Math.PI/2;ring.position.y=0.12;g.add(ring);g.userData.ring=ring;
+ var col=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,60,14,1,true),new THREE.MeshBasicMaterial({color:0x7dff6b,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide,fog:false}));col.position.y=30;g.add(col);
+ return g;}
+function clearOf(x,z){for(var i=0;i<CONT.length;i++){var c=CONT[i];for(var q=-c[4]/2;q<=c[4]/2;q+=1.5)if(Math.hypot(c[0]+Math.sin(c[2])*q-x,c[1]+Math.cos(c[2])*q-z)<4.5)return false;}return true;}
+function placeCrates(){
+ clearCrates();
+ cratePts.forEach(function(p,i){var x=p[0],z=p[1],t=0;while(!clearOf(x,z)&&t<30){x+=1.5;z-=1.0;t++;}
+  var g=crateMesh();g.position.set(x,0.08,z);G.scene.add(g);crates.push({g:g,x:x,z:z,got:false,ph:i*2.1});});
+}
+function clearCrates(){crates.forEach(function(c){G.scene.remove(c.g);});crates=[];}
+S.cargo=0;
+function left(){return crates.filter(function(c){return !c.got;});}
+function nearestLeft(){var pl=G.pl,best=null,bd=1e9;left().forEach(function(c){var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<bd){bd=d;best=c;}});return best;}
+G.updateMare=function(dt){
+ conts.forEach(function(g){g.position.y=0.5+Math.sin(G.t*0.8+g.userData.ph)*0.06;g.rotation.x=Math.sin(G.t*0.6+g.userData.ph)*0.015;});
+ crates.forEach(function(c){c.g.position.y=0.08+Math.sin(G.t*1.5+c.ph)*0.07;c.g.userData.ring.rotation.z+=dt*1.5;c.g.visible=!c.got;});};
+function moored(){var pl=G.pl,best=null,bd=1e9;for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(c.kind!=='barca')continue;var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<bd){bd=d;best=c;}}return best;}
+// ---- nuovi tipi di passo della storia
+S.ext.boat={
+ target:function(){var b=moored();return b?{x:b.x,z:b.z,name:'BARCA',col:0x3bd1ff}:PIER;},
+ update:function(){var pl=G.pl;if(pl.mode==='car'&&pl.car&&pl.car.kind==='barca'){G.msg('Salpa verso i container: segui le boe rosse e la colonna di luce',4);S.advance();}},
+ hint:null};
+S.ext.crates={
+ begin:function(){S.cargo=0;placeCrates();},
+ target:function(){var c=nearestLeft();return c?{x:c.x,z:c.z,name:'CASSA '+(S.cargo+1)+'/3',col:0x7dff6b}:null;},
+ text:function(st){return 'Recupera le casse in mare: '+S.cargo+'/3 (colonne verdi, usa la barca; attenti ai coccodrilli)';},
+ update:function(dt){var pl=G.pl,inBoat=pl.mode==='car'&&pl.car&&pl.car.kind==='barca',sw=pl.mode==='foot'&&pl.swim;
+  if(!inBoat&&!sw)return;
+  crates.forEach(function(c){if(c.got)return;if(Math.hypot(c.x-pl.x,c.z-pl.z)<(inBoat?6.2:3.2)){c.got=true;S.cargo++;G.pl.money+=200;G.msg('Cassa recuperata '+S.cargo+'/3 (+$200)',3);}});
+  if(S.cargo>=3){S.advance();}},
+ clean:function(){clearCrates();S.cargo=0;}};
+S.ext.allarme={
+ begin:function(){
+  G.pl.crimeCool=0;G.crime(2,'La guardia costiera ti ha visto! La polizia ti aspetta al pontile');G.pl.wanted=Math.max(G.pl.wanted,2);G.pl.lastCrime=G.t;
+  for(var k=0;k<2;k++){var c=G.spawnPolice(true,true);c.x=344;c.z=k?9:-9;c.a=-Math.PI/2;c.sp=0;c.ni=0;c.nj=0;}
+  S.advance();}};
+// ---- capitolo 9
+G.STORY.push({title:'Il carico in mare',retry:0,brief:[
+ 'Una nave in avaria al largo, a est della città, si è liberata di qualche container. Dentro ce n\'erano tre pieni di roba che sulla carta non è mai esistita. Roba nostra.',
+ 'Fuori dal cancello est la strada porta al Lago Nero. Al pontile ci sono delle barche ormeggiate: prendine una e portati al largo. Le boe rosse ti guidano fino ai container, e le tre casse sono segnate da colonne di luce verde.',
+ 'Attento all\'acqua. Nelle zone basse a sud vivono i coccodrilli, e non accettano né scuse né pagamenti. L\'ultima cassa galleggia vicino all\'isolotto, proprio dove fanno il nido. Se cadi in acqua, nuota subito verso la barca.',
+ 'Recupera le tre casse e riportale al pontile. Qualcuno alla guardia costiera avrà sentito la radio: quando arrivi, la polizia ti aspetta. Seminala e porta tutto al garage. Duchessa dice che porta fortuna a chi non annega.'],
+ steps:[
+ {t:'goto',to:PIER,txt:'Esci dal cancello est e raggiungi il PONTILE DEL LAGO (cerchio azzurro)',r:11,veh:'any',time:0,pay:0},
+ {t:'boat',txt:'Sali su una barca ormeggiata: avvicinati e premi E',hint:function(where,t,K){return 'Le barche sono ormeggiate ai lati del pontile, '+where+'. Avvicinati a una e premi '+K('Esali')+' per salire. Poi W accelera, A e D sterzano.';}},
+ {t:'crates',txt:'Recupera le casse in mare',hint:function(where,t,K){return 'Segui le boe rosse verso est: i container sono a circa 450 metri dal pontile. La cassa più vicina è '+where+'. Guida la barca fino alla colonna verde: si raccoglie da sola. Evita le zone con i coccodrilli e, se sei in acqua, risali con '+K('Esali')+'.';}},
+ {t:'allarme'},
+ {t:'goto',to:{x:388,z:0,name:'PONTILE DEL LAGO',col:0x3bd1ff},txt:'Torna in barca al PONTILE DEL LAGO: la polizia ti aspetta',r:12,veh:'boat',time:0,pay:0,
+  hint:function(where){return 'Torna al pontile in barca, '+where+'. La polizia è sulla riva: non può entrare in acqua, quindi pensa prima a un piano per scendere.';}},
+ {t:'clean',txt:'Scendi dalla barca e semina la polizia'},
+ {t:'goto',to:'garage',txt:'Porta il carico al GARAGE FERRANTE',r:7,veh:'any',time:0,pay:2500},
+ {t:'say',who:'Salvo',txt:'Tre casse, e nessun coccodrillo in meno... a parte quelli che hai fatto arrabbiare. Don Aurelio dice che il mare ti vuole bene. Per ora i capitoli finiscono qui: la città, il lago e il mare sono tuoi.'}]});
+// i passi nuovi usano S.advance (esportato da 10_story.js)
+})();
+// aggancio finale: costruzione e aggiornamento delle zone fuori dalle mura
+(function(){
+var bp=G.buildPois;
+G.buildPois=function(scene){bp.call(this,scene);G.buildNature(scene);G.buildMare(scene);G.spawnBoats();G.spawnCrocs();};
+var um=G.updateMission;
+G.updateMission=function(dt){um.call(this,dt);G.updateNature(dt);G.updateCrocs(dt);G.updateMare(dt);};
 })();
 
 (function(){

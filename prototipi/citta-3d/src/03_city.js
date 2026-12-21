@@ -22,9 +22,10 @@ G.buildCity=function(scene){
  paveRect(0,OC,OL,SW,0.125);paveRect(0,-OC,OL,SW,0.125);paveRect(OC,0,SW,G.SPAN+R,0.125);paveRect(-OC,0,SW,G.SPAN+R,0.125);
  // mura di cinta con contrafforti e merli
  var WL=G.LIM+1.2,WC=0x3a3836;
- flat.box(0,0,WL,OL+4,8,1.6,WC);flat.box(0,0,-WL,OL+4,8,1.6,WC);flat.box(WL,0,0,1.6,8,OL+4,WC);flat.box(-WL,0,0,1.6,8,OL+4,WC);
- for(var wq=-OL/2;wq<=OL/2;wq+=12){[[wq,WL-0.9],[wq,-WL+0.9],[WL-0.9,wq],[-WL+0.9,wq]].forEach(function(p){flat.box(p[0],0,p[1],1.4,8.6,1.4,0x302e2d);flat.spire(p[0],8.6,p[1],1.4,1.6,0x302e2d);});}
- for(wq=-OL/2+3;wq<OL/2;wq+=3){flat.box(wq,8,WL,1.4,0.9,1.6,WC);flat.box(wq,8,-WL,1.4,0.9,1.6,WC);flat.box(WL,8,wq,1.6,0.9,1.4,WC);flat.box(-WL,8,wq,1.6,0.9,1.4,WC);}
+ flat.box(0,0,WL,OL+4,8,1.6,WC);flat.box(0,0,-WL,OL+4,8,1.6,WC);var GT=G.GATE,gl=(OL+4)/2-GT,gc=GT+gl/2; // il lato est ha un cancello al centro (la strada per la campagna)
+ flat.box(WL,0,gc,1.6,8,gl,WC);flat.box(WL,0,-gc,1.6,8,gl,WC);flat.box(-WL,0,0,1.6,8,OL+4,WC);
+ for(var wq=-OL/2;wq<=OL/2;wq+=12){[[wq,WL-0.9],[wq,-WL+0.9],[WL-0.9,wq],[-WL+0.9,wq]].forEach(function(p,ix){if(ix===2&&Math.abs(p[1])<G.GATE+1)return;flat.box(p[0],0,p[1],1.4,8.6,1.4,0x302e2d);flat.spire(p[0],8.6,p[1],1.4,1.6,0x302e2d);});}
+ for(wq=-OL/2+3;wq<OL/2;wq+=3){flat.box(wq,8,WL,1.4,0.9,1.6,WC);flat.box(wq,8,-WL,1.4,0.9,1.6,WC);if(Math.abs(wq)>G.GATE+1)flat.box(WL,8,wq,1.6,0.9,1.4,WC);flat.box(-WL,8,wq,1.6,0.9,1.4,WC);}
  function treeOf(B,x,z,s){s=s||1;var p=dp(treePal);B.box(x,0.12,z,0.32*s,2.2*s,0.32*s,0x2e2118);
   B.box(x,0.12+1.9*s,z,2.6*s,1.5*s,2.6*s,p[0]);B.box(x,0.12+3.2*s,z,2.0*s,1.2*s,2.0*s,p[1]);B.box(x,0.12+4.2*s,z,1.2*s,0.9*s,1.2*s,p[1]);
   B.box(x+0.9*s,0.12+2.5*s,z+0.5*s,1.2*s,1.0*s,1.2*s,p[0]);G.addCircle(x,z,0.4);}
@@ -195,9 +196,10 @@ G.buildCity=function(scene){
  // sfondo: skyline di sagome gotiche con finestre accese
  var grays=[0x3a3c44,0x34363d,0x2e3037,0x40424a];
  for(var q=0;q<110;q++){var an=G.rng()*6.283,rr=G.LIM+G.rr(50,230),w=G.rr(20,45),hh=G.rr(25,140),bx=Math.cos(an)*rr,bz=Math.sin(an)*rr,gc=G.pick(grays);
-  twr.box(bx,0,bz,w,hh,w,gc,16,14,G.rng(),0);
-  var v=D();if(v<.35)flat.spire(bx,hh,bz,w*0.6,dr(15,40),0x15161a);
-  else if(v<.6){twr.box(bx,hh,bz,w*0.6,hh*0.2,w*0.6,gc,16,14,D(),0);flat.spire(bx,hh*1.2,bz,w*0.3,dr(10,25),0x15161a);}}
+  var east=bx>G.LIM+15&&Math.abs(bz)<420,TW=east?new G.Batch():twr,FL=east?new G.Batch():flat; // a est c'è la campagna: sagome fuori mappa
+  TW.box(bx,0,bz,w,hh,w,gc,16,14,G.rng(),0);
+  var v=D();if(v<.35)FL.spire(bx,hh,bz,w*0.6,dr(15,40),0x15161a);
+  else if(v<.6){TW.box(bx,hh,bz,w*0.6,hh*0.2,w*0.6,gc,16,14,D(),0);FL.spire(bx,hh*1.2,bz,w*0.3,dr(10,25),0x15161a);}}
  // mesh
  var mFlat=new THREE.MeshLambertMaterial({vertexColors:true});
  var mBld=new THREE.MeshLambertMaterial({vertexColors:true,map:G.tex.win,emissive:0xffffff,emissiveMap:G.tex.winE});

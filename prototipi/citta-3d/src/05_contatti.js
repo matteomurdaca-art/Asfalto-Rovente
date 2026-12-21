@@ -19,9 +19,8 @@ G.carImpact=function(c,info){
 
 // spinta minima per far uscire un cerchio (x,z,r) dagli ostacoli fissi; null se è libero
 function staticPush(x,z,r){
- var px=0,pz=0,kind=null,i,s,c,dx,dz,d2,d,m,L=G.LIM-r;
- if(x>L){px+=L-x;kind='bordo';}else if(x<-L){px+=-L-x;kind='bordo';}
- if(z>L){pz+=L-z;kind='bordo';}else if(z<-L){pz+=-L-z;kind='bordo';}
+ var px=0,pz=0,kind=null,i,s,c,dx,dz,d2,d,m,ep=G.edgePush(x,z,r);
+ if(ep){px+=ep[0];pz+=ep[1];kind='bordo';}
  for(i=0;i<G.solids.length;i++){s=G.solids[i];
   if(x+r<=s.x0||x-r>=s.x1||z+r<=s.z0||z-r>=s.z1)continue;
   dx=x-G.clamp(x,s.x0,s.x1);dz=z-G.clamp(z,s.z0,s.z1);d2=dx*dx+dz*dz;
