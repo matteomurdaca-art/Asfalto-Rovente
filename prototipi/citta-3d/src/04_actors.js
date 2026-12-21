@@ -44,7 +44,7 @@ G.animPerson=function(p,spd,dt,punch){
  if(punch>0)p.armR.rotation.x=-Math.sin((1-punch/0.3)*Math.PI)*1.9;};
 var skins=[0xf1c8a5,0xd9a37c,0xa87550,0x7a5236],shirts=[0x8c1c1c,0x2f4a6b,0x6b5a3a,0x3a5a4a,0x4a3a5a,0xd8d4c8,0x5a5a5a,0x7a2a2a],pants=[0x1c1d24,0x2a3444,0x3a3a42,0x4a463c],hairs=[0x161412,0x4a2e1e,0xb89058,0x777777];
 var coats=[0x262421,0x3a3530,0x7a6a4e,0x1c1d22,0x4a4038,0x5a1414],hats=[0x151517,0x3a3530,0x4a3e32];
-function pedLook(){var o={skin:G.rpick(skins),shirt:G.rpick(shirts),pants:G.rpick(pants),hair:G.rpick(hairs)},r=Math.random();
+function pedLook(){var o={skin:G.rpick(skins),shirt:G.rpick(shirts),pants:G.rpick(pants),hair:G.rpick(hairs),female:Math.random()<.45},r=Math.random();
  if(Math.random()<.4)o.coat=G.rpick(coats);if(r<.25){o.hat='fedora';o.hatCol=G.rpick(hats);o.band=0x111111;}else if(r<.35){o.hat='cap';o.hatCol=G.rpick(hats);}
  return o;}
 G.pedPos=function(n){return[G.blockC(n.bi)+n.sx*G.HH,G.blockC(n.bj)+n.sz*G.HH];};
