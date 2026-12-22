@@ -33,6 +33,7 @@
 - [x] Audio sintetizzato (senza file): musica gangster/hip-hop, spari, pugni, motori (auto, moto, barca), sirena, portiere, schianti; tasto audio e tasto M
 - [x] Personaggi più umani: pedoni, poliziotti e negozianti con la stessa anatomia del protagonista (uomini e donne, capelli, viso, vestiti vari), gomiti e ginocchia che si piegano, camminata/corsa naturali, respiro da fermi
 - [x] Armeria: giubbotto antiproiettile (assorbe il 70% dei colpi) e bodyguard assumibile (ti segue, spara a polizia e aggressori, prende i colpi per te, ti libera dall'arresto)
+- [x] Ciclo giorno/notte: una giornata completa dura 2 ore reali (1 ora di gioco = 5 min), alba/giorno/tramonto/notte con cielo, luci, lampioni e fari; orologio in alto; si ferma in pausa; ora salvata
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 

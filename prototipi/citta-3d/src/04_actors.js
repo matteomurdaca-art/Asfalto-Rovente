@@ -96,7 +96,7 @@ G.scarePeds=function(x,z,r){for(var i=0;i<G.peds.length;i++){var p=G.peds[i];if(
 var carCols=[0x7a0e14,0x1d2a3e,0xd9d4c2,0x1c1d22,0x2f3e34,0x5c6066,0x4a2a22,0xa8955e,0x3a2a44,0x111114,0xb9b9b4,0x9e1b1b];
 var CHROME=0xb9bcc2,GLASS=0x121a26,TIRE=0x0d0d0d;
 var beamGeo=new THREE.PlaneGeometry(1,1);beamGeo.rotateX(-Math.PI/2);var _bm=null;
-function addBeam(g,out,w,l,z){if(!_bm)_bm=new THREE.MeshBasicMaterial({map:G.tex.beam,color:0xffe7b0,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false});
+function addBeam(g,out,w,l,z){if(!_bm)_bm=new THREE.MeshBasicMaterial({map:G.tex.beam,color:0xffe7b0,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false});G.beamMat=_bm;
  var m=new THREE.Mesh(beamGeo,_bm);m.scale.set(w,1,l);m.position.set(0,0.09,z+l/2);m.renderOrder=3;g.add(m);out.beam=m;}
 function wheel(b,x,y,z,r,w,side){b.cylX(x,y,z,r,w,12,TIRE);b.cylX(x+side*w*0.12,y,z,r*0.5,w*0.9,10,0x7d8086);b.cylX(x+side*w*0.2,y,z,r*0.18,w*0.9,6,0x2a2a2a);}
 G.makeBikeMesh=function(kind,color){

@@ -11,9 +11,9 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,G.coarse?1.5:2));rend
 $('stage').appendChild(renderer.domElement);G.renderer=renderer;
 // notte crepuscolare in stile noir: cielo scuro con l'ultimo rosso all'orizzonte, luna, nebbia, pioggia
 scene.background=new THREE.Color(0x0b0d14);scene.fog=new THREE.Fog(0x0e1018,60,330);
-scene.add(new THREE.HemisphereLight(0x7f8fc0,0x1a1414,0.75));
-var sun=new THREE.DirectionalLight(0xb4c4ff,0.55);sun.position.set(-90,150,60);scene.add(sun);
-var rim=new THREE.DirectionalLight(0xff6a4a,0.18);rim.position.set(120,25,-160);scene.add(rim);
+G.hemi=new THREE.HemisphereLight(0x7f8fc0,0x1a1414,0.75);scene.add(G.hemi);
+var sun=new THREE.DirectionalLight(0xb4c4ff,0.55);sun.position.set(-90,150,60);scene.add(sun);G.sunL=sun;
+var rim=new THREE.DirectionalLight(0xff6a4a,0.18);rim.position.set(120,25,-160);scene.add(rim);G.rimL=rim;
 // cielo
 (function(){var g=new THREE.SphereGeometry(700,24,16),p=g.attributes.position,c=[],i;
  var H=[[0.0,[0.42,0.10,0.08]],[0.06,[0.26,0.07,0.09]],[0.16,[0.09,0.06,0.12]],[0.4,[0.04,0.045,0.09]],[1,[0.01,0.012,0.03]]];
@@ -27,14 +27,14 @@ var rim=new THREE.DirectionalLight(0xff6a4a,0.18);rim.position.set(120,25,-160);
  // stelle
  var sp=[],R=G.mulberry(99);for(i=0;i<500;i++){var u=R()*6.283,v=0.18+R()*1.3,r=650;sp.push(Math.cos(u)*Math.cos(v)*r,Math.sin(v)*r,Math.sin(u)*Math.cos(v)*r);}
  var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
- G.sky.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfd8ff,size:1.6,sizeAttenuation:false,fog:false,depthWrite:false})));
+ G.stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfd8ff,size:1.6,sizeAttenuation:false,fog:false,depthWrite:false,transparent:true}));G.sky.add(G.stars);
  // luna con alone
  var mp=new THREE.Vector3(-260,300,180);
- var moon=new THREE.Mesh(new THREE.CircleGeometry(20,28),new THREE.MeshBasicMaterial({color:0xf4f1e6,fog:false,depthWrite:false}));moon.position.copy(mp);moon.lookAt(0,0,0);G.sky.add(moon);
+ var moon=new THREE.Mesh(new THREE.CircleGeometry(20,28),new THREE.MeshBasicMaterial({color:0xf4f1e6,fog:false,depthWrite:false}));moon.material.transparent=true;moon.position.copy(mp);moon.lookAt(0,0,0);G.sky.add(moon);G.moonMesh=moon;
  var hc=document.createElement('canvas');hc.width=hc.height=128;var hx=hc.getContext('2d'),hg=hx.createRadialGradient(64,64,10,64,64,64);
  hg.addColorStop(0,'rgba(220,225,255,.55)');hg.addColorStop(.4,'rgba(160,170,220,.18)');hg.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=hg;hx.fillRect(0,0,128,128);
  var halo=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),transparent:true,blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));
- halo.position.copy(mp).multiplyScalar(1.01);halo.lookAt(0,0,0);G.sky.add(halo);})();
+ halo.position.copy(mp).multiplyScalar(1.01);halo.lookAt(0,0,0);G.sky.add(halo);G.moonHalo=halo;})();
 // pioggia sottile che segue la camera (due strati per ripetersi senza salti)
 (function(){var n=900,v=[],R=G.mulberry(5),i,H=40;
  for(i=0;i<n;i++){var x=(R()-.5)*70,y=R()*H,z=(R()-.5)*70;v.push(x,y,z,x-0.12,y-1.1,z+0.06,x,y+H,z,x-0.12,y+H-1.1,z+0.06);}

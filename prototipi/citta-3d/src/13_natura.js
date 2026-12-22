@@ -173,6 +173,7 @@ G.buildNature=function(scene){
  // ---- mesh
  var mFlat=new THREE.MeshLambertMaterial({vertexColors:true}),mGlow=new THREE.MeshBasicMaterial({vertexColors:true});
  var mPool=new THREE.MeshBasicMaterial({vertexColors:true,map:G.tex.glow,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+ G.mats=G.mats||{};G.mats.natPool=mPool;
  [[flat,mFlat],[glow,mGlow],[gr,lay(null,1)],[dirt,lay(null,3)],[road,lay(null,4)],[mark,lay(null,5)],[sand,lay(null,3)],
   [fW,lay(stripeTex('#6a5a22','#8a7430','#5a4a1c'),2)],[fC,lay(stripeTex('#2c4a24','#3c6430','#24401e'),2)],[fP,lay(stripeTex('#3a2c20','#4a3828','#2e2218'),2)]
  ].forEach(function(p){p[0].meshes(p[1]).forEach(function(m){scene.add(m);});});

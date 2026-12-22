@@ -211,10 +211,11 @@ G.buildCity=function(scene){
  var mPool=new THREE.MeshBasicMaterial({vertexColors:true,map:G.tex.glow,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  [[flat,mFlat],[bld,mBld],[twr,mTwr],[shopB,mShop],[glow,mGlow],[mark,mMark],[pave,mPave]].forEach(function(p){p[0].meshes(p[1]).forEach(function(m){scene.add(m);});});
  pool.meshes(mPool).forEach(function(m){m.renderOrder=2;scene.add(m);});
+ G.mats={bld:mBld,twr:mTwr,shop:mShop,glow:mGlow,pool:mPool};
  // asfalto bagnato
  var as=new THREE.PlaneGeometry(G.SPAN+R,G.SPAN+R);as.rotateX(-Math.PI/2);var rep=(G.SPAN+R)/9;
  var uv=as.attributes.uv;for(i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*rep,uv.getY(i)*rep);
- var road=new THREE.Mesh(as,new THREE.MeshPhongMaterial({color:0x3a3d45,map:G.tex.asphalt,specular:0x445066,shininess:60}));road.position.y=0.005;scene.add(road);
+ var road=new THREE.Mesh(as,new THREE.MeshPhongMaterial({color:0x3a3d45,map:G.tex.asphalt,specular:0x445066,shininess:60}));road.position.y=0.005;scene.add(road);G.mats.road=road.material;
  G.lampMats={};
  lk.forEach(function(key){G.lampMats[key]=new THREE.MeshBasicMaterial({color:0x333333});lampB[key].meshes(G.lampMats[key]).forEach(function(m){scene.add(m);});});
  // minimappa
