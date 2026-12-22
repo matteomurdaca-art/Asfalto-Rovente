@@ -32,6 +32,7 @@
 - [x] Capitolo 9 "Il carico in mare": barca, 3 casse tra i container, polizia al pontile, consegna al garage
 - [x] Audio sintetizzato (senza file): musica gangster/hip-hop, spari, pugni, motori (auto, moto, barca), sirena, portiere, schianti; tasto audio e tasto M
 - [x] Personaggi più umani: pedoni, poliziotti e negozianti con la stessa anatomia del protagonista (uomini e donne, capelli, viso, vestiti vari), gomiti e ginocchia che si piegano, camminata/corsa naturali, respiro da fermi
+- [x] Armeria: giubbotto antiproiettile (assorbe il 70% dei colpi) e bodyguard assumibile (ti segue, spara a polizia e aggressori, prende i colpi per te, ti libera dall'arresto)
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 
