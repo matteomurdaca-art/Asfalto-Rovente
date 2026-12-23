@@ -109,21 +109,27 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 #brief.por #briefBubble:before{left:44%;top:-30px;border:15px solid transparent;border-bottom:30px solid #000;border-top:0}
 #brief.por #briefBubble:after{left:calc(44% + 3px);top:-23px;border:12px solid transparent;border-bottom:24px solid #fffdf3;border-top:0}
 /* guida al luogo da raggiungere e tasto Suggerimento (12_guida.js) */
-#tgtMk{--tc:#fff;position:fixed;left:0;top:0;display:none;pointer-events:none;z-index:3;width:0;height:0}
-#tgtLbl{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,10,14,.78);border:2px solid var(--tc);border-radius:9px;padding:3px 9px;font-size:13px;text-shadow:0 1px 2px #000;box-shadow:0 0 12px var(--tc)}
-#tgtLbl b{color:var(--tc);letter-spacing:.5px}
-#tgtArr{position:absolute;left:-11px;top:-11px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--tc);filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 1px 1px #000);animation:tgtB 1s ease-in-out infinite}
-#tgtMk.edge #tgtArr{animation:none;left:-8px;top:-11px;border:11px solid transparent;border-left:20px solid var(--tc);border-right:0;transform-origin:8px 11px}
-#tgtMk.edge #tgtLbl{bottom:auto;top:16px}
-#tgtMk.edge.up #tgtLbl{top:auto;bottom:16px}
-@media (max-height:500px){#tgtLbl{font-size:11px;padding:2px 7px;bottom:13px}#tgtMk.edge.up #tgtLbl{bottom:13px}}
-#tgtMk.boost #tgtLbl{font-size:16px;padding:5px 12px;animation:tgtP .6s ease-in-out infinite alternate}
+#tgtMk{--tc:#fff;position:fixed;left:10px;top:120px;display:none;align-items:center;gap:6px;pointer-events:none;z-index:3;max-width:min(40vw,250px);box-sizing:border-box;background:rgba(10,10,14,.5);border:1px solid var(--tc);border-radius:14px;padding:3px 10px 3px 6px;font-size:11px;text-shadow:0 1px 2px #000}
+#tgtArr{flex:none;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid var(--tc);filter:drop-shadow(0 0 3px var(--tc));transition:transform .12s linear}
+#tgtLbl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tgtLbl b{color:var(--tc);letter-spacing:.3px}
+#tgtMk.boost{animation:tgtP .6s ease-in-out infinite alternate}
 @keyframes tgtB{0%,100%{transform:translateY(-4px)}50%{transform:translateY(3px)}}
 @keyframes tgtP{to{box-shadow:0 0 26px var(--tc)}}
 #topbtn #bHint{background:rgba(70,58,10,.88);border-color:#ffd23b;color:#ffe9a0}
 #topbtn #bHint b{display:inline-block;min-width:18px;margin-left:2px;background:#ffd23b;color:#111;border-radius:9px;padding:0 4px}
 #topbtn #bHint.none{opacity:.5}
 @media (max-width:760px){#bHint .hl{display:none}}
+/* visuale pulita: scritte piccole e semitrasparenti ai lati, centro libero */
+#mission{left:10px;top:84px;transform:none;text-align:left;max-width:min(32vw,260px);font-size:11px;line-height:1.3;background:rgba(0,0,0,.32);padding:3px 8px;border-radius:7px;box-sizing:border-box;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#msg{left:44%;top:8px;font-size:14px;max-width:min(34vw,300px);padding:5px 10px;background:rgba(0,0,0,.5)}
+@media (orientation:portrait){#clk{left:112px!important;top:62px!important;font-size:13px!important}#mission{-webkit-line-clamp:4}#msg{left:50%;top:48px;max-width:70vw}}
+#topbtn{gap:4px;opacity:.8}
+#topbtn button{font-size:12px;padding:5px 8px;border-radius:7px}
+#topbtn #bHint .hl{display:none}
+#topbtn #bHint b{margin-left:0}
+@media (pointer:coarse){#ctlState{display:none}#hint{background:rgba(0,0,0,.45);font-size:13px;padding:5px 10px}}
+@media (pointer:coarse) and (orientation:landscape){#mini{width:100px;height:100px;opacity:.85}}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"><div id="money">$ 0</div><div id="hpbar"><div id="hpin"></div></div><div id="stars"></div><div id="speed"></div><div id="wpn"></div></div>
@@ -137,7 +143,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <button id="bHelp">Come si gioca</button><button id="bSndM">Audio</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 22/12 23:34</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 23/12 17:59</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -1578,13 +1584,9 @@ G.updateHUD=function(dt){
 };
 // se lo schermo è stretto e il testo dell'obiettivo finirebbe sotto Indietro/Pausa o sui soldi, va sotto i soldi a sinistra
 function placeMission(){
- var m=$('mission'),tb=$('topbtn').getBoundingClientRect(),hd=$('hud').getBoundingClientRect(),low=m.classList.contains('low');
- if(low){m.classList.remove('low');m.style.top='';}
- var r=m.getBoundingClientRect(),hit=r.right>tb.left-6||r.left<hd.right+6;
- if(hit){m.classList.add('low');m.style.top=Math.round(hd.bottom+6)+'px';}
- // i messaggi vanno sotto l'obiettivo (e sotto la minimappa, se è in alto) per non coprirli
- var mn=$('mini').getBoundingClientRect(),y=hit?m.getBoundingClientRect().bottom:0;if(hit&&mn.top<200)y=Math.max(y,mn.bottom);
- $('msg').style.top=hit?Math.round(y+6)+'px':'';}
+ var m=$('mission'),hd=$('hud').getBoundingClientRect();
+ m.style.top=Math.round(hd.bottom+6)+'px';m.style.maxWidth='';
+ $('msg').style.top='';}
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
 G.drawMini=function(){
@@ -3017,26 +3019,20 @@ var mk=document.createElement('div');mk.id='tgtMk';
 mk.innerHTML='<div id="tgtArr"></div><div id="tgtLbl"><b id="tgtName"></b><span id="tgtDist"></span></div>';
 document.body.insertBefore(mk,$('mission'));
 var v3=new THREE.Vector3(),boost=0;
+// riquadro piccolo a sinistra sotto l'obiettivo: nome, distanza e freccia che indica da che parte andare (il centro dello schermo resta libero)
 function updMarker(){
  var t=tgt(),pl=G.pl;
- if(!t||!G.running||G.paused||G.modal||$('brief').style.display==='block'){mk.style.display='none';return;}
+ if(!t||!G.running||G.paused||G.modal||G.inside||$('brief').style.display==='block'){mk.style.display='none';return;}
  var d=Math.hypot(t.x-pl.x,t.z-pl.z);if(d<3.5){mk.style.display='none';return;}
- mk.style.display='block';var c=tcol(t);
- $('tgtName').textContent=t.name||'OBIETTIVO';$('tgtDist').textContent=' · '+Math.round(d)+' m';
+ mk.style.display='flex';var c=tcol(t);
+ $('tgtName').textContent=t.name||'OBIETTIVO';$('tgtDist').textContent=' \u00b7 '+Math.round(d)+' m';
  mk.style.setProperty('--tc',c);mk.classList.toggle('boost',boost>0);
  v3.set(t.x,Math.min(14,4+d*0.04),t.z).project(G.camera);
- var W=innerWidth,H=innerHeight,ctl=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ctlH'))||0;
- var x=(v3.x+1)/2*W,y=(1-v3.y)/2*H,behind=v3.z>1;
- if(behind){x=W-x;y=H-y;}
- var mi=$('mission').getBoundingClientRect(),mL=70,mR=W-70,mT=Math.max(110,mi.bottom+(H<500?30:46)),mB=Math.max(H-ctl-(G.coarse?28:90),mT+10),off=behind||x<mL||x>mR||y<mT||y>mB;
- if(off){var cx=W/2,cy=(mT+mB)/2,dx=x-cx,dy=y-cy;if(behind&&Math.abs(dy)<1)dy=1;
-  var k=Math.min(Math.abs((dx>0?mR-cx:cx-mL)/(dx||1e-6)),Math.abs((dy>0?mB-cy:cy-mT)/(dy||1e-6)));
-  x=cx+dx*k;y=cy+dy*k;mk.classList.add('edge');mk.classList.toggle('up',y>H*0.45);$('tgtArr').style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
- else{mk.classList.remove('edge','up');$('tgtArr').style.transform='';}
- mk.style.left=Math.round(x)+'px';mk.style.top=Math.round(y)+'px';
- // l'etichetta non deve uscire dallo schermo
- var lb=$('tgtLbl');lb.style.marginLeft='0px';var r=lb.getBoundingClientRect();
- if(r.left<6)lb.style.marginLeft=Math.round(6-r.left)+'px';else if(r.right>W-6)lb.style.marginLeft=Math.round(W-6-r.right)+'px';}
+ var x=v3.x,y=v3.y;if(v3.z>1){x=-x;y=-y;}
+ // 0 = su, in senso orario
+ var ang=Math.atan2(x*innerWidth,y*innerHeight);
+ $('tgtArr').style.transform='rotate('+ang+'rad)';
+ var mi=$('mission').getBoundingClientRect();mk.style.top=Math.round(mi.bottom+5)+'px';}
 
 // ---- minimappa: linea tratteggiata verso il luogo e anello colorato intorno
 var baseMini=G.drawMiniExtra;
@@ -4850,7 +4846,7 @@ G.setHour=function(h){G.hour=h;G.applyDayNight(true);};
 
 function initClock(){
  clockEl=document.createElement('div');
- clockEl.style.cssText='position:fixed;left:112px;top:12px;font:bold 15px Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5;opacity:.9';
+ clockEl.id='clk';clockEl.style.cssText='position:fixed;left:112px;top:12px;font:bold 15px Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5;opacity:.9';
  document.body.appendChild(clockEl);}
 var _um=G.updateMission,shown=false;
 G.updateMission=function(dt){var r=_um.apply(this,arguments);

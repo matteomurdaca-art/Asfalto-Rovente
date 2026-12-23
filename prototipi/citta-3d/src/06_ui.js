@@ -88,13 +88,9 @@ G.updateHUD=function(dt){
 };
 // se lo schermo è stretto e il testo dell'obiettivo finirebbe sotto Indietro/Pausa o sui soldi, va sotto i soldi a sinistra
 function placeMission(){
- var m=$('mission'),tb=$('topbtn').getBoundingClientRect(),hd=$('hud').getBoundingClientRect(),low=m.classList.contains('low');
- if(low){m.classList.remove('low');m.style.top='';}
- var r=m.getBoundingClientRect(),hit=r.right>tb.left-6||r.left<hd.right+6;
- if(hit){m.classList.add('low');m.style.top=Math.round(hd.bottom+6)+'px';}
- // i messaggi vanno sotto l'obiettivo (e sotto la minimappa, se è in alto) per non coprirli
- var mn=$('mini').getBoundingClientRect(),y=hit?m.getBoundingClientRect().bottom:0;if(hit&&mn.top<200)y=Math.max(y,mn.bottom);
- $('msg').style.top=hit?Math.round(y+6)+'px':'';}
+ var m=$('mission'),hd=$('hud').getBoundingClientRect();
+ m.style.top=Math.round(hd.bottom+6)+'px';m.style.maxWidth='';
+ $('msg').style.top='';}
 // minimappa
 var mc=$('mini'),mx=mc.getContext('2d');
 G.drawMini=function(){

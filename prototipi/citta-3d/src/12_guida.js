@@ -13,26 +13,20 @@ var mk=document.createElement('div');mk.id='tgtMk';
 mk.innerHTML='<div id="tgtArr"></div><div id="tgtLbl"><b id="tgtName"></b><span id="tgtDist"></span></div>';
 document.body.insertBefore(mk,$('mission'));
 var v3=new THREE.Vector3(),boost=0;
+// riquadro piccolo a sinistra sotto l'obiettivo: nome, distanza e freccia che indica da che parte andare (il centro dello schermo resta libero)
 function updMarker(){
  var t=tgt(),pl=G.pl;
- if(!t||!G.running||G.paused||G.modal||$('brief').style.display==='block'){mk.style.display='none';return;}
+ if(!t||!G.running||G.paused||G.modal||G.inside||$('brief').style.display==='block'){mk.style.display='none';return;}
  var d=Math.hypot(t.x-pl.x,t.z-pl.z);if(d<3.5){mk.style.display='none';return;}
- mk.style.display='block';var c=tcol(t);
- $('tgtName').textContent=t.name||'OBIETTIVO';$('tgtDist').textContent=' · '+Math.round(d)+' m';
+ mk.style.display='flex';var c=tcol(t);
+ $('tgtName').textContent=t.name||'OBIETTIVO';$('tgtDist').textContent=' \u00b7 '+Math.round(d)+' m';
  mk.style.setProperty('--tc',c);mk.classList.toggle('boost',boost>0);
  v3.set(t.x,Math.min(14,4+d*0.04),t.z).project(G.camera);
- var W=innerWidth,H=innerHeight,ctl=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ctlH'))||0;
- var x=(v3.x+1)/2*W,y=(1-v3.y)/2*H,behind=v3.z>1;
- if(behind){x=W-x;y=H-y;}
- var mi=$('mission').getBoundingClientRect(),mL=70,mR=W-70,mT=Math.max(110,mi.bottom+(H<500?30:46)),mB=Math.max(H-ctl-(G.coarse?28:90),mT+10),off=behind||x<mL||x>mR||y<mT||y>mB;
- if(off){var cx=W/2,cy=(mT+mB)/2,dx=x-cx,dy=y-cy;if(behind&&Math.abs(dy)<1)dy=1;
-  var k=Math.min(Math.abs((dx>0?mR-cx:cx-mL)/(dx||1e-6)),Math.abs((dy>0?mB-cy:cy-mT)/(dy||1e-6)));
-  x=cx+dx*k;y=cy+dy*k;mk.classList.add('edge');mk.classList.toggle('up',y>H*0.45);$('tgtArr').style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
- else{mk.classList.remove('edge','up');$('tgtArr').style.transform='';}
- mk.style.left=Math.round(x)+'px';mk.style.top=Math.round(y)+'px';
- // l'etichetta non deve uscire dallo schermo
- var lb=$('tgtLbl');lb.style.marginLeft='0px';var r=lb.getBoundingClientRect();
- if(r.left<6)lb.style.marginLeft=Math.round(6-r.left)+'px';else if(r.right>W-6)lb.style.marginLeft=Math.round(W-6-r.right)+'px';}
+ var x=v3.x,y=v3.y;if(v3.z>1){x=-x;y=-y;}
+ // 0 = su, in senso orario
+ var ang=Math.atan2(x*innerWidth,y*innerHeight);
+ $('tgtArr').style.transform='rotate('+ang+'rad)';
+ var mi=$('mission').getBoundingClientRect();mk.style.top=Math.round(mi.bottom+5)+'px';}
 
 // ---- minimappa: linea tratteggiata verso il luogo e anello colorato intorno
 var baseMini=G.drawMiniExtra;

@@ -82,7 +82,7 @@ G.setHour=function(h){G.hour=h;G.applyDayNight(true);};
 
 function initClock(){
  clockEl=document.createElement('div');
- clockEl.style.cssText='position:fixed;left:112px;top:12px;font:bold 15px Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5;opacity:.9';
+ clockEl.id='clk';clockEl.style.cssText='position:fixed;left:112px;top:12px;font:bold 15px Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5;opacity:.9';
  document.body.appendChild(clockEl);}
 var _um=G.updateMission,shown=false;
 G.updateMission=function(dt){var r=_um.apply(this,arguments);
