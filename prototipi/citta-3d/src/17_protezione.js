@@ -66,8 +66,9 @@ function findThreat(){
  function consider(o,kind,x,z,maxd){d=Math.hypot(x-gx,z-gz);if(d<maxd&&d<bd){bd=d;best={o:o,kind:kind,x:x,z:z,d:d};}}
  if(pl.wanted>0)for(i=0;i<G.cops.length;i++){var c=G.cops[i];if(c.out||c.dead||!(c.down<=0||c.down===undefined))continue;if(c.st==='return')continue;consider(c,'cop',c.x,c.z,24);}
  if(pl.wanted>=3)for(i=0;i<G.cars.length;i++){var q=G.cars[i];if(q.police&&q.chase&&!q.dead&&!q.wreck)consider(q,'pcar',q.x,q.z,32);}
- for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.cop||!(p.fight>0)||p.down>0||p.target)continue;consider(p,'ped',p.x,p.z,20);}
+ for(i=0;i<G.peds.length;i++){var p=G.peds[i];if(p.cop||p.foe||!(p.fight>0)||p.down>0||p.target)continue;consider(p,'ped',p.x,p.z,20);}
  for(i=0;i<(G.crocs||[]).length;i++){var k=G.crocs[i];if(k.dead>0||!k.hunt)continue;consider(k,'croc',k.x,k.z,24);}
+ for(i=0;i<(G.foes||[]).length;i++){var fo=G.foes[i];if(fo.down>0||fo.st!=='alert')continue;consider(fo,'foe',fo.x,fo.z,28);}
  return best;}
 function fire(t,dt){
  var gd=guard,p=gd.p,ox=gd.x,oz=gd.z,tx=t.x,tz=t.z;
@@ -81,6 +82,7 @@ function fire(t,dt){
   else if(t.kind==='pcar'&&G.shotPoliceCar)G.shotPoliceCar(t.o,shotId,{x:tx,z:tz});
   else if(t.kind==='ped'){t.o.hits=(t.o.hits||0)+1;if(t.o.hits>=2){t.o.fight=0;t.o.down=4;}if(G.sfx)G.sfx('hit');}
   else if(t.kind==='croc'&&G.crocHit)G.crocHit(t.o,28);
+  else if(t.kind==='foe'&&G.foeHit)G.foeHit(t.o,30,false);
  }catch(e){}
  G.crime=oc;}
 

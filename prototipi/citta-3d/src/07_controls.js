@@ -16,7 +16,7 @@ var ICON={
 function svg(n){return '<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';}
 function pl(){return G.pl;}
 function foot(){return pl().mode==='foot';}
-function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile';}
+function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile'||w==='silenziata';}
 var VEH={moto:'moto',bici:'bici'};
 function vehName(){var c=pl().car;if(!c)return 'veicolo';return VEH[c.kind]||(c.two?c.kind:'auto');}
 function eLbl(){return G.eLabel?G.eLabel():'Entra';}

@@ -39,6 +39,10 @@ var MODELS={
   cab:{yB:0.95,yR:1.5,wB:0.86,wR:0.72,zfB:0.72,zrB:-2.12,zfR:0.04,zrR:-1.98,m:4.6},pil:[0.6,1.75,2.55]},
  suv:{L:4.7,W:2.0,yb:0.5,n:4.6,pp:4.4,ps:5,wr:0.46,wz:1.5,top:[[1,1.02],[0.75,1.15],[0.35,1.2],[-0.6,1.22],[-1,1.18]],
   cab:{yB:1.2,yR:1.95,wB:0.92,wR:0.82,zfB:0.92,zrB:-2.15,zfR:0.25,zrR:-2.0,m:5.2},pil:[0.55,1.6,2.5]},
+ sportiva:{L:4.5,W:1.95,yb:0.2,n:3.0,pp:3.0,ps:5,wr:0.35,wz:1.4,top:[[1,0.58],[0.75,0.66],[0.35,0.76],[-0.4,0.8],[-0.8,0.78],[-1,0.7]],
+  cab:{yB:0.76,yR:1.18,wB:0.86,wR:0.6,zfB:0.5,zrB:-1.15,zfR:-0.1,zrR:-0.85,m:3.4},pil:[0.62,Math.PI/2,Math.PI-0.75]},
+ limousine:{L:6.3,W:1.95,yb:0.3,n:3.2,pp:3.2,ps:5,wr:0.37,wz:2.0,top:[[1,0.84],[0.8,0.92],[0.5,0.97],[-0.6,0.98],[-1,0.92]],
+  cab:{yB:0.97,yR:1.5,wB:0.88,wR:0.74,zfB:0.95,zrB:-2.9,zfR:0.35,zrR:-2.65,m:4.4},pil:[0.6,1.5,2.4]},
  cabrio:{L:4.3,W:1.86,yb:0.28,n:3.0,pp:3.0,ps:5,wr:0.36,wz:1.36,top:[[1,0.78],[0.75,0.86],[0.3,0.9],[-0.6,0.9],[-1,0.84]],cab:null}};
 G.CAR_MODELS=MODELS;
 function prof(arr,zn){for(var i=0;i<arr.length-1;i++){var a=arr[i],b=arr[i+1];if(zn<=a[0]&&zn>=b[0])return lerp(a[1],b[1],(a[0]-zn)/(a[0]-b[0]));}return arr[zn>0?0:arr.length-1][1];}
@@ -53,7 +57,7 @@ function endZ(M,x,y,dir){for(var zn=1;zn>0;zn-=0.004)if(halfX(M,zn*dir,y)>=Math.
 function pickModel(){var r=Math.random();return r<0.34?'berlina':r<0.58?'station':r<0.8?'suv':'cabrio';}
 G.makeRoundCar=function(kind,color,model){
  var K=G.carKit,dk=K.dk,CH=K.CHROME,GL=K.GLASS;
- model=model||(kind==='police'||kind==='taxi'?'berlina':pickModel());
+ model=model||G._forceModel||(kind==='police'||kind==='taxi'?'berlina':pickModel());
  var M=MODELS[model],L=M.L,W=M.W,g=new THREE.Group(),out={},sm=new Sm(),lsm=new Sm(),b=new G.Batch(),lt=new G.Batch();
  if(kind==='police')color=0x15161a;
  var body=color,dark=dk(body,0.45),under=0x0c0c0d,arch=0x070707,police=kind==='police',suv=model==='suv';

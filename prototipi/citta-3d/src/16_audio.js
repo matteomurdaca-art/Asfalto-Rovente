@@ -50,7 +50,9 @@ var FX={
  door:function(t){tone(t,0.09,'square',140,60,0.5);noise(t,0.05,'bandpass',1800,2,0.45);noise(t+0.06,0.04,'highpass',2500,1,0.3);},
  crash:function(t){noise(t,0.5,'lowpass',2200,0.7,0.95,null,200);tone(t,0.3,'sawtooth',90,30,0.7);noise(t+0.02,0.22,'highpass',3000,0.7,0.5);},
  cash:function(t){tone(t,0.35,'triangle',1318,1318,0.4);tone(t+0.09,0.5,'triangle',1760,1760,0.4);},
- click:function(t){noise(t,0.025,'highpass',3000,1,0.4);}
+ click:function(t){noise(t,0.025,'highpass',3000,1,0.4);},
+ sil:function(t){noise(t,0.07,'bandpass',2600,1.6,0.55);tone(t,0.05,'sine',260,110,0.45);noise(t+0.02,0.12,'lowpass',700,0.6,0.12,null,200);},
+ alarm:function(t){for(var i=0;i<4;i++){tone(t+i*0.36,0.16,'square',920,920,0.35);tone(t+i*0.36+0.18,0.16,'square',690,690,0.35);}}
 };
 G.sfx=function(k){if(!sfxOn||!AC||AC.state!=='running')return;if(G.paused&&k!=='click')return;var f=FX[k];if(f)f(now());};
 

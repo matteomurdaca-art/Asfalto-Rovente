@@ -60,7 +60,7 @@ function K(k){var c=G.coarse;
  if(k==='Escendi')return c?'il tasto «Scendi»':'il tasto E';
  if(k==='atk')return c?'il grande tasto rosso':'Spazio';
  if(k==='arma')return c?'il tasto «Arma»':'Q';return k;}
-var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza'};
+var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza',silenziata:'la pistola silenziata'};
 function seeIt(t){return ' Sulla minimappa segui la linea tratteggiata; in città la colonna di luce e la freccia con il nome ti mostrano dove andare.';}
 function hintText(){
  var pl=G.pl,st=S.cur,t=tgt(),car=pl.mode==='car';
@@ -74,7 +74,7 @@ function hintText(){
  case 'robAll':{var all=G.pois.filter(function(p){return p.type===(st.type||'market');}),k=all.filter(function(p){return S.robbed[p.id];}).length;
   return 'Ti mancano '+(all.length-k)+' market su '+all.length+'. Il più vicino è il '+t.name+', '+where+'.'+seeIt(t)+' Lì, a piedi, entra nel cerchio verde e premi '+K('E')+' per entrare nel market. Dentro avvicinati alla cassa: se il cassiere alza le mani o scappa premi il pulsante Prendi la refurtiva, se reagisce colpiscilo con '+K('atk')+' e spostati quando compare il punto esclamativo. Poi esci con '+K('E')+' e scappa.';}
  case 'goto':return 'Raggiungi '+t.name+', '+where+'.'+seeIt(t)+(st.veh==='foot'?' L\'ultimo tratto va fatto a piedi: dentro il cerchio scendi dal veicolo con '+K('Escendi')+'.':'')+(S.timeLeft>0?' Hai solo '+Math.ceil(S.timeLeft)+' secondi: prendi un\'auto veloce.':'');
- case 'buy':{var a=G.poiById.armi,da=Math.hypot(a.x-pl.x,a.z-pl.z),pr={pistola:450,fucile:1300}[st.what]||0;
+ case 'buy':{var a=G.poiById.armi,da=Math.hypot(a.x-pl.x,a.z-pl.z),pr={pistola:450,fucile:1300,silenziata:900}[st.what]||0;
   return (da>4?'Vai all\'ARMERIA TONI, '+dirTo(a.x,a.z)+'. A piedi, nel cerchio rosso, premi '+K('E')+'.':'Sei all\'armeria: premi '+K('E')+' per entrare.')+' Nel negozio compra '+(WN[st.what]||st.what)+(pr?' ($'+pr+(pl.money<pr?': ti mancano $'+(pr-pl.money)+', fai qualche consegna al punto giallo':'')+')':'')+'.';}
  case 'rob':{var need=st.poi==='banca'?'il fucile':'un\'arma';
   return 'Vai a '+t.name+', '+where+'.'+seeIt(t)+' A piedi entra nel cerchio e premi '+K('E')+'. Dentro vai alla cassa e prendi la refurtiva; se chi sta al bancone reagisce, lotta ('+K('atk')+'): meglio con '+need+' in mano ('+K('arma')+').';}

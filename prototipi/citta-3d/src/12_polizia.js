@@ -39,7 +39,7 @@ G.toggleCar=function(){var before=pl.car,wasMoving=null,c2=null;
   G.msg(wasMoving?'Hai cambiato mezzo di nascosto: la polizia ti ha perso, ma il proprietario ha chiamato!':'Hai cambiato mezzo senza essere visto: la polizia ha perso le tue tracce',3.5);}
  return r;};
 // velocità dei mezzi guidati dal giocatore: ogni modello ha la sua
-var MOD={berlina:{acc:14,top:24,steer:1.9},station:{acc:13,top:22.5,steer:1.8},suv:{acc:12,top:21,steer:1.7},cabrio:{acc:17,top:29,steer:2.1}};
+var MOD={berlina:{acc:14,top:24,steer:1.9},station:{acc:13,top:22.5,steer:1.8},suv:{acc:12,top:21,steer:1.7},cabrio:{acc:17,top:29,steer:2.1},sportiva:{acc:22,top:37,steer:2.3},limousine:{acc:9.5,top:20,steer:1.45}};
 var KIND={taxi:{acc:14,top:23.5,steer:1.9},police:{acc:16,top:27,steer:2},van:{acc:10,top:18,steer:1.6},blindato:{acc:7,top:15,steer:1.3},sedan:null};
 G.vehStats=function(c,VP){var base=VP[c.kind]||VP.car,m=KIND[c.kind]||(c.g&&c.g.userData&&MOD[c.g.userData.model]);
  if(!m)return base;return{acc:m.acc,top:m.top,steer:m.steer,hurt:base.hurt,thr:base.thr};};

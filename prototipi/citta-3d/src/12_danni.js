@@ -10,8 +10,8 @@ var CAR={sedan:1,taxi:1,police:1,van:1,blindato:1};
 var TH=6,HEAVY=17,COOL=0.8,MAXL=4;
 G.DAMAGE={TH:TH,HEAVY:HEAVY};
 function model(c){return (c.g&&c.g.userData.model)||c.kind;}
-function sturdy(c){return c.kind==='blindato'?0.45:c.kind==='van'?0.85:model(c)==='suv'?0.85:1;}
-function mass(c){return c.kind==='blindato'?3:c.kind==='van'?1.6:model(c)==='suv'?1.4:c.two?0.3:1;}
+function sturdy(c){return c.armored?0.45:c.kind==='blindato'?0.45:c.kind==='van'?0.85:model(c)==='suv'?0.85:1;}
+function mass(c){return c.armored?3:c.kind==='blindato'?3:model(c)==='limousine'?1.6:c.kind==='van'?1.6:model(c)==='suv'?1.4:c.two?0.3:1;}
 // quanto pesa l'ostacolo: un palo concentra l'urto, un'auto più pesante fa più male
 function factor(c,info){
  if(info.kind==='palo')return 1.15;

@@ -76,7 +76,7 @@ G.STORY.push({title:'Il carico in mare',retry:0,brief:[
   hint:function(where){return 'Torna al pontile in barca, '+where+'. La polizia è sulla riva: non può entrare in acqua, quindi pensa prima a un piano per scendere.';}},
  {t:'clean',txt:'Scendi dalla barca e semina la polizia'},
  {t:'goto',to:'garage',txt:'Porta il carico al GARAGE FERRANTE',r:7,veh:'any',time:0,pay:2500},
- {t:'say',who:'Salvo',txt:'Tre casse, e nessun coccodrillo in meno... a parte quelli che hai fatto arrabbiare. Don Aurelio dice che il mare ti vuole bene. Per ora i capitoli finiscono qui: la città, il lago e il mare sono tuoi.'}]});
+ {t:'say',who:'Salvo',txt:'Tre casse, e nessun coccodrillo in meno... a parte quelli che hai fatto arrabbiare. Don Aurelio dice che il mare ti vuole bene. Ma il boss ha già un altro lavoro, e stavolta serve silenzio.'}]});
 // i passi nuovi usano S.advance (esportato da 10_story.js)
 })();
 // aggancio finale: costruzione e aggiornamento delle zone fuori dalle mura

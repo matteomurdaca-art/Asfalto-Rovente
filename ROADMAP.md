@@ -35,6 +35,9 @@
 - [x] Armeria: giubbotto antiproiettile (assorbe il 70% dei colpi) e bodyguard assumibile (ti segue, spara a polizia e aggressori, prende i colpi per te, ti libera dall'arresto)
 - [x] Ciclo giorno/notte: una giornata completa dura 2 ore reali (1 ora di gioco = 5 min), alba/giorno/tramonto/notte con cielo, luci, lampioni e fari; orologio in alto; si ferma in pausa; ora salvata
 - [x] Visuale pulita: obiettivo e freccia del luogo in piccoli riquadri a sinistra, centro libero, pulsanti in alto più piccoli, niente "Ora:" sul touch
+- [x] Nemici a piedi (guardie con vista, sospetto ?/!, allarme di gruppo, inseguimento e spari), pistola silenziata (armeria, $900)
+- [x] Auto di lusso (sportiva, limousine, SUV blindato) con antifurto; qualche auto di lusso parcheggiata in città
+- [x] Capitolo 10 "Il contratto" (omicidio a pagamento in silenzio, bonus se nessuno ti vede) e capitolo 11 "Su ordinazione" (3 auto di lusso)
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 
