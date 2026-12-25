@@ -12,12 +12,15 @@ var ICON={
  enter:'<path d="M14 3h6v18h-6M10 17l5-5-5-5M15 12H3"/>',
  exit:'<path d="M9 3H4v18h5M16 17l5-5-5-5M21 12H9"/>',
  swap:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/>',
- run:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'};
+ run:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+ up:'<path d="M12 20V5M5 11l7-7 7 7"/>',
+ down:'<path d="M12 4v15M5 13l7 7 7-7"/>'};
 function svg(n){return '<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';}
 function pl(){return G.pl;}
 function foot(){return pl().mode==='foot';}
 function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile'||w==='silenziata';}
 var VEH={moto:'moto',bici:'bici'};
+function heli(){var p=pl();return p.mode==='car'&&p.car&&p.car.heli;}
 function vehName(){var c=pl().car;if(!c)return 'veicolo';return VEH[c.kind]||(c.two?c.kind:'auto');}
 function eLbl(){return G.eLabel?G.eLabel():'Entra';}
 function eIcon(){if(!foot())return 'exit';return G.nearPoi?'door':'enter';}
@@ -48,11 +51,13 @@ if(touch){
  var box=document.createElement('div');box.className='tbx';bar.appendChild(box);
  function tbtn(id,code,hold,cls){var b=document.createElement('button');b.className='tbtn'+(cls?' '+cls:'');b.id=id;box.appendChild(b);bind(b,code,hold);
   return add({el:b,code:code,ic:'',tx:'',set:function(ic,tx){if(ic!==this.ic){this.ic=ic;this.el.innerHTML=svg(ic)+'<span>'+tx+'</span>';this.tx=tx;}else if(tx!==this.tx){this.tx=tx;this.el.lastChild.textContent=tx;}}});}
- var bW=tbtn('bW','KeyQ',false),bR=tbtn('bR','ShiftLeft',true),bE=tbtn('bE','KeyE',false),bA=tbtn('bA','Space',true,'main');
+ var bW=tbtn('bW','KeyQ',false),bR=tbtn('bR','ShiftLeft',true),bUp=tbtn('bUp','KeyR',true,'hel'),bDn=tbtn('bDn','KeyF',true,'hel'),bE=tbtn('bE','KeyE',false),bA=tbtn('bA','Space',true,'main');
+ bUp.upd=function(){this.set('up','Su');this.el.classList.toggle('off',!heli());};
+ bDn.upd=function(){this.set('down','Giù');this.el.classList.toggle('off',!heli());};
  bW.upd=function(){this.set('swap','Arma');this.el.classList.toggle('off',!foot());};
  bR.upd=function(){this.set('run','Corri');this.el.classList.toggle('off',!foot());this.el.classList.toggle('on',foot()&&G.in.run>0);};
  bE.upd=function(){this.set(eIcon(),eLbl());};
- bA.upd=function(){this.set(spaceIcon(),spaceLbl());this.el.classList.toggle('on',(G.in.brake>0)||(foot()&&(pl().punchT>0||pl().atkT>0)));};
+ bA.upd=function(){bar.classList.toggle('heli',!!heli());this.el.classList.toggle('off',!!heli());this.set(spaceIcon(),spaceLbl());this.el.classList.toggle('on',(G.in.brake>0)||(foot()&&(pl().punchT>0||pl().atkT>0)));};
  // il joystick resta visibile nel suo posto in basso a sinistra, così si sa dove mettere il pollice
  var home=$('stickHome'),stick=$('stick');
  G.stickRest=function(){var r=home.getBoundingClientRect();stick.style.left=r.left+'px';stick.style.top=r.top+'px';
@@ -66,13 +71,14 @@ if(touch){
    if(k.code)bind(b,k.code,k.hold);o.caps.push({el:b,code:k.code,alt:k.alt});});
   return o;}
  var gMove=grp([{t:'W',code:'KeyW',alt:'ArrowUp',hold:1},{t:'A',code:'KeyA',alt:'ArrowLeft',hold:1},{t:'S',code:'KeyS',alt:'ArrowDown',hold:1},{t:'D',code:'KeyD',alt:'ArrowRight',hold:1}]);
- gMove.upd=function(){this.set(foot()?'Muoviti (o frecce)':'W acceleri · S freni · A/D sterzi');};
+ gMove.upd=function(){this.set(foot()?'Muoviti (o frecce)':heli()?'W avanti · S indietro · A/D girano':'W acceleri · S freni · A/D sterzi');};
  var gRun=grp([{t:'Maiusc',code:'ShiftLeft',alt:'ShiftRight',hold:1,wide:1}]);
  gRun.upd=function(){this.set('Corri');this.el.classList.toggle('off',!foot());};
  var gSp=grp([{t:'Spazio',code:'Space',hold:1,wide:1}]);
- gSp.upd=function(){this.set(spaceLbl());};
+ gSp.upd=function(){this.set(spaceLbl());this.el.classList.toggle('off',!!heli());};
  var gE=grp([{t:'E',code:'KeyE'}]);gE.upd=function(){this.set(eLbl());};
  var gQ=grp([{t:'Q',code:'KeyQ'}]);gQ.upd=function(){this.set('Cambia arma');this.el.classList.toggle('off',!foot());};
+ var gH=grp([{t:'R',code:'KeyR',alt:'PageUp',hold:1},{t:'F',code:'KeyF',alt:'PageDown',hold:1}]);gH.upd=function(){this.set('Quota: su · giù');this.el.classList.toggle('off',!heli());};
  var gM=grp([{t:'\u{1F5B1} trascina'}]);gM.upd=function(){this.set('Gira la camera');};
  var gEsc=grp([{t:'Esc',code:'Escape'}]);gEsc.upd=function(){this.set('Pausa');};
  gSp.lit=function(){return G.in.brake>0||(foot()&&(pl().punchT>0||pl().atkT>0));};
@@ -83,6 +89,7 @@ if(touch){
 function doing(){var p=pl(),I=G.in,mv=Math.hypot(I.fwd,I.right)>0.05;
  if(foot()){if(p.punchT>0||p.atkT>0)return gun()?'Spari':'Colpisci';if(!mv)return 'Fermo';return I.run?'Corri':'Cammini';}
  var v=vehName(),sp=Math.abs(p.car.sp);
+ if(heli())return p.car.alt>1.5?'In volo':'Elicottero a terra';
  if(I.brake)return 'Freni ('+v+')';if(I.fwd<-0.1&&p.car.sp>0.5)return 'Freni ('+v+')';
  if(I.fwd<-0.1)return 'Retromarcia ('+v+')';if(I.fwd>0.1)return 'Acceleri ('+v+')';return sp>0.5?'Vai in '+v:'Fermo in '+v;}
 
@@ -99,7 +106,7 @@ G.updateControls=function(){
  show(G.running&&!G.paused&&!G.modal);if(!shown)return;
  for(var i=0;i<items.length;i++){var o=items[i];o.upd();
   if(o.caps){var any=o.lit&&o.lit();for(var j=0;j<o.caps.length;j++){var c=o.caps[j];if(!c.code)continue;c.el.classList.toggle('on',!!(K[c.code]||(c.alt&&K[c.alt])||any));}}}
- if(touch)$('stickLbl').textContent=foot()?'Muoviti':'Guida';
+ if(touch)$('stickLbl').textContent=foot()?'Muoviti':heli()?'Vola':'Guida';
  var t=doing();if(t!==lastTxt){lastTxt=t;state.innerHTML='Ora: <b></b>';state.lastChild.textContent=t;}};
 var hud=G.updateHUD;G.updateHUD=function(dt){hud(dt);G.updateControls();};
 var sm=G.showMenu;G.showMenu=function(a,b){sm(a,b);show(false);};

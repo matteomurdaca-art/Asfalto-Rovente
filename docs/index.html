@@ -86,6 +86,9 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 .tbtn.down,.tbtn.on{transform:scale(.9);background:#ffd23b;color:#111;border-color:#fff;box-shadow:0 0 18px rgba(255,210,59,.9)}
 .tbtn.down svg,.tbtn.on svg{stroke:#111}
 .tbtn.off{display:none}
+.kg.off{display:none}
+.tbtn.hel{width:76px;height:84px;border-radius:18px}
+#ctl.heli .tbx{grid-template-rows:repeat(2,auto);grid-auto-flow:column}
 @media (orientation:portrait) and (max-width:520px){
  #ctl.touch{height:calc(190px + env(safe-area-inset-bottom))}
  .tbx{grid-auto-flow:row;grid-template-columns:repeat(2,auto)}
@@ -143,7 +146,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <button id="bHelp">Come si gioca</button><button id="bSndM">Audio</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 24/12 08:45</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 25/12 08:49</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -1273,6 +1276,7 @@ function carsPass(dt){
    var dx0=b.x-a.x,dz0=b.z-a.z,reach=a.off+b.off+a.rad+b.rad;if(dx0*dx0+dz0*dz0>reach*reach)continue;
    // le auto del traffico che si stanno "sbloccando" da sole passano oltre (come prima)
    if((a.ghost>0||b.ghost>0)&&!a.driven&&!b.driven)continue;
+   if((a.heli&&a.alt>1.2)||(b.heli&&b.alt>1.2))continue;
    var sb=Math.sin(b.a),cb=Math.cos(b.a),best=0,nx=0,nz=0,cx=0,cz=0;
    for(p=-1;p<=1;p+=2)for(q=-1;q<=1;q+=2){
     var px=a.x+sa*a.off*p,pz=a.z+ca*a.off*p,qx=b.x+sb*b.off*q,qz=b.z+cb*b.off*q;
@@ -1418,7 +1422,7 @@ function updateCarDrive(dt){
 G.updatePlayer=function(dt){
  var pl=G.pl,I=G.in,cam=G.cam;
  if(pl.crimeCool>0)pl.crimeCool-=dt;if(pl.punchT>0)pl.punchT-=dt;if(pl.hurtT>0)pl.hurtT-=dt;
- if(pl.mode==='car')updateCarDrive(dt);
+ if(pl.mode==='car'){if(pl.car.heli&&G.driveHeli)G.driveHeli(dt);else updateCarDrive(dt);}
  else{
   if(G.hitStatic(pl.x,pl.z,0.4)){var fs=G.freeSpot(pl.x,pl.z,0.45);pl.x=fs[0];pl.z=fs[1];}
   var fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx,mag=Math.min(1,Math.hypot(I.fwd,I.right));
@@ -1462,6 +1466,7 @@ G.die=function(){
 // camera
 G.updateCamera=function(dt){
  var pl=G.pl,cam=G.cam,c=G.camera,drive=pl.mode==='car';
+ if(drive&&pl.car.heli&&G.heliCamera){G.heliCamera(dt);return;}
  // di default la camera torna alle spalle del personaggio mentre si muove;
  // se il giocatore la gira (trascinando) resta dove l'ha messa finché la tiene e per qualche secondo dopo
  var free=!cam.hold&&G.t-cam.lastDrag>2.5;
@@ -1627,12 +1632,15 @@ var ICON={
  enter:'<path d="M14 3h6v18h-6M10 17l5-5-5-5M15 12H3"/>',
  exit:'<path d="M9 3H4v18h5M16 17l5-5-5-5M21 12H9"/>',
  swap:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/>',
- run:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'};
+ run:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+ up:'<path d="M12 20V5M5 11l7-7 7 7"/>',
+ down:'<path d="M12 4v15M5 13l7 7 7-7"/>'};
 function svg(n){return '<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';}
 function pl(){return G.pl;}
 function foot(){return pl().mode==='foot';}
 function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile'||w==='silenziata';}
 var VEH={moto:'moto',bici:'bici'};
+function heli(){var p=pl();return p.mode==='car'&&p.car&&p.car.heli;}
 function vehName(){var c=pl().car;if(!c)return 'veicolo';return VEH[c.kind]||(c.two?c.kind:'auto');}
 function eLbl(){return G.eLabel?G.eLabel():'Entra';}
 function eIcon(){if(!foot())return 'exit';return G.nearPoi?'door':'enter';}
@@ -1663,11 +1671,13 @@ if(touch){
  var box=document.createElement('div');box.className='tbx';bar.appendChild(box);
  function tbtn(id,code,hold,cls){var b=document.createElement('button');b.className='tbtn'+(cls?' '+cls:'');b.id=id;box.appendChild(b);bind(b,code,hold);
   return add({el:b,code:code,ic:'',tx:'',set:function(ic,tx){if(ic!==this.ic){this.ic=ic;this.el.innerHTML=svg(ic)+'<span>'+tx+'</span>';this.tx=tx;}else if(tx!==this.tx){this.tx=tx;this.el.lastChild.textContent=tx;}}});}
- var bW=tbtn('bW','KeyQ',false),bR=tbtn('bR','ShiftLeft',true),bE=tbtn('bE','KeyE',false),bA=tbtn('bA','Space',true,'main');
+ var bW=tbtn('bW','KeyQ',false),bR=tbtn('bR','ShiftLeft',true),bUp=tbtn('bUp','KeyR',true,'hel'),bDn=tbtn('bDn','KeyF',true,'hel'),bE=tbtn('bE','KeyE',false),bA=tbtn('bA','Space',true,'main');
+ bUp.upd=function(){this.set('up','Su');this.el.classList.toggle('off',!heli());};
+ bDn.upd=function(){this.set('down','Giù');this.el.classList.toggle('off',!heli());};
  bW.upd=function(){this.set('swap','Arma');this.el.classList.toggle('off',!foot());};
  bR.upd=function(){this.set('run','Corri');this.el.classList.toggle('off',!foot());this.el.classList.toggle('on',foot()&&G.in.run>0);};
  bE.upd=function(){this.set(eIcon(),eLbl());};
- bA.upd=function(){this.set(spaceIcon(),spaceLbl());this.el.classList.toggle('on',(G.in.brake>0)||(foot()&&(pl().punchT>0||pl().atkT>0)));};
+ bA.upd=function(){bar.classList.toggle('heli',!!heli());this.el.classList.toggle('off',!!heli());this.set(spaceIcon(),spaceLbl());this.el.classList.toggle('on',(G.in.brake>0)||(foot()&&(pl().punchT>0||pl().atkT>0)));};
  // il joystick resta visibile nel suo posto in basso a sinistra, così si sa dove mettere il pollice
  var home=$('stickHome'),stick=$('stick');
  G.stickRest=function(){var r=home.getBoundingClientRect();stick.style.left=r.left+'px';stick.style.top=r.top+'px';
@@ -1681,13 +1691,14 @@ if(touch){
    if(k.code)bind(b,k.code,k.hold);o.caps.push({el:b,code:k.code,alt:k.alt});});
   return o;}
  var gMove=grp([{t:'W',code:'KeyW',alt:'ArrowUp',hold:1},{t:'A',code:'KeyA',alt:'ArrowLeft',hold:1},{t:'S',code:'KeyS',alt:'ArrowDown',hold:1},{t:'D',code:'KeyD',alt:'ArrowRight',hold:1}]);
- gMove.upd=function(){this.set(foot()?'Muoviti (o frecce)':'W acceleri · S freni · A/D sterzi');};
+ gMove.upd=function(){this.set(foot()?'Muoviti (o frecce)':heli()?'W avanti · S indietro · A/D girano':'W acceleri · S freni · A/D sterzi');};
  var gRun=grp([{t:'Maiusc',code:'ShiftLeft',alt:'ShiftRight',hold:1,wide:1}]);
  gRun.upd=function(){this.set('Corri');this.el.classList.toggle('off',!foot());};
  var gSp=grp([{t:'Spazio',code:'Space',hold:1,wide:1}]);
- gSp.upd=function(){this.set(spaceLbl());};
+ gSp.upd=function(){this.set(spaceLbl());this.el.classList.toggle('off',!!heli());};
  var gE=grp([{t:'E',code:'KeyE'}]);gE.upd=function(){this.set(eLbl());};
  var gQ=grp([{t:'Q',code:'KeyQ'}]);gQ.upd=function(){this.set('Cambia arma');this.el.classList.toggle('off',!foot());};
+ var gH=grp([{t:'R',code:'KeyR',alt:'PageUp',hold:1},{t:'F',code:'KeyF',alt:'PageDown',hold:1}]);gH.upd=function(){this.set('Quota: su · giù');this.el.classList.toggle('off',!heli());};
  var gM=grp([{t:'\u{1F5B1} trascina'}]);gM.upd=function(){this.set('Gira la camera');};
  var gEsc=grp([{t:'Esc',code:'Escape'}]);gEsc.upd=function(){this.set('Pausa');};
  gSp.lit=function(){return G.in.brake>0||(foot()&&(pl().punchT>0||pl().atkT>0));};
@@ -1698,6 +1709,7 @@ if(touch){
 function doing(){var p=pl(),I=G.in,mv=Math.hypot(I.fwd,I.right)>0.05;
  if(foot()){if(p.punchT>0||p.atkT>0)return gun()?'Spari':'Colpisci';if(!mv)return 'Fermo';return I.run?'Corri':'Cammini';}
  var v=vehName(),sp=Math.abs(p.car.sp);
+ if(heli())return p.car.alt>1.5?'In volo':'Elicottero a terra';
  if(I.brake)return 'Freni ('+v+')';if(I.fwd<-0.1&&p.car.sp>0.5)return 'Freni ('+v+')';
  if(I.fwd<-0.1)return 'Retromarcia ('+v+')';if(I.fwd>0.1)return 'Acceleri ('+v+')';return sp>0.5?'Vai in '+v:'Fermo in '+v;}
 
@@ -1714,7 +1726,7 @@ G.updateControls=function(){
  show(G.running&&!G.paused&&!G.modal);if(!shown)return;
  for(var i=0;i<items.length;i++){var o=items[i];o.upd();
   if(o.caps){var any=o.lit&&o.lit();for(var j=0;j<o.caps.length;j++){var c=o.caps[j];if(!c.code)continue;c.el.classList.toggle('on',!!(K[c.code]||(c.alt&&K[c.alt])||any));}}}
- if(touch)$('stickLbl').textContent=foot()?'Muoviti':'Guida';
+ if(touch)$('stickLbl').textContent=foot()?'Muoviti':heli()?'Vola':'Guida';
  var t=doing();if(t!==lastTxt){lastTxt=t;state.innerHTML='Ora: <b></b>';state.lastChild.textContent=t;}};
 var hud=G.updateHUD;G.updateHUD=function(dt){hud(dt);G.updateControls();};
 var sm=G.showMenu;G.showMenu=function(a,b){sm(a,b);show(false);};
@@ -2288,7 +2300,7 @@ G.updateWeapons=function(dt){
  if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
  // la polizia spara se sei molto ricercato
  if(pl.wanted>=3){for(var k=0;k<G.cars.length;k++){var c=G.cars[k];if(!c.police||!c.chase||c.dead)continue;
-  var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;c.shootT=(c.shootT||Math.random())-dt;
+  var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;if(pl.car&&pl.car.heli&&pl.car.alt>14)continue;c.shootT=(c.shootT||Math.random())-dt;
   if(c.shootT<=0){c.shootT=1.0+Math.random()*0.9;tracer(c.x,1.3,c.z,pl.x,1.2,pl.z,0xff6a5a);if(Math.random()<(pl.wanted>=4?0.4:0.28))G.hurt(5);}}}
 };
 })();
@@ -3344,7 +3356,7 @@ G.updatePlayer=function(dt){
   var pc=pl.car,near=null,nd=8;
   for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(!c.police||!c.chase||c.crewOut||c.dead)continue;skill(c);var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<nd){nd=d;near=c;}}
   var pulling=G.cops.some(function(k){return k.st==='pull';});
-  if(near&&Math.abs(pc.sp)<2.5&&!pulling){pinT+=dt;
+  if(near&&Math.abs(pc.sp)<2.5&&!pulling&&!(pc.heli&&pc.alt>1.5)){pinT+=dt;
    if(pinT>(near.pinNeed||1.1)){pinT=0;if(deploy(near,'pull'))G.msg('Sei bloccato! L\'agente scende per arrestarti: riparti subito!',3);}}
   else pinT=Math.max(0,pinT-dt*2);
  }else pinT=0;
@@ -4489,6 +4501,7 @@ var FX={
  crash:function(t){noise(t,0.5,'lowpass',2200,0.7,0.95,null,200);tone(t,0.3,'sawtooth',90,30,0.7);noise(t+0.02,0.22,'highpass',3000,0.7,0.5);},
  cash:function(t){tone(t,0.35,'triangle',1318,1318,0.4);tone(t+0.09,0.5,'triangle',1760,1760,0.4);},
  click:function(t){noise(t,0.025,'highpass',3000,1,0.4);},
+ chop:function(t){noise(t,0.11,'lowpass',320,0.8,0.7,null,110);tone(t,0.09,'sine',68,42,0.6);},
  sil:function(t){noise(t,0.07,'bandpass',2600,1.6,0.55);tone(t,0.05,'sine',260,110,0.45);noise(t+0.02,0.12,'lowpass',700,0.6,0.12,null,200);},
  alarm:function(t){for(var i=0;i<4;i++){tone(t+i*0.36,0.16,'square',920,920,0.35);tone(t+i*0.36+0.18,0.16,'square',690,690,0.35);}}
 };
@@ -4516,7 +4529,8 @@ function engineUpdate(){
  var tone1=0,noiseG=0,cut=400,f=50,nf=600,eng=0;
  if(active&&c){
   var thr=G.keys&&(G.keys.KeyW||G.keys.ArrowUp)?1:0;
-  if(k==='bici'){noiseG=Math.min(0.10,sp*0.01);nf=1200+sp*40;}
+  if(k==='elicottero'){noiseG=0;tone1=0;}
+  else if(k==='bici'){noiseG=Math.min(0.10,sp*0.01);nf=1200+sp*40;}
   else if(k==='skate'){noiseG=Math.min(0.2,sp*0.02);nf=400+sp*60;}
   else if(k==='monopattino'){tone1=0.03;f=180+sp*14;cut=2500;noiseG=Math.min(0.06,sp*0.006);nf=900;eng='e';}
   else if(k==='barca'){f=34+sp*1.9+thr*4;tone1=0.12+Math.min(0.1,sp*0.008);cut=260+sp*18;noiseG=Math.min(0.5,0.05+sp*0.03);nf=500+sp*35;eng='boat';}
@@ -5196,6 +5210,368 @@ G.STORY.push({title:'Su ordinazione',retry:0,brief:[
  {t:'lux',i:2,txt:'Ruba la terza auto',hint:function(where,t,K){return 'Il SUV blindato è '+where+', con due guardie. Hai due strade: eliminarle in silenzio con la silenziata, oppure salire di corsa e scappare: il SUV è robusto e regge urti che distruggono le altre.';}},
  {t:'clean',txt:'Semina la polizia'},
  {t:'say',who:'Salvo',txt:'Il collezionista ha chiamato per dire che sei un artista. Io dico che sei un problema per le assicurazioni. Prossima tappa: Duchessa vuole insegnarti a volare.'}]});
+})();
+
+// ELICOTTERO: volo arcade. W/S avanti-indietro, A/D girano, R sale, F scende (su telefono: due tasti a destra).
+// Si può atterrare a terra e sui tetti (G.heliGround). La camera segue virate, salita e discesa (G.heliCamera, chiamata da 05_player.js).
+(function(){
+var pl=G.pl,K=G.keys,I=G.in;
+G.helis=[];
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+// ---------- il modello ----------
+function lam(c){return new THREE.MeshLambertMaterial({color:c});}
+function makeHeliMesh(color){
+ var g=new THREE.Group(),body=lam(color),dark=lam(0x1a1c20),glass=new THREE.MeshLambertMaterial({color:0x6f93b5,transparent:true,opacity:0.7});
+ function add(geo,mat,x,y,z,parent){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(parent||g).add(m);return m;}
+ // fusoliera a goccia
+ var fus=add(new THREE.SphereGeometry(1,16,12),body,0,1.35,0.1);fus.scale.set(1.05,1.0,2.2);
+ var cab=add(new THREE.SphereGeometry(1,14,10),glass,0,1.5,1.25);cab.scale.set(0.9,0.78,1.15);
+ add(new THREE.BoxGeometry(1.5,0.5,1.8),dark,0,0.62,-0.3);                // pancia
+ // trave di coda e deriva
+ var tail=add(new THREE.CylinderGeometry(0.16,0.42,4.2,8),body,0,1.7,-3.2);tail.rotation.x=Math.PI/2;
+ add(new THREE.BoxGeometry(0.1,1.1,0.9),body,0,2.15,-5.2);
+ add(new THREE.BoxGeometry(1.5,0.08,0.5),body,0,1.8,-4.8);
+ // pattini
+ [-1,1].forEach(function(s){
+  add(new THREE.BoxGeometry(0.1,0.1,3.4),dark,s*1.0,0.12,0.2);
+  add(new THREE.BoxGeometry(0.08,0.62,0.08),dark,s*0.95,0.45,0.9);add(new THREE.BoxGeometry(0.08,0.62,0.08),dark,s*0.95,0.45,-0.55);});
+ // rotore principale
+ add(new THREE.CylinderGeometry(0.1,0.16,0.5,8),dark,0,2.45,0.05);
+ var rot=new THREE.Group();rot.position.set(0,2.75,0.05);g.add(rot);
+ for(var k=0;k<4;k++){var bl=add(new THREE.BoxGeometry(0.28,0.04,4.4),dark,0,0,0,rot);bl.rotation.y=k*Math.PI/2;bl.translateZ(2.2);}
+ var disc=add(new THREE.CircleGeometry(4.5,24),new THREE.MeshBasicMaterial({color:0xcfd6dd,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),0,0.02,0,rot);disc.rotation.x=-Math.PI/2;
+ // rotore di coda
+ var trot=new THREE.Group();trot.position.set(0.22,2.15,-5.3);g.add(trot);
+ for(var q=0;q<2;q++){var tb=add(new THREE.BoxGeometry(0.05,0.9,0.1),dark,0,0,0,trot);tb.rotation.x=q*Math.PI/2;}
+ // luce di segnalazione
+ var lt=add(new THREE.SphereGeometry(0.1,6,6),new THREE.MeshBasicMaterial({color:0xff2222}),0,2.95,-0.9);
+ var out={g:g,rotor:rot,disc:disc,trot:trot,beacon:lt,L:8,W:2.4};
+ return out;}
+var _mk=G.makeCarMesh;
+G.makeCarMesh=function(kind,color){if(kind==='elicottero')return makeHeliMesh(color||0x22262c);return _mk.apply(this,arguments);};
+
+// ---------- terreno sotto l'elicottero: strada, oppure il tetto di un palazzo ----------
+G.heliGround=function(x,z){
+ var y=0,S=G.solids,i,s;
+ for(i=0;i<S.length;i++){s=S[i];if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1&&s.h>y)y=s.h;}
+ return y;};
+function blocked(x,z,alt){
+ var S=G.solids,i,s,R=2.5;
+ for(i=0;i<S.length;i++){s=S[i];if(alt<s.h-0.25&&x>s.x0-R&&x<s.x1+R&&z>s.z0-R&&z<s.z1+R)return s;}
+ if(alt<7){var C=G.circles;for(i=0;i<C.length;i++){var c=C[i],dx=x-c.x,dz=z-c.z,m=c.r+1.5;if(dx*dx+dz*dz<m*m)return c;}}
+ return null;}
+function inWorld(x,z){
+ var N=G.NAT,L=G.LIM-3;
+ if(x>=-L&&x<=L&&z>=-L&&z<=L)return true;
+ if(x>L&&x<(N&&N.XW?N.XW:900)-6&&Math.abs(z)<(N&&N.ZW?N.ZW:160)-6)return true;
+ return false;}
+
+// ---------- creazione ----------
+G.spawnHeli=function(x,z,a,color){
+ var c=G.spawnParked(color||0x22262c,'elicottero',x,z,a);
+ c.heli=true;c.alt=G.heliGround(x,z);c.vy=0;c.rot=0;c.spin=0;c.bank=0;c.pitchV=0;c.hp=100;c.sp=0;c.noAlarm=true;
+ G.helis.push(c);
+ // ombra
+ var sh=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
+ sh.rotation.x=-Math.PI/2;sh.renderOrder=2;G.scene.add(sh);c.shadow=sh;
+ return c;};
+function removeHeli(c){var i=G.helis.indexOf(c);if(i>=0)G.helis.splice(i,1);if(c.shadow)G.scene.remove(c.shadow);G.removeCar(c);}
+G.removeHeli=removeHeli;
+
+// ---------- guida ----------
+var chopT=0;
+function crash(c,why){
+ if(c.crashed)return;c.crashed=true;c.wreck=true;c.dead=true;c.driven=false;c.hp=0;
+ G.msg(why||'L\'elicottero si è schiantato!',3.5);if(G.sfx)G.sfx('crash');
+ if(pl.mode==='car'&&pl.car===c){
+  c.parked=true;c.ai=false;pl.mode='foot';pl.car=null;pl.model.g.visible=true;pl.vx=pl.vz=0;
+  var fs=G.freeSpot(c.x+3,c.z,0.5);pl.x=fs[0];pl.z=fs[1];
+  if(G.heliGround(pl.x,pl.z)>0.5){var q=G.freeSpot(c.x+10,c.z+10,0.5);pl.x=q[0];pl.z=q[1];}
+  G.hurt(55);}
+ c.rot=0;if(c.beacon)c.beacon=null;}
+G.driveHeli=function(dt){
+ var c=pl.car,gy=G.heliGround(c.x,c.z);
+ if(c.crashed){return;}
+ var up=(K.KeyR||K.PageUp)?1:0,dn=(K.KeyF||K.PageDown)?1:0;
+ // motore e rotore
+ c.rot=Math.min(1,c.rot+dt*0.55);
+ var ready=c.rot>0.75&&!c.falling;
+ var vyT=ready?(up-dn)*7.5:(c.falling?-14:0);
+ c.vy+=(vyT-c.vy)*Math.min(1,dt*2.6);
+ var alt=c.alt+c.vy*dt;
+ if(alt>110){alt=110;c.vy=Math.min(0,c.vy);}
+ if(alt<=gy){ if(c.vy<-8.5||c.falling){crash(c,'Atterraggio troppo duro: l\'elicottero è distrutto!');return;}
+  alt=gy;if(c.vy<0)c.vy=0;}
+ c.alt=alt;
+ var air=c.alt-gy>1.2&&ready;
+ // avanti/indietro e virata
+ var thr=I.fwd,top=air?31:0;
+ if(air){
+  if(thr>0.05)c.sp=Math.min(top,c.sp+thr*13*dt);
+  else if(thr<-0.05)c.sp=Math.max(-11,c.sp+thr*15*dt);
+  else c.sp-=Math.sign(c.sp)*Math.min(Math.abs(c.sp),5*dt);}
+ else c.sp*=Math.max(0,1-6*dt);
+ var yaw=ready?I.right:0;
+ c.a-=yaw*1.55*dt;
+ c.bank+=(yaw*0.38*clamp(Math.abs(c.sp)/16+0.25,0,1)-c.bank)*Math.min(1,dt*3);
+ c.pitchV+=(clamp(c.sp/31,-0.4,1)*0.2-c.pitchV)*Math.min(1,dt*3);
+ // spostamento con urti contro i palazzi (solo se più bassi del tetto)
+ var nx=c.x+Math.sin(c.a)*c.sp*dt,nz=c.z+Math.cos(c.a)*c.sp*dt;
+ var hit=blocked(nx,nz,c.alt);
+ if(hit||!inWorld(nx,nz)){
+  var tx=blocked(nx,c.z,c.alt)||!inWorld(nx,c.z),tz=blocked(c.x,nz,c.alt)||!inWorld(c.x,nz);
+  var imp=Math.abs(c.sp);
+  if(!tx)c.x=nx;if(!tz)c.z=nz;
+  if(hit&&imp>2){c.hp-=imp*2.4;G.hurt(Math.min(6,imp*0.2));G.msg(imp>12?'Urto violento!':'Attento ai palazzi!',1.6);if(G.sfx)G.sfx('crash');
+   c.sp=-c.sp*0.25;if(c.hp<=0){c.falling=true;G.msg('Elicottero danneggiato: si schianta!',3);}}
+  else if(!hit)c.sp*=0.9;
+ }else{c.x=nx;c.z=nz;}
+ pl.x=c.x;pl.z=c.z;pl.a=c.a;
+ // suono del rotore
+ chopT-=dt;if(chopT<=0){chopT=0.17;if(G.sfx)G.sfx('chop');}
+};
+// i mezzi parcheggiati: rotore che si ferma, atterraggio morbido se erano in volo, ombra, rotazione dei rotori
+function animHeli(c,dt){
+ if(c.pol){c.rot=1;c.spin+=dt*34;return;}
+ var gy=G.heliGround(c.x,c.z),drv=c.driven&&pl.car===c;
+ if(!drv){c.rot=Math.max(0,c.rot-dt*0.5);if(c.alt>gy+0.01){c.vy=Math.max(-5,c.vy-8*dt);c.alt=Math.max(gy,c.alt+c.vy*dt);}else{c.alt=gy;c.vy=0;}
+  c.bank*=Math.max(0,1-3*dt);c.pitchV*=Math.max(0,1-3*dt);}
+ c.spin+=dt*c.rot*34;
+}
+var _sp=G.setCarPose;
+G.setCarPose=function(c){
+ if(!c.heli)return _sp.call(this,c);
+ var g=c.g;g.position.set(c.x,c.alt,c.z);g.rotation.order='YXZ';g.rotation.y=c.a;g.rotation.x=c.pitchV||0;g.rotation.z=-(c.bank||0);
+ if(c.rotor){c.rotor.rotation.y=c.spin;if(c.trot)c.trot.rotation.x=c.spin*1.7;if(c.disc)c.disc.material.opacity=Math.min(0.16,c.rot*0.18);}
+ if(c.shadow){var h=Math.max(0,c.alt-G.heliGround(c.x,c.z)),k=1/(1+h*0.035);
+  c.shadow.position.set(c.x,G.heliGround(c.x,c.z)+0.07,c.z);c.shadow.scale.set(3.4*k,3.4*k,1);c.shadow.rotation.z=-c.a;c.shadow.material.opacity=0.38*k+0.02;c.shadow.visible=c.g.visible;}};
+// hook: collegare le parti del modello all'oggetto auto
+var _um=G.updateMission;
+G.updateMission=function(dt){var r=_um.apply(this,arguments);
+ if(G.running&&!G.paused)for(var i=G.helis.length-1;i>=0;i--){var c=G.helis[i];
+  if(!c.rotor){var m=c.g;c.rotor=c.g.children.filter(function(o){return o.isGroup;})[0];c.trot=c.g.children.filter(function(o){return o.isGroup;})[1];c.disc=c.rotor&&c.rotor.children[c.rotor.children.length-1];}
+  animHeli(c,dt);
+  if(c.crashed&&!c.driven&&G.t-(c.crashT||(c.crashT=G.t))>25&&!c.keep)removeHeli(c);}
+ return r;};
+
+// ---------- salire e scendere ----------
+var _tc=G.toggleCar;
+G.toggleCar=function(){
+ if(pl.mode==='foot'){var nn=G.nearestCar();if(nn&&nn.heli&&nn.crashed){G.msg('L\'elicottero è distrutto',2);return;}}
+ if(pl.mode==='car'&&pl.car&&pl.car.heli){
+  var c=pl.car,gy=G.heliGround(c.x,c.z);
+  if(c.alt-gy>1.0){G.msg('Atterra prima di scendere (tieni premuto F)',2.5);return;}
+  if(gy>0.5){G.msg('Sei su un tetto: decolla e atterra a terra per scendere',3);return;}
+  c.sp=0;}
+ var wasFoot=pl.mode==='foot';
+ _tc.apply(this,arguments);
+ if(wasFoot&&pl.mode==='car'&&pl.car&&pl.car.heli){var h=pl.car;if(h.crashed){G.msg('È distrutto',1.5);}
+  else{G.msg(G.coarse?'ELICOTTERO: Su/Giù a destra, joystick per volare':'ELICOTTERO: R sale, F scende, W/S avanti-indietro, A/D girano',5);h.falling=false;}}};
+var _el=G.eLabel;G.eLabel=function(){if(pl.mode==='car'&&pl.car&&pl.car.heli)return 'Scendi';return _el.apply(this,arguments);};
+var _wl=G.weaponLabel;G.weaponLabel=function(){if(pl.mode==='car'&&pl.car&&pl.car.heli){var c=pl.car;return 'Elicottero \u00b7 quota '+Math.max(0,Math.round(c.alt-G.heliGround(c.x,c.z)))+' m';}return _wl.apply(this,arguments);};
+
+// ---------- camera: segue virata, salita e discesa ----------
+G.heliCamera=function(dt){
+ var c=pl.car,cam=G.cam,cm=G.camera;
+ var free=!cam.hold&&G.t-cam.lastDrag>2.5;
+ if(free)cam.yaw+=G.wrap(c.a-cam.yaw)*Math.min(1,dt*(2.0+Math.abs(c.bank)*4));
+ var vy=clamp(c.vy,-7,7);
+ if(free)cam.pitch+=((0.30-vy*0.03)-cam.pitch)*Math.min(1,dt*2.2);
+ cam.pitch=clamp(cam.pitch,0.02,1.3);
+ var base=c.alt+1.3;
+ if(cam.ty===undefined)cam.ty=base;
+ cam.ty+=(base-cam.ty)*Math.min(1,dt*(3.4+Math.abs(vy)*0.2));
+ var want=15+Math.min(7,Math.abs(c.sp)*0.22)+Math.min(4,(c.alt-G.heliGround(c.x,c.z))*0.05);
+ var cp=Math.cos(cam.pitch),sp2=Math.sin(cam.pitch),bx=-Math.sin(cam.yaw)*cp,bz=-Math.cos(cam.yaw)*cp,by=sp2;
+ var f=1;for(var i=1;i<=10;i++){var t=i/10,x=c.x+bx*want*t,y=cam.ty+by*want*t,z=c.z+bz*want*t;if(G.hitCam(x,y,z)){f=(i-1)/10;break;}}
+ var tg=want*f;cam.eff+=(tg-cam.eff)*Math.min(1,dt*(tg<cam.eff?14:3));
+ cm.position.set(c.x+bx*cam.eff,cam.ty+by*cam.eff,c.z+bz*cam.eff);
+ cm.lookAt(c.x,cam.ty+0.5,c.z);
+ cm.fov+=((64+Math.min(10,Math.abs(c.sp)*0.3)-cm.fov))*Math.min(1,dt*3);cm.updateProjectionMatrix();};
+// finito di guidare: la camera riparte da terra
+var _uc=G.updateCamera;
+G.updateCamera=function(dt){_uc.call(this,dt);if(!(pl.mode==='car'&&pl.car&&pl.car.heli))G.cam.ty=undefined;};
+
+// ---------- eliporto in una piazza ----------
+function plazas(){var out=[],k;for(k in G.blockType){if(G.blockType[k]!=='plaza')continue;var p=k.split(','),cx=G.blockC(+p[0]),cz=G.blockC(+p[1]);out.push({cx:cx,cz:cz,d:Math.hypot(cx,cz)});}
+ out.sort(function(a,b){return a.d-b.d;});return out;}
+G.heliPad=null;
+G.buildHeliPad=function(){
+ if(G.heliPad)return G.heliPad;
+ var P=plazas();P=P[1]||P[0]||{cx:0,cz:0};
+ var x=P.cx+11,z=P.cz+11;
+ var cv=document.createElement('canvas');cv.width=cv.height=256;var cx=cv.getContext('2d');
+ cx.fillStyle='#2b2e33';cx.beginPath();cx.arc(128,128,124,0,7);cx.fill();cx.strokeStyle='#f2c500';cx.lineWidth=10;cx.beginPath();cx.arc(128,128,112,0,7);cx.stroke();
+ cx.fillStyle='#f2f2f2';cx.font='bold 150px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('H',128,136);
+ var pad=new THREE.Mesh(new THREE.CircleGeometry(5.2,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+ pad.rotation.x=-Math.PI/2;pad.position.set(x,0.27,z);G.scene.add(pad);
+ G.heliPad={x:x,z:z,name:'ELIPORTO',col:0xf2c500};
+ // elicottero della Famiglia
+ G.padHeli=G.spawnHeli(x,z,-Math.PI/2,0x1b2a3a);G.padHeli.keep=true;
+ return G.heliPad;};
+// se l'elicottero è stato distrutto o mancante, ne arriva un altro al pad
+G.ensurePadHeli=function(){G.buildHeliPad();
+ var h=G.padHeli;if(!h||h.crashed||G.cars.indexOf(h)<0){G.padHeli=G.spawnHeli(G.heliPad.x,G.heliPad.z,-Math.PI/2,0x1b2a3a);G.padHeli.keep=true;}
+ return G.padHeli;};
+var built=false;
+var _um2=G.updateMission;
+G.updateMission=function(dt){var r=_um2.apply(this,arguments);if(!built&&G.running&&G.blockType){built=true;try{G.buildHeliPad();}catch(e){}}return r;};
+})();
+
+// Capitolo 12 "Le ali di Duchessa" (primo volo, anelli, consegna) e capitolo 13 "Il casinò" (tetto, caveau, inseguimento aereo).
+(function(){
+var NAT=G.NAT,S=G.story,pl=G.pl;
+function inHeli(){return pl.mode==='car'&&pl.car&&pl.car.heli;}
+function gy(c){return G.heliGround(c.x,c.z);}
+function agl(c){return c.alt-gy(c);}
+// elicottero da usare: quello che guidi, altrimenti quello dell'eliporto
+function theHeli(){return inHeli()?pl.car:G.ensurePadHeli();}
+function landed(c,x,z,r){return inHeli()&&pl.car===c&&agl(c)<0.45&&Math.hypot(c.x-x,c.z-z)<r&&Math.abs(c.sp)<4;}
+function discTex(txt,bg,fg){var cv=document.createElement('canvas');cv.width=cv.height=256;var x=cv.getContext('2d');
+ x.fillStyle=bg;x.beginPath();x.arc(128,128,124,0,7);x.fill();x.strokeStyle=fg;x.lineWidth=10;x.beginPath();x.arc(128,128,112,0,7);x.stroke();
+ x.fillStyle='#f2f2f2';x.font='bold 150px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,136);return new THREE.CanvasTexture(cv);}
+function padAt(x,y,z,tex,r){var m=new THREE.Mesh(new THREE.CircleGeometry(r||5.2,32),new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+ m.rotation.x=-Math.PI/2;m.position.set(x,y,z);G.scene.add(m);return m;}
+
+// ---------- capitolo 12 ----------
+var RINGS=[[3,3,32],[4,3,42],[4,4,52],[3,4,42],[2,4,34],[2,3,30]];
+var FARM={x:300,z:0,name:'CASCINA',col:0x6ccf5a,built:false};
+function buildFarm(){if(FARM.built)return;FARM.built=true;
+ padAt(FARM.x,0.15,FARM.z,discTex('H','#2d4a22','#f2f2f2'),5.6);
+ var b=new G.Batch();b.box(FARM.x+9,1.8,FARM.z+3,7,3.6,5,0x8a3a2a);b.spire(FARM.x+9,3.6,FARM.z+3,6,3.2,0x4a2a1c);
+ b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){G.scene.add(m);});
+ G.addBox&&0;}
+var h12={ph:'board',n:0,rings:[],t:0};
+function mkRings(){
+ if(h12.rings.length)return;
+ RINGS.forEach(function(r,i){
+  var m=new THREE.Mesh(new THREE.TorusGeometry(7,0.55,8,28),new THREE.MeshBasicMaterial({color:0xffd23b,transparent:true,opacity:0.9,fog:false}));
+  m.position.set(G.road(r[0]),r[2],G.road(r[1]));m.rotation.y=(i%2)?Math.PI/2:0;G.scene.add(m);h12.rings.push(m);});}
+function killRings(){h12.rings.forEach(function(m){G.scene.remove(m);});h12.rings=[];}
+S.ext.heli12={
+ begin:function(){h12.ph='board';h12.n=0;h12.t=0;G.ensurePadHeli();killRings();},
+ target:function(){
+  if(h12.ph==='board'){var p=G.buildHeliPad();return{x:p.x,z:p.z,name:'ELIPORTO',col:0xf2c500};}
+  if(h12.ph==='rings'){if(!inHeli()){var h=theHeli();return{x:h.x,z:h.z,name:'ELICOTTERO',col:0xf2c500};}var r=RINGS[h12.n];return{x:G.road(r[0]),z:G.road(r[1]),name:'ANELLO '+(h12.n+1)+'/'+RINGS.length,col:0xffd23b};}
+  if(h12.ph==='land'){var q=G.heliPad;return{x:q.x,z:q.z,name:'ELIPORTO',col:0xf2c500};}
+  return{x:FARM.x,z:FARM.z,name:'CASCINA',col:0x6ccf5a};},
+ text:function(){
+  if(h12.ph==='board')return 'Raggiungi l\'ELIPORTO e sali sull\'elicottero (E). R sale, F scende';
+  if(!inHeli()&&h12.ph!=='board')return 'Risali sull\'elicottero per continuare (E)';
+  if(h12.ph==='rings'){var c=pl.car;return 'Passa dentro gli anelli gialli: '+h12.n+'/'+RINGS.length+' · quota '+Math.round(c.alt)+' m';}
+  if(h12.ph==='land')return 'Atterra sull\'H dell\'eliporto, piano (F per scendere)';
+  return 'Consegna il pacco alla CASCINA: vola a est e atterra sull\'H verde';},
+ update:function(dt){
+  var c=inHeli()?pl.car:null;
+  mkRings();
+  if(h12.ph==='board'){if(c){h12.ph='rings';G.msg(G.coarse?'Quota! Tieni premuto Su':'Quota! Tieni premuto R per salire',3);}return;}
+  if(c&&c.crashed){}
+  if(h12.ph==='rings'){
+   h12.rings.forEach(function(m,i){m.material.opacity=i===h12.n?0.95:(i<h12.n?0.0:0.35);m.visible=i>=h12.n;m.rotation.z+=0;});
+   if(!c)return;
+   var r=RINGS[h12.n],d=Math.hypot(c.x-G.road(r[0]),c.alt+0.8-r[2],c.z-G.road(r[1]));
+   if(d<8.5){h12.n++;if(G.sfx)G.sfx('cash');G.msg('Anello '+h12.n+'/'+RINGS.length,1.6);
+    if(h12.n>=RINGS.length){killRings();h12.ph='land';G.msg('Bravo! Ora atterra all\'eliporto',3.5);}}
+   return;}
+  if(h12.ph==='land'){
+   var q=G.heliPad;if(c&&landed(c,q.x,q.z,8)){h12.ph='farm';buildFarm();G.msg('Pacco caricato: portalo alla cascina, a est',4);}
+   return;}
+  if(h12.ph==='farm'){
+   if(c&&landed(c,FARM.x,FARM.z,9)){pl.money+=2200;G.msg('Pacco consegnato: +$2200',4);S.advance();}}},
+ clean:function(){killRings();}};
+G.STORY.push({title:'Le ali di Duchessa',retry:0,brief:[
+ 'Duchessa è la più brava con i motori che conosca, e ha un elicottero nascosto nell\'eliporto della città. Dice che chi non sa volare è un pedone con troppa fantasia.',
+ 'Ti insegna in cinque minuti: R per salire, F per scendere, W e S avanti e indietro, A e D per girare. Sul telefono i tasti Su e Giù sono a destra, il joystick a sinistra.',
+ 'La prova è semplice: passa dentro gli anelli gialli sopra la città, torna a posarti sull\'H, poi porta un pacco a una cascina a est. Se tocchi un palazzo, scendi più in fretta di quanto vorresti.',
+ 'Con l\'elicottero la polizia ti vede da lontano ma non ti raggiunge: dall\'alto, le volanti non possono fare nulla.'],
+ steps:[
+ {t:'heli12',txt:'Impara a volare',hint:function(where,t,K){return 'L\'eliporto (H gialla) è '+where+'. Sali con '+K('Esali')+', poi tieni premuto R: quando sei a 25-30 m vai avanti con W e gira con A/D. Per atterrare tieni premuto F sopra l\'H e rallenta.';}},
+ {t:'say',who:'Duchessa',txt:'Non male per uno che fino a ieri guidava il camion. Adesso sai volare: tieniti pronto, perché Salvo ha un lavoro dove l\'elicottero serve davvero.'}]});
+
+// ---------- capitolo 13: il casinò ----------
+var CAS=null;
+var _hg=G.heliGround;G.heliGround=function(x,z){var r=_hg(x,z);if(G.decks)for(var i=0;i<G.decks.length;i++){var d=G.decks[i];if(Math.abs(x-d.x)<d.hx&&Math.abs(z-d.z)<d.hz&&d.h>r)r=d.h;}return r;};
+function buildCasino(){
+ if(CAS)return CAS;
+ var best=null;G.solids.forEach(function(s){if(!best||s.h>best.h)best=s;});
+ var tx=(best.x0+best.x1)/2,h=best.h,cx=tx,cz=best.z0-12;
+ CAS={x:cx,z:cz,h:h};
+ // pista di atterraggio a sbalzo sul lato della torre (il tetto ha la guglia)
+ G.decks=G.decks||[];G.decks.push({x:cx,z:cz,hx:9,hz:9,h:h});
+ padAt(cx,h+0.14,cz,discTex('H','#3a1c1c','#d9a838'),5.6);
+ var b=new G.Batch();
+ b.box(cx,h-0.6,cz+0.5,18,1.2,18,0x2b2b33);
+ b.box(cx,h+0.45,cz-9,18,0.9,0.25,0xd9a838);b.box(cx-9,h+0.45,cz,0.25,0.9,18,0xd9a838);b.box(cx+9,h+0.45,cz,0.25,0.9,18,0xd9a838);
+ b.beam([cx-8,h-1.2,best.z0],[cx-8,h-14,cz-8],0.5,0x2b2b33);b.beam([cx+8,h-1.2,best.z0],[cx+8,h-14,cz-8],0.5,0x2b2b33);
+ b.beam([cx-8,h-14,cz-8],[cx-8,h-1.2,cz-8],0.5,0x2b2b33);b.beam([cx+8,h-14,cz-8],[cx+8,h-1.2,cz-8],0.5,0x2b2b33);
+ var cv=document.createElement('canvas');cv.width=512;cv.height=128;var x=cv.getContext('2d');
+ x.fillStyle='#14080a';x.fillRect(0,0,512,128);x.strokeStyle='#ffd23b';x.lineWidth=8;x.strokeRect(6,6,500,116);
+ x.fillStyle='#ffd23b';x.font='bold 64px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('CASINÒ AURORA',256,66);
+ var sg=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide,fog:false}));
+ sg.position.set(cx,h+4.2,best.z0-0.6);sg.rotation.y=Math.PI;G.scene.add(sg);
+ b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){G.scene.add(m);});
+ return CAS;}
+var ph13=null;
+function spawnPolHeli(){
+ var a=Math.random()*6.28,x=pl.x+Math.cos(a)*190,z=pl.z+Math.sin(a)*190;
+ var c=G.spawnHeli(x,z,0,0x14307a);c.pol=true;c.keep=true;c.alt=90;c.rot=1;c.shot=0;c.far=0;ph13=c;return c;}
+function polAI(c,dt){
+ var dx=pl.x-c.x,dz=pl.z-c.z,d=Math.hypot(dx,dz),pa=pl.mode==='car'?(pl.car.alt||0):G.heliGround(pl.x,pl.z);
+ var want=d>26?Math.min(26,(d-20)*1.1+4):Math.max(0,(d-12)*0.6);
+ c.sp+=(want-c.sp)*Math.min(1,dt*1.5);
+ var ta=Math.atan2(dx,dz);c.a+=G.wrap(ta-c.a)*Math.min(1,dt*2.2);
+ c.x+=Math.sin(c.a)*c.sp*dt;c.z+=Math.cos(c.a)*c.sp*dt;
+ var g=G.heliGround(c.x,c.z),ty=d>70?Math.max(g+12,Math.max(pa+8,60)):Math.max(g+9,pa+7);
+ c.alt+=(ty-c.alt)*Math.min(1,dt*0.9);
+ c.bank=G.wrap(ta-c.a)*0.3;c.pitchV=c.sp/26*0.18;
+ if(d<48){c.shot-=dt;if(c.shot<=0){c.shot=1.0+Math.random()*0.4;if(Math.random()<0.42){if(G.sfx)G.sfx('shot');G.hurt(4);}}}
+ if(d>160)c.far+=dt;else c.far=0;}
+var c13={ph:'board',t:0,vault:0,pol:null};
+S.ext.casino={
+ begin:function(){buildCasino();c13.ph='board';c13.t=0;c13.vault=0;G.ensurePadHeli();},
+ target:function(){
+  if(c13.ph==='board'){var p=G.buildHeliPad();return{x:p.x,z:p.z,name:'ELIPORTO',col:0xf2c500};}
+  if(c13.ph==='roof'){return{x:CAS.x,z:CAS.z,name:'CASINÒ AURORA',col:0xffd23b};}
+  if(c13.ph==='vault')return{x:CAS.x,z:CAS.z,name:'CAVEAU',col:0xffd23b};
+  var g=G.poiById.garage;return{x:g.x,z:g.z,name:'GARAGE FERRANTE',col:0xb0b0b0};},
+ text:function(){
+  if(c13.ph==='board')return 'Sali sull\'elicottero all\'ELIPORTO (E)';
+  if(c13.ph==='roof')return 'Atterra sull\'H dorata, sulla pista a sbalzo del CASINÒ AURORA (la torre più alta)';
+  if(c13.ph==='vault')return 'Resta sul tetto mentre aprono il caveau: '+Math.max(0,Math.ceil(14-c13.vault))+'s';
+  return 'Scappa dall\'elicottero della polizia: atterra al GARAGE FERRANTE';},
+ update:function(dt){
+  var c=inHeli()?pl.car:null;
+  if(ph13&&G.cars.indexOf(ph13)>=0)polAI(ph13,dt);
+  if(c13.ph==='board'){if(c){c13.ph='roof';G.msg('Il casinò è la torre più alta: atterra sul tetto',3.5);}return;}
+  if(c13.ph==='roof'){
+   if(!c)return;
+   if(landed(c,CAS.x,CAS.z,9)){c13.ph='vault';c13.vault=0;c13.heliOn=false;
+    if(G.crime)G.crime(3,'Allarme al casinò!');else pl.wanted=Math.max(pl.wanted,3);
+    if(G.sfx)G.sfx('alarm');G.msg('Allarme! La polizia sta arrivando: aspetta che aprano il caveau',4);}
+   return;}
+  if(c13.ph==='vault'){
+   if(!c||agl(c)>2.5||Math.hypot(c.x-CAS.x,c.z-CAS.z)>13){c13.vault=Math.max(0,c13.vault-dt*2);if(c&&c13.vault>0)G.msg('Torna sul tetto, il caveau sta ancora aprendo',1.2);}
+   else c13.vault+=dt;
+   if(!ph13&&c13.vault>6){spawnPolHeli();G.msg('Elicottero della polizia in arrivo!',3);}
+   if(c13.vault>=14){pl.money+=6000;if(G.sfx)G.sfx('cash');G.msg('Caveau svuotato: +$6000. Decolla e scappa!',4);c13.ph='escape';c13.t=0;if(!ph13)spawnPolHeli();}
+   return;}
+  if(c13.ph==='escape'){
+   var g=G.poiById.garage;
+   if(c&&landed(c,g.x,g.z,10)){c13.ph='done';c13.t=0;if(ph13){G.msg('Atterrato! L\'elicottero della polizia perde il contatto',3.5);}}
+   if(ph13&&ph13.far>6){G.removeHeli(ph13);ph13=null;G.msg('Hai seminato l\'elicottero',3);}
+   return;}
+  if(c13.ph==='done'){c13.t+=dt;if(c13.t>2.5){S.advance();}}},
+ clean:function(){if(ph13){if(G.cars.indexOf(ph13)>=0)G.removeHeli(ph13);ph13=null;}}};
+G.STORY.push({title:'Il casinò',retry:0,brief:[
+ 'Il Casinò Aurora è la torre più alta della città. Il caveau è in cima, perché i suoi proprietari amano guardare tutti dall\'alto. Peccato che anche l\'elicottero guardi dall\'alto.',
+ 'Sul tetto c\'è un\'eliporto privato. Atterra lì, e il caveau si apre da solo dopo qualche secondo: noi abbiamo comprato un tecnico che lo sblocca da dentro.',
+ 'Appena tocchi il tetto parte l\'allarme: la polizia ha un elicottero che ti ronzerà intorno e ogni tanto spara. Resta sul tetto finché non senti il segnale, poi decolla e porta tutto al garage.',
+ 'Vola basso tra i palazzi: lì l\'elicottero della polizia fa fatica a stare dietro. Se ti stacca da terra un colpo, non fermarti.'],
+ steps:[
+ {t:'casino',txt:'Il colpo al casinò',hint:function(where,t,K){return 'La torre del casinò è la più alta, '+where+'. Sali con R fino a superare il tetto, atterra sull\'H dorata e aspetta 14 secondi. Poi decolla e vola al garage: se ti perdono di vista per qualche secondo ti lasciano in pace.';}},
+ {t:'clean',txt:'Semina la polizia'},
+ {t:'say',who:'Salvo',txt:'Seimila dollari in contanti e nessun morto: a Don Aurelio piace questo genere di lavoro. Poi ti dico una cosa che non ti piacerà: un testimone vuole parlare con la polizia, e noi vogliamo che arrivi in tribunale in forma.'}]});
 })();
 
 (function(){

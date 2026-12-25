@@ -225,7 +225,7 @@ G.updatePlayer=function(dt){
   var pc=pl.car,near=null,nd=8;
   for(var i=0;i<G.cars.length;i++){var c=G.cars[i];if(!c.police||!c.chase||c.crewOut||c.dead)continue;skill(c);var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d<nd){nd=d;near=c;}}
   var pulling=G.cops.some(function(k){return k.st==='pull';});
-  if(near&&Math.abs(pc.sp)<2.5&&!pulling){pinT+=dt;
+  if(near&&Math.abs(pc.sp)<2.5&&!pulling&&!(pc.heli&&pc.alt>1.5)){pinT+=dt;
    if(pinT>(near.pinNeed||1.1)){pinT=0;if(deploy(near,'pull'))G.msg('Sei bloccato! L\'agente scende per arrestarti: riparti subito!',3);}}
   else pinT=Math.max(0,pinT-dt*2);
  }else pinT=0;

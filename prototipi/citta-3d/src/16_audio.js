@@ -51,6 +51,7 @@ var FX={
  crash:function(t){noise(t,0.5,'lowpass',2200,0.7,0.95,null,200);tone(t,0.3,'sawtooth',90,30,0.7);noise(t+0.02,0.22,'highpass',3000,0.7,0.5);},
  cash:function(t){tone(t,0.35,'triangle',1318,1318,0.4);tone(t+0.09,0.5,'triangle',1760,1760,0.4);},
  click:function(t){noise(t,0.025,'highpass',3000,1,0.4);},
+ chop:function(t){noise(t,0.11,'lowpass',320,0.8,0.7,null,110);tone(t,0.09,'sine',68,42,0.6);},
  sil:function(t){noise(t,0.07,'bandpass',2600,1.6,0.55);tone(t,0.05,'sine',260,110,0.45);noise(t+0.02,0.12,'lowpass',700,0.6,0.12,null,200);},
  alarm:function(t){for(var i=0;i<4;i++){tone(t+i*0.36,0.16,'square',920,920,0.35);tone(t+i*0.36+0.18,0.16,'square',690,690,0.35);}}
 };
@@ -78,7 +79,8 @@ function engineUpdate(){
  var tone1=0,noiseG=0,cut=400,f=50,nf=600,eng=0;
  if(active&&c){
   var thr=G.keys&&(G.keys.KeyW||G.keys.ArrowUp)?1:0;
-  if(k==='bici'){noiseG=Math.min(0.10,sp*0.01);nf=1200+sp*40;}
+  if(k==='elicottero'){noiseG=0;tone1=0;}
+  else if(k==='bici'){noiseG=Math.min(0.10,sp*0.01);nf=1200+sp*40;}
   else if(k==='skate'){noiseG=Math.min(0.2,sp*0.02);nf=400+sp*60;}
   else if(k==='monopattino'){tone1=0.03;f=180+sp*14;cut=2500;noiseG=Math.min(0.06,sp*0.006);nf=900;eng='e';}
   else if(k==='barca'){f=34+sp*1.9+thr*4;tone1=0.12+Math.min(0.1,sp*0.008);cut=260+sp*18;noiseG=Math.min(0.5,0.05+sp*0.03);nf=500+sp*35;eng='boat';}

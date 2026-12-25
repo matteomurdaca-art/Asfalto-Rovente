@@ -64,7 +64,7 @@ function updateCarDrive(dt){
 G.updatePlayer=function(dt){
  var pl=G.pl,I=G.in,cam=G.cam;
  if(pl.crimeCool>0)pl.crimeCool-=dt;if(pl.punchT>0)pl.punchT-=dt;if(pl.hurtT>0)pl.hurtT-=dt;
- if(pl.mode==='car')updateCarDrive(dt);
+ if(pl.mode==='car'){if(pl.car.heli&&G.driveHeli)G.driveHeli(dt);else updateCarDrive(dt);}
  else{
   if(G.hitStatic(pl.x,pl.z,0.4)){var fs=G.freeSpot(pl.x,pl.z,0.45);pl.x=fs[0];pl.z=fs[1];}
   var fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx,mag=Math.min(1,Math.hypot(I.fwd,I.right));
@@ -108,6 +108,7 @@ G.die=function(){
 // camera
 G.updateCamera=function(dt){
  var pl=G.pl,cam=G.cam,c=G.camera,drive=pl.mode==='car';
+ if(drive&&pl.car.heli&&G.heliCamera){G.heliCamera(dt);return;}
  // di default la camera torna alle spalle del personaggio mentre si muove;
  // se il giocatore la gira (trascinando) resta dove l'ha messa finché la tiene e per qualche secondo dopo
  var free=!cam.hold&&G.t-cam.lastDrag>2.5;

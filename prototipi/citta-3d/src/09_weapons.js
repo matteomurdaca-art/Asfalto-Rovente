@@ -80,7 +80,7 @@ G.updateWeapons=function(dt){
  if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
  // la polizia spara se sei molto ricercato
  if(pl.wanted>=3){for(var k=0;k<G.cars.length;k++){var c=G.cars[k];if(!c.police||!c.chase||c.dead)continue;
-  var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;c.shootT=(c.shootT||Math.random())-dt;
+  var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;if(pl.car&&pl.car.heli&&pl.car.alt>14)continue;c.shootT=(c.shootT||Math.random())-dt;
   if(c.shootT<=0){c.shootT=1.0+Math.random()*0.9;tracer(c.x,1.3,c.z,pl.x,1.2,pl.z,0xff6a5a);if(Math.random()<(pl.wanted>=4?0.4:0.28))G.hurt(5);}}}
 };
 })();

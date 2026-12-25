@@ -38,6 +38,9 @@
 - [x] Nemici a piedi (guardie con vista, sospetto ?/!, allarme di gruppo, inseguimento e spari), pistola silenziata (armeria, $900)
 - [x] Auto di lusso (sportiva, limousine, SUV blindato) con antifurto; qualche auto di lusso parcheggiata in città
 - [x] Capitolo 10 "Il contratto" (omicidio a pagamento in silenzio, bonus se nessuno ti vede) e capitolo 11 "Su ordinazione" (3 auto di lusso)
+- [x] Elicottero: decollo, quota (R/F o tasti Su/Giù a destra), atterraggio anche sui tetti, camera che segue virate e salita/discesa
+- [x] Capitolo 12 "Le ali di Duchessa": anelli in quota, atterraggio all'eliporto, consegna alla cascina
+- [x] Capitolo 13 "Il casinò": pista a sbalzo sulla torre, caveau, elicottero della polizia che spara
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 

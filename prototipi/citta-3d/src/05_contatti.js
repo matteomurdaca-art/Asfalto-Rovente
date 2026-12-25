@@ -74,6 +74,7 @@ function carsPass(dt){
    var dx0=b.x-a.x,dz0=b.z-a.z,reach=a.off+b.off+a.rad+b.rad;if(dx0*dx0+dz0*dz0>reach*reach)continue;
    // le auto del traffico che si stanno "sbloccando" da sole passano oltre (come prima)
    if((a.ghost>0||b.ghost>0)&&!a.driven&&!b.driven)continue;
+   if((a.heli&&a.alt>1.2)||(b.heli&&b.alt>1.2))continue;
    var sb=Math.sin(b.a),cb=Math.cos(b.a),best=0,nx=0,nz=0,cx=0,cz=0;
    for(p=-1;p<=1;p+=2)for(q=-1;q<=1;q+=2){
     var px=a.x+sa*a.off*p,pz=a.z+ca*a.off*p,qx=b.x+sb*b.off*q,qz=b.z+cb*b.off*q;
