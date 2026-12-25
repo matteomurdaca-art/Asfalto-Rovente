@@ -146,7 +146,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <button id="bHelp">Come si gioca</button><button id="bSndM">Audio</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 25/12 08:49</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 25/12 09:04</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -1638,7 +1638,7 @@ var ICON={
 function svg(n){return '<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';}
 function pl(){return G.pl;}
 function foot(){return pl().mode==='foot';}
-function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile'||w==='silenziata';}
+function gun(){var w=pl().weapon;return w==='pistola'||w==='fucile'||w==='silenziata'||w==='cecchino';}
 var VEH={moto:'moto',bici:'bici'};
 function heli(){var p=pl();return p.mode==='car'&&p.car&&p.car.heli;}
 function vehName(){var c=pl().car;if(!c)return 'veicolo';return VEH[c.kind]||(c.two?c.kind:'auto');}
@@ -2221,10 +2221,10 @@ G.drawMiniExtra=function(mx,S,pl){
 // Armi: pugni, mazza, pistola, fucile a pompa
 (function(){
 var pl=G.pl;
-pl.weapons={mazza:false,pistola:false,fucile:false,silenziata:false};pl.ammo={pistola:0,fucile:0,silenziata:0};pl.weapon='pugni';pl.atkT=0;
-var ORDER=['pugni','mazza','pistola','silenziata','fucile'];
-var NAMES={pugni:'Pugni',mazza:'Mazza',pistola:'Pistola',fucile:'Fucile a pompa',silenziata:'Pistola silenziata'};
-var CFG={pistola:{range:55,cd:0.32,dmg:34,rays:1,spread:0.02,cone:0.3},fucile:{range:24,cd:0.9,dmg:36,rays:5,spread:0.13,cone:0.4},silenziata:{range:40,cd:0.5,dmg:34,rays:1,spread:0.012,cone:0.28,silent:true}};
+pl.weapons={mazza:false,pistola:false,fucile:false,silenziata:false,cecchino:false};pl.ammo={pistola:0,fucile:0,silenziata:0,cecchino:0};pl.weapon='pugni';pl.atkT=0;
+var ORDER=['pugni','mazza','pistola','silenziata','fucile','cecchino'];
+var NAMES={pugni:'Pugni',mazza:'Mazza',pistola:'Pistola',fucile:'Fucile a pompa',silenziata:'Pistola silenziata',cecchino:'Fucile di precisione'};
+var CFG={pistola:{range:55,cd:0.32,dmg:34,rays:1,spread:0.02,cone:0.3},fucile:{range:24,cd:0.9,dmg:36,rays:5,spread:0.13,cone:0.4},silenziata:{range:40,cd:0.5,dmg:34,rays:1,spread:0.012,cone:0.28,silent:true},cecchino:{range:170,cd:1.3,dmg:100,rays:1,spread:0.003,cone:0.045}};
 G.weaponLabel=function(){var w=pl.weapon;return NAMES[w]+(CFG[w]?' · '+(pl.ammo[w]||0):'');};
 G.refreshWeaponMesh=function(){
  var arm=pl.model.armR,old=arm.children.filter(function(c){return c.userData.wpn;});old.forEach(function(c){arm.remove(c);});
@@ -2232,6 +2232,7 @@ G.refreshWeaponMesh=function(){
  if(w==='pistola'||w==='silenziata'){m=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.32),mat(0x1b1b1f));m.position.set(0,-.62,.12);
   if(w==='silenziata'){var sp=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.22,8),mat(0x0b0b0d));sp.rotation.x=Math.PI/2;sp.position.set(0,.025,.26);m.add(sp);}}
  else if(w==='fucile'){m=new THREE.Mesh(new THREE.BoxGeometry(.1,.12,1.0),mat(0x2a2a2f));m.position.set(0,-.62,.4);}
+ else if(w==='cecchino'){m=new THREE.Mesh(new THREE.BoxGeometry(.08,.1,1.45),mat(0x20262b));m.position.set(0,-.62,.55);var sc=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.32,8),mat(0x0b0b0d));sc.rotation.x=Math.PI/2;sc.position.set(0,.09,.1);m.add(sc);}
  else if(w==='mazza'){m=new THREE.Mesh(new THREE.BoxGeometry(.09,.95,.09),mat(0x8b5a2b));m.position.set(0,-.45,.1);m.rotation.x=-.5;}
  if(m){m.userData.wpn=1;arm.add(m);}};
 G.selectWeapon=function(n){if(n!=='pugni'&&!pl.weapons[n])return;pl.weapon=n;G.refreshWeaponMesh();G.msg(NAMES[n],1.2);};
@@ -2297,7 +2298,7 @@ var copT=0;
 G.updateWeapons=function(dt){
  if(pl.atkT>0)pl.atkT-=dt;
  if(G.tracers){for(var i=G.tracers.length-1;i>=0;i--){var l=G.tracers[i];l.userData.life-=dt;if(l.userData.life<=0){G.scene.remove(l);l.geometry.dispose();G.tracers.splice(i,1);}}}
- if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
+ if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile'||pl.weapon==='cecchino')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
  // la polizia spara se sei molto ricercato
  if(pl.wanted>=3){for(var k=0;k<G.cars.length;k++){var c=G.cars[k];if(!c.police||!c.chase||c.dead)continue;
   var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;if(pl.car&&pl.car.heli&&pl.car.alt>14)continue;c.shootT=(c.shootT||Math.random())-dt;
@@ -2515,7 +2516,7 @@ G.extraLoad=function(s){var p=G.pl;
  G.applyOutfit();G.refreshWeaponMesh();
  if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;if(S.done&&(s.story.idx||0)<CH.length){S.done=false;S.idx=s.story.idx;}}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;
- p.weapons={mazza:false,pistola:false,fucile:false,silenziata:false};p.ammo={pistola:0,fucile:0,silenziata:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
+ p.weapons={mazza:false,pistola:false,fucile:false,silenziata:false,cecchino:false};p.ammo={pistola:0,fucile:0,silenziata:0,cecchino:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
  G.applyOutfit();G.refreshWeaponMesh();for(var i=0;i<G.pois.length;i++)G.pois[i].cool=0;G.closeModal();};
 S.advance=advance;S.fail=fail; // usati dai passi aggiunti da altri moduli (S.ext)
 G.resumeStoryAfterLoad=function(){if(!S.active&&!S.done&&S.idx>0){startChapter(S.idx);}};
@@ -3085,7 +3086,7 @@ function K(k){var c=G.coarse;
  if(k==='Escendi')return c?'il tasto «Scendi»':'il tasto E';
  if(k==='atk')return c?'il grande tasto rosso':'Spazio';
  if(k==='arma')return c?'il tasto «Arma»':'Q';return k;}
-var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza',silenziata:'la pistola silenziata'};
+var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza',silenziata:'la pistola silenziata',cecchino:'il fucile di precisione'};
 function seeIt(t){return ' Sulla minimappa segui la linea tratteggiata; in città la colonna di luce e la freccia con il nome ti mostrano dove andare.';}
 function hintText(){
  var pl=G.pl,st=S.cur,t=tgt(),car=pl.mode==='car';
@@ -3867,7 +3868,7 @@ function grab(){var S=IN;if(!S||S.grabT>0||!canLoot())return;S.grabT=1.3;setLoot
 // ---------- combattimento ----------
 function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone'||f.st==='shop')return;
  // il reattivo para qualche colpo dato a mani nude o con la mazza
- if(f.st==='fight'&&f.wind<=0&&f.stun<=0&&pl.weapon!=='pistola'&&pl.weapon!=='fucile'&&pl.weapon!=='silenziata'&&Math.random()<(pl.weapon==='pugni'?.35:.2)){say('Parato!',true,.8);G.sfx&&G.sfx('hit');return;}
+ if(f.st==='fight'&&f.wind<=0&&f.stun<=0&&pl.weapon!=='pistola'&&pl.weapon!=='fucile'&&pl.weapon!=='silenziata'&&pl.weapon!=='cecchino'&&Math.random()<(pl.weapon==='pugni'?.35:.2)){say('Parato!',true,.8);G.sfx&&G.sfx('hit');return;}
  f.hp-=dmg;S.fought=true;if(f.wind<=0||Math.random()<.4){f.stun=.3;f.wind=0;f.atk=Math.min(f.atk,.35);}G.sfx&&G.sfx('hit');
  if(f.st!=='fight'&&f.hp>0){ // chi viene colpito senza motivo reagisce comunque o scappa
   if(f.tipo==='reattivo'||f.st==='idle'){f.tipo='reattivo';startFight();}}
@@ -3875,7 +3876,7 @@ function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone'||f.st==='s
 function startFight(){var S=IN,f=S.foe;if(f.st==='fight')return;f.st='fight';f.atk=.6;if(f.club)f.club.visible=true;
  foeUI.style.display='block';foeUI.firstChild.textContent=f.who;say(rnd(LINES.reattivo),true,2.2);}
 function inAttack(){
- var S=IN;if(!S||S.dead||pl.atkT>0||pl.punchT>0||S.grabT>0)return;var f=S.foe,w=pl.weapon,gun=w==='pistola'||w==='fucile'||w==='silenziata';
+ var S=IN;if(!S||S.dead||pl.atkT>0||pl.punchT>0||S.grabT>0)return;var f=S.foe,w=pl.weapon,gun=w==='pistola'||w==='fucile'||w==='silenziata'||w==='cecchino';
  if(gun&&!(pl.ammo[w]>0)){G.msg('Senza munizioni!',1.5);return;}
  var dx=f.x-S.x,dz=f.z-S.z,d=Math.hypot(dx,dz),ang=Math.atan2(dx,dz),off=Math.abs(G.wrap(ang-S.a));
  // si gira da solo verso il cassiere se è davanti
@@ -3909,7 +3910,7 @@ G.updateInterior=function(dt){
  var nx=S.x+S.vx*dt,nz=S.z+S.vz*dt;if(!rm.hit(nx,S.z,.35)&&!near(nx,S.z))S.x=nx;if(!rm.hit(S.x,nz,.35)&&!near(S.x,nz))S.z=nz;
  spd=Math.hypot(S.vx,S.vz);if(spd>.4)S.a+=G.wrap(Math.atan2(S.vx,S.vz)-S.a)*Math.min(1,dt*12);
  m.g.position.set(S.x,0,S.z);m.g.rotation.y=S.a;G.animPerson(m,spd,dt,pl.punchT);
- if((pl.weapon==='pistola'||pl.weapon==='fucile'||pl.weapon==='silenziata')&&pl.punchT<=0)m.armR.rotation.x=-1.45;
+ if((pl.weapon==='pistola'||pl.weapon==='fucile'||pl.weapon==='silenziata'||pl.weapon==='cecchino')&&pl.punchT<=0)m.armR.rotation.x=-1.45;
  if(S.grabT>0){S.grabT-=dt;m.armL.rotation.x=-1.2+Math.sin(G.t*18)*.3;m.armR.rotation.x=-1.2-Math.sin(G.t*18)*.3;S.a+=G.wrap(Math.PI-S.a)*Math.min(1,dt*10);
   if(S.grabT<=0){var r=ROB[S.type]||ROB.market,amt=Math.round(G.rrand(r.min,r.max)/10)*10;S.loot=amt;S.taken=true;pl.money+=amt;
    rm.drawer.children.forEach(function(c,i){if(i>0)c.visible=false;});G.sfx&&G.sfx('hit');
@@ -5572,6 +5573,399 @@ G.STORY.push({title:'Il casinò',retry:0,brief:[
  {t:'casino',txt:'Il colpo al casinò',hint:function(where,t,K){return 'La torre del casinò è la più alta, '+where+'. Sali con R fino a superare il tetto, atterra sull\'H dorata e aspetta 14 secondi. Poi decolla e vola al garage: se ti perdono di vista per qualche secondo ti lasciano in pace.';}},
  {t:'clean',txt:'Semina la polizia'},
  {t:'say',who:'Salvo',txt:'Seimila dollari in contanti e nessun morto: a Don Aurelio piace questo genere di lavoro. Poi ti dico una cosa che non ti piacerà: un testimone vuole parlare con la polizia, e noi vogliamo che arrivi in tribunale in forma.'}]});
+})();
+
+// Fucile di precisione con mirino: tasto Z (o pulsante "Mirino" sul telefono) per zoomare.
+(function(){
+var pl=G.pl,cam=G.cam,Z={on:false,py:null,pp:null,rt:0};
+function can(){return pl.mode==='foot'&&pl.weapon==='cecchino'&&G.running&&!G.modal;}
+G.zoomOn=function(){return Z.on;};
+function setOn(v){Z.on=v;Z.py=null;ov.style.display=v?'block':'none';if(pl.model)pl.model.g.visible=!v;}
+function toggle(){if(!can()){if(Z.on)setOn(false);return;}setOn(!Z.on);}
+// mirino a schermo
+var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;display:none';
+ov.innerHTML='<div style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border:2px solid rgba(255,255,255,.55);border-radius:50%"></div>'+
+ '<div style="position:absolute;left:50%;top:50%;width:2px;height:190px;margin:-95px 0 0 -1px;background:rgba(255,40,40,.75)"></div>'+
+ '<div style="position:absolute;left:50%;top:50%;width:190px;height:2px;margin:-1px 0 0 -95px;background:rgba(255,40,40,.75)"></div>'+
+ '<div style="position:absolute;inset:0;box-shadow:inset 0 0 160px 60px rgba(0,0,0,.6)"></div>';
+document.body.appendChild(ov);
+var btn=document.createElement('button');btn.id='bZoom';btn.textContent='Mirino';
+btn.style.cssText='position:fixed;right:12px;bottom:calc(var(--ctlH,150px) + 12px);z-index:6;display:none;width:74px;height:50px;border-radius:14px;background:rgba(30,30,38,.8);color:#fff;border:2px solid rgba(255,255,255,.6);font:bold 14px sans-serif;touch-action:none';
+document.body.appendChild(btn);
+function press(e){e.preventDefault();e.stopPropagation();toggle();}
+btn.addEventListener('touchstart',press,{passive:false});btn.addEventListener('mousedown',press);
+addEventListener('keydown',function(e){if(e.code==='KeyZ'&&!e.repeat)toggle();});
+// camera ad altezza occhi, FOV stretto, rotazione più lenta
+var _uc=G.updateCamera;
+G.updateCamera=function(dt){
+ if(Z.on&&!can())setOn(false);
+ btn.style.display=(pl.weapon==='cecchino'&&pl.mode==='foot'&&G.running&&!G.modal&&!G.paused)?'block':'none';
+ btn.style.background=Z.on?'#ffd23b':'rgba(30,30,38,.8)';btn.style.color=Z.on?'#111':'#fff';
+ if(!Z.on){_uc.call(this,dt);return;}
+ if(Z.py!==null){cam.yaw=Z.py+(cam.yaw-Z.py)*0.32;cam.pitch=Z.pp+(cam.pitch-Z.pp)*0.32;}
+ cam.pitch=G.clamp(cam.pitch,0.05,1.25);Z.py=cam.yaw;Z.pp=cam.pitch;cam.lastDrag=G.t;
+ var c=G.camera,ey=1.75,dx=Math.sin(cam.yaw),dz=Math.cos(cam.yaw);
+ c.position.set(pl.x+dx*0.1,ey,pl.z+dz*0.1);
+ c.lookAt(pl.x+dx*60,ey+(0.35-cam.pitch)*40,pl.z+dz*60);
+ c.fov+=(13-c.fov)*Math.min(1,dt*8);c.updateProjectionMatrix();
+ pl.a=cam.yaw;};
+// armeria: fucile di precisione
+var _items=G.armoryItems;
+G.armoryItems=function(){
+ var a=_items?_items():[],W=pl.weapons;
+ a.push({label:'Fucile di precisione'+(W.cecchino?' (tuo)':'')+' - mirino con zoom (tasto Z)',price:W.cecchino?0:2500,off:W.cecchino,act:function(){W.cecchino=true;pl.ammo.cecchino=(pl.ammo.cecchino||0)+6;G.selectWeapon('cecchino');}});
+ a.push({label:'Munizioni di precisione +6 (hai '+(pl.ammo.cecchino||0)+')',price:220,off:!W.cecchino,act:function(){pl.ammo.cecchino=(pl.ammo.cecchino||0)+6;}});
+ return a;};
+})();
+
+// Capitolo 14 "Il testimone" (scorta in limousine con inseguitori armati) e capitolo 15 "Guerra tra famiglie" (difesa a ondate + assalto alla villa).
+(function(){
+var S=G.story,pl=G.pl;
+function tracer(x0,y0,z0,x1,y1,z1,col){
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0,x1,y1,z1],3));
+ var l=new THREE.Line(g,new THREE.LineBasicMaterial({color:col||0xff6a5a}));l.userData.life=0.07;G.scene.add(l);(G.tracers=G.tracers||[]).push(l);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pole(b,x,z,txt,col){
+ var cv=document.createElement('canvas');cv.width=512;cv.height=128;var c=cv.getContext('2d');
+ c.fillStyle='#14141a';c.fillRect(0,0,512,128);c.fillStyle='#'+('000000'+col.toString(16)).slice(-6);c.fillRect(0,0,512,12);c.fillRect(0,116,512,12);
+ c.fillStyle='#fff';c.font='bold 58px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,66);
+ var sg=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
+ sg.position.set(x,6,z);G.scene.add(sg);b.box(x,0,z,0.25,5.2,0.25,0x333840);}
+
+// ---------- auto rivali: inseguono e sparano ----------
+var rivals=[];
+function spawnRival(x,z,a){
+ var c=G.spawnParked(G.rpick([0x15151a,0x3a1020,0x1c1c22]),'sedan',x,z,a);
+ c.parked=false;c.rival=true;c.sp=8;c.rhp=2;c.shT=1+Math.random();c.stuckT=0;c.bump=0;rivals.push(c);return c;}
+function rivalNear(c,r){ // sulla strada dietro/di lato a r metri
+ var h=c.a,ang=h+Math.PI+rnd(-0.5,0.5),x=c.x+Math.sin(ang)*r,z=c.z+Math.cos(ang)*r;
+ var ls=G.LIM-12;x=G.clamp(x,-ls,ls);z=G.clamp(z,-ls,ls);
+ if(Math.abs(Math.sin(h))<Math.abs(Math.cos(h)))x=G.road(G.clamp(Math.round((x+G.HALF)/G.P),0,G.N))+rnd(-3,3);
+ else z=G.road(G.clamp(Math.round((z+G.HALF)/G.P),0,G.N))+rnd(-3,3);
+ return[x,z,h];}
+function rivalUpdate(c,dt,tx,tz,hurtFn){
+ var dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz);
+ if(c.dead){c.sp*=Math.max(0,1-3*dt);c.x+=Math.sin(c.a)*c.sp*dt;c.z+=Math.cos(c.a)*c.sp*dt;return;}
+ var da=G.wrap(Math.atan2(dx,dz)-c.a);c.a+=G.clamp(da,-2.7*dt,2.7*dt);
+ var vmax=(d<7?5:18.5)*(1-Math.min(.5,Math.abs(da)*.6));
+ c.sp+=G.clamp(vmax-c.sp,-14*dt,9*dt);
+ c.x+=Math.sin(c.a)*c.sp*dt;c.z+=Math.cos(c.a)*c.sp*dt;
+ G.carSlide(c,dt);
+ if(c.sp<2)c.stuckT+=dt;else c.stuckT=Math.max(0,c.stuckT-dt);
+ if(c.stuckT>2.5){c.stuckT=0;var p=rivalNear(pl.car||{a:0,x:pl.x,z:pl.z},70);c.x=p[0];c.z=p[1];c.a=p[2];c.sp=8;}
+ if(c.bump>0)c.bump-=dt;
+ // spari
+ if(d<34&&d>3.5){c.shT-=dt;if(c.shT<=0){c.shT=1.1+Math.random()*0.6;tracer(c.x,1.2,c.z,tx,1.2,tz);if(Math.random()<0.5){if(G.sfx)G.sfx('shot');hurtFn(7);}}}
+ // speronamento
+ if(d<3.6&&c.bump<=0){c.bump=1.0;hurtFn(5);if(pl.car){pl.car.sp*=0.75;}c.sp*=0.4;if(G.sfx)G.sfx('crash');}
+ // se lo sperone viene dal giocatore a velocità: l'auto rivale si danneggia
+ if(d<3.6&&pl.car&&Math.abs(pl.car.sp)>11&&!(c.hitT>0)){c.hitT=1.2;c.rhp--;if(c.rhp<=0){c.dead=true;c.dieT=G.t+8;G.msg('Auto rivale fuori uso!',1.8);}}
+ if(c.hitT>0)c.hitT-=dt;}
+function clearRivals(){rivals.forEach(function(c){G.removeCar(c);});rivals=[];}
+
+// ---------- capitolo 14 ----------
+var e14={ph:'garage',limo:null,hp:100,A:null,B:null,w:0,t:0,waveT:0,limoBuilt:false};
+function pts(){var A={x:G.road(1),z:G.road(1)},B={x:G.road(5),z:G.road(5)};e14.A=A;e14.B=B;}
+function signsOnce(){
+ if(e14.sg)return;e14.sg=true;pts();
+ var b=new G.Batch();pole(b,e14.A.x+8,e14.A.z+8,'CASA PROTETTA',0x3bd1ff);pole(b,e14.B.x+8,e14.B.z+8,'TRIBUNALE',0xffd23b);
+ b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){G.scene.add(m);});}
+function inLimo(){return pl.mode==='car'&&pl.car===e14.limo;}
+S.ext.escort={
+ begin:function(){
+  signsOnce();var g=G.poiById.garage;
+  e14.ph='garage';e14.hp=100;e14.w=0;e14.t=0;e14.waveT=0;
+  e14.limo=G.spawnLux('limousine',0x0d0d10,{x:g.x+5.4,z:g.z+5,a:0},{armored:true,alarm:false,name:'Limousine del testimone'});
+  e14.limo.mission=true;e14.limo.hp=400;
+  G.msg('La limousine è pronta davanti al garage',3);},
+ target:function(){
+  if(e14.ph==='garage'&&e14.limo)return{x:e14.limo.x,z:e14.limo.z,name:'LIMOUSINE',col:0xffd23b};
+  if(e14.ph==='pickup'||e14.ph==='wait')return{x:e14.A.x,z:e14.A.z,name:'CASA PROTETTA',col:0x3bd1ff};
+  return{x:e14.B.x,z:e14.B.z,name:'TRIBUNALE',col:0xffd23b};},
+ text:function(){
+  if(e14.ph==='garage')return 'Prendi la limousine davanti al garage (punto giallo)';
+  if(!inLimo())return 'Risali sulla limousine: il testimone è a bordo!';
+  if(e14.ph==='pickup')return 'Vai alla CASA PROTETTA a prendere il testimone';
+  if(e14.ph==='wait')return 'Resta fermo: il testimone sta salendo... '+Math.max(0,Math.ceil(3-e14.t))+'s';
+  return 'Porta il testimone al TRIBUNALE · blindatura '+Math.max(0,Math.round(e14.hp))+'%';},
+ update:function(dt){
+  var L=e14.limo;
+  if(!L||G.cars.indexOf(L)<0){S.fail('La limousine è andata persa');return;}
+  if(L.wreck){S.fail('Limousine distrutta: il testimone non ce l\'ha fatta');return;}
+  var hf=function(n){if(!inLimo())return;e14.hp-=n*0.9;G.hurt(n*0.25);if(Math.random()<0.4)G.msg('Ti sparano! Blindatura '+Math.max(0,Math.round(e14.hp))+'%',1.3);if(e14.hp<=0)S.fail('Il testimone è stato colpito: missione fallita');};
+  if(e14.ph==='garage'){if(inLimo()){e14.ph='pickup';G.msg('Ottimo, vai a prendere il testimone',3);}return;}
+  if(!inLimo()){return;}
+  if(e14.ph==='pickup'){
+   if(Math.hypot(L.x-e14.A.x,L.z-e14.A.z)<9&&Math.abs(L.sp)<4){e14.ph='wait';e14.t=0;}return;}
+  if(e14.ph==='wait'){e14.t+=dt;if(Math.abs(L.sp)>5||Math.hypot(L.x-e14.A.x,L.z-e14.A.z)>14){e14.t=0;G.msg('Fermati vicino alla casa!',1.2);}
+   if(e14.t>=3){e14.ph='drive';e14.waveT=0;e14.w=0;G.msg('Il testimone è a bordo! Arrivano!',3.5);if(G.sfx)G.sfx('alarm');}return;}
+  // guida con inseguitori
+  e14.waveT-=dt;
+  if(e14.w<3&&e14.waveT<=0){e14.w++;e14.waveT=13;
+   for(var k=0;k<2;k++){var p=rivalNear(L,rnd(70,95));var c=spawnRival(p[0]+(k?5:-5),p[1],p[2]);}
+   G.msg('Auto rivali alle spalle! ('+e14.w+'/3)',2.5);}
+  for(var i=0;i<rivals.length;i++){var r=rivals[i];if(G.cars.indexOf(r)<0)continue;rivalUpdate(r,dt,L.x,L.z,hf);}
+  var dd=Math.hypot(L.x-e14.B.x,L.z-e14.B.z);
+  if(dd<10&&Math.abs(L.sp)<5){
+   var pay=3500+(e14.hp>60?1000:0);pl.money+=pay;G.msg('Testimone consegnato: +$'+pay+(e14.hp>60?' (bonus: auto in buono stato)':''),4);if(G.sfx)G.sfx('cash');
+   S.advance();}},
+ clean:function(){clearRivals();if(e14.limo&&G.cars.indexOf(e14.limo)>=0&&!(pl.mode==='car'&&pl.car===e14.limo))G.removeCar(e14.limo);e14.limo=null;}};
+G.STORY.push({title:'Il testimone',retry:0,brief:[
+ 'Un contabile dei Bellandi ha deciso di parlare con i giudici. Don Aurelio non lo ama, ma ama ancora meno i Bellandi: se il testimone arriva in tribunale, loro cadono.',
+ 'Prendi la limousine blindata dal garage, vai alla casa protetta, carica il testimone e portalo al tribunale. È dall\'altra parte della città.',
+ 'I Bellandi lo sanno: manderanno auto nere che ti seguono, ti speronano e sparano. La limousine regge qualche colpo, ma non tutto: guarda la blindatura.',
+ 'Non fermarti per nessuna ragione e non farti prendere dal panico: sei più veloce di loro, se guidi pulito.'],
+ steps:[
+ {t:'escort',txt:'Scorta il testimone',hint:function(where,t,K){return 'La limousine è parcheggiata davanti al GARAGE FERRANTE ('+where+'). Il resto del percorso è segnato dal punto di arrivo: prima CASA PROTETTA, poi TRIBUNALE. Le auto rivali sono più lente di te: non frenare, e se ne speroni una a tutta velocità la metti fuori uso.';}},
+ {t:'clean',txt:'Semina la polizia'},
+ {t:'say',who:'Salvo',txt:'Il tribunale ha il suo testimone e i Bellandi hanno un problema. Purtroppo hanno anche molti uomini armati e poca pazienza: aspettati una guerra.'}]});
+
+// ---------- capitolo 15 ----------
+var W15=[4,5,7],e15={ph:'defend',w:0,wait:0,away:0,boss:null,vill:null};
+function villa(){
+ if(e15.vill)return e15.vill;
+ var cx=295,cz=-72,b=new G.Batch(),hw=19,hd=15;
+ e15.vill={x:cx,z:cz};
+ // muro di cinta con cancello a sud (z positivo)
+ var WL=[[cx,cz-hd,hw*2,1],[cx-hw,cz,1,hd*2],[cx+hw,cz,1,hd*2],[cx-hw/2-3,cz+hd,hw-6,1],[cx+hw/2+3,cz+hd,hw-6,1]];
+ WL.forEach(function(w){b.box(w[0],0,w[1],w[2],3.2,w[3],0xb8ab8a);G.addSolid(w[0],w[1],w[2],w[3],3.2);});
+ // casa
+ b.box(cx,0,cz-5,16,6.5,9,0xe6dcc0);b.spire(cx,6.5,cz-5,9.5,3.4,0x8a2a1c);G.addSolid(cx,cz-5,16,9,6.5);
+ // porta e colonne
+ b.box(cx,0,cz-0.4,3,3,0.3,0x4a2a1c);[-6,-3,3,6].forEach(function(o){b.box(cx+o,0,cz-0.3,0.5,3.5,0.5,0xf2efe6);});
+ // siepi
+ [[cx-12,cz+6],[cx+12,cz+6],[cx-12,cz-10],[cx+12,cz-10]].forEach(function(q){b.box(q[0],0,q[1],3,1.4,3,0x2e5a2a);G.addCircle(q[0],q[1],1.6);});
+ // cartello
+ pole(b,cx,cz+hd+4,'VILLA BELLANDI',0xff3b3b);
+ b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){G.scene.add(m);});
+ return e15.vill;}
+function wavePos(i,n){var g=G.poiById.garage,a=(i/n)*Math.PI*1.2-0.5+(e15.w*1.3);return[g.x+Math.cos(a)*rnd(40,58),g.z+Math.sin(a)*rnd(40,58)];}
+S.ext.arm15={
+ begin:function(){var W=pl.weapons;
+  if(!W.pistola){W.pistola=true;}pl.ammo.pistola=Math.max(pl.ammo.pistola||0,60);
+  if(!W.fucile)W.fucile=true;pl.ammo.fucile=Math.max(pl.ammo.fucile||0,24);
+  pl.hp=100;G.msg('Salvo ti ha lasciato armi e munizioni nel garage',3.5);S.advance();},
+ update:function(){}};
+S.ext.defend={
+ begin:function(){e15.w=0;e15.wait=3;e15.away=0;e15.ph='defend';},
+ target:function(){var g=G.poiById.garage;return{x:g.x,z:g.z,name:'GARAGE FERRANTE',col:0xb0b0b0};},
+ text:function(){var n=G.foesAlive('c15');
+  if(e15.wait>0&&e15.w<3)return 'Ondata '+(e15.w+1)+'/3 in arrivo... prepara le armi';
+  if(e15.w>=3&&n===0)return 'Difesa riuscita!';
+  return 'Difendi il garage: ondata '+e15.w+'/3 · nemici '+n;},
+ update:function(dt){
+  var g=G.poiById.garage,d=Math.hypot(pl.x-g.x,pl.z-g.z);
+  if(d>130){e15.away+=dt;G.msg('Torna al garage! ('+Math.ceil(15-e15.away)+'s)',1);if(e15.away>15){S.fail('Hai lasciato il garage ai Bellandi');return;}}else e15.away=0;
+  var n=G.foesAlive('c15');
+  if(n===0&&e15.w<3){e15.wait-=dt;if(e15.wait<=0){var cnt=W15[e15.w];
+    for(var i=0;i<cnt;i++){var p=wavePos(i,cnt);G.spawnFoe({role:'thug',look:'thug',x:p[0],z:p[1],a:0,hp:55,aggro:true,tag:'c15',group:'c15',callsCops:false,speed:5,fire:1.2,acc:0.3,dmg:4,name:'Uomo dei Bellandi'});}
+    e15.w++;e15.wait=6;G.msg('Ondata '+e15.w+'/3! Arrivano da ogni lato',3);if(G.sfx)G.sfx('alarm');}}
+  else if(n===0&&e15.w>=3){G.msg('Il garage è salvo!',2.5);S.advance();}},
+ clean:function(){G.clearFoes('c15');}};
+S.ext.villa={
+ begin:function(){var v=villa();e15.boss=null;
+  var cx=v.x,cz=v.z;
+  e15.boss=G.spawnFoe({role:'boss',look:'boss',x:cx,z:cz+1.8,a:0,hp:130,vip:true,armed:true,tag:'c15v',group:'c15v',name:'Don Bellandi',callsCops:false,dmg:6,fire:0.9,acc:0.4,sweep:true});
+  var pp=[[cx-14,cz+10],[cx+14,cz+10],[cx+14,cz-10],[cx-14,cz-10]];
+  G.spawnFoe({role:'guard',x:pp[0][0],z:pp[0][1],a:0,hp:70,tag:'c15v',group:'c15v',patrol:pp,callsCops:false,name:'Guardia Bellandi'});
+  G.spawnFoe({role:'guard',x:pp[2][0],z:pp[2][1],a:3,hp:70,tag:'c15v',group:'c15v',patrol:[pp[2],pp[3],pp[0],pp[1]],callsCops:false,name:'Guardia Bellandi'});
+  G.spawnFoe({role:'guard',x:cx-9,z:cz+4,a:1.2,hp:70,tag:'c15v',group:'c15v',sweep:true,callsCops:false,name:'Guardia Bellandi'});
+  G.spawnFoe({role:'guard',x:cx+9,z:cz+4,a:-1.2,hp:70,tag:'c15v',group:'c15v',sweep:true,callsCops:false,name:'Guardia Bellandi'});
+  G.spawnFoe({role:'thug',look:'thug',x:cx-4,z:cz+12,a:0,hp:60,tag:'c15v',group:'c15v',sweep:true,callsCops:false,name:'Sgherro'});
+  G.spawnFoe({role:'thug',look:'thug',x:cx+4,z:cz+12,a:0,hp:60,tag:'c15v',group:'c15v',sweep:true,callsCops:false,name:'Sgherro'});
+ },
+ target:function(){var b=e15.boss;if(b&&b.down<=0)return{x:b.x,z:b.z,red:true,name:'DON BELLANDI'};var v=e15.vill;return{x:v.x,z:v.z,red:true,name:'VILLA BELLANDI'};},
+ text:function(){var n=G.foesAlive('c15v');return 'Assalta la VILLA BELLANDI (a est, in campagna) ed elimina Don Bellandi · uomini rimasti '+n;},
+ update:function(){var b=e15.boss;if(!b){S.advance();return;}
+  if(b.down>0){pl.money+=5000;G.msg('Don Bellandi è caduto: +$5000',4);if(G.sfx)G.sfx('cash');S.advance();}},
+ clean:function(){G.clearFoes('c15v');e15.boss=null;}};
+G.STORY.push({title:'Guerra tra famiglie',retry:0,brief:[
+ 'I Bellandi non hanno gradito il testimone. Stanotte mandano tutti gli uomini che hanno ad attaccare il garage: se lo perdiamo, perdiamo le auto, le armi e metà della famiglia.',
+ 'Ti lascio armi e munizioni. Resisti a tre ondate: la prima è piccola, l\'ultima è seria. Usa i muri come riparo e non startene fermo in mezzo alla strada.',
+ 'Quando hanno finito gli uomini, tocca al capo: Don Bellandi vive in una villa in campagna, a est, oltre il cancello della città. Mura alte, guardie che pattugliano e un cancello solo.',
+ 'Se riesci ad arrivare senza che ti vedano, tanto meglio. Se partono i colpi, ricordati che il silenzio è finito e conta solo chi resta in piedi.'],
+ steps:[
+ {t:'arm15'},
+ {t:'defend',txt:'Difendi il garage',hint:function(where,t,K){return 'Resta vicino al GARAGE FERRANTE ('+where+'). Gli uomini dei Bellandi arrivano da fuori: ripàrati dietro i muri, spara con '+K('Spazio')+' e cambia arma con '+K('arma')+'. Se la salute scende, allontanati e respira.';}},
+ {t:'villa',txt:'Assalta la villa',hint:function(where,t,K){return 'La villa è a est, in campagna, oltre il cancello della città (muro con la scritta VILLA BELLANDI). Puoi avvicinarti da un lato e usare la silenziata per le guardie. Don Bellandi è il punto rosso.';}},
+ {t:'clean',txt:'Sparisci e semina la polizia'},
+ {t:'say',who:'Salvo',txt:'Ora i Bellandi sono finiti. Don Aurelio è soddisfatto... troppo. Qualcuno ha detto ai Bellandi dove trovare il testimone, e non siamo stati noi. C\'è un traditore in famiglia.'}]});
+})();
+
+// Capitolo 16 "Il secondo contratto" (cecchino), 17 "Il traditore" (indagine, inseguimento, scelta), 18 "L'ultima corsa" (finale al porto, due finali).
+(function(){
+var S=G.story,pl=G.pl,NAT=G.NAT;
+function rnd(a,b){return a+Math.random()*(b-a);}
+// ---------- scelta a schermo (due bottoni) ----------
+var chc=document.createElement('div');
+chc.style.cssText='position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
+chc.innerHTML='<div style="max-width:440px;width:100%;background:#14141a;border:2px solid #d9a838;border-radius:14px;padding:20px;color:#fff;font-family:sans-serif;text-align:center"><div id="chcT" style="font-size:20px;font-weight:bold;color:#ffd23b;margin-bottom:10px"></div><div id="chcX" style="font-size:15px;line-height:1.4;margin-bottom:16px"></div><button id="chcA" style="display:block;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font:bold 16px sans-serif;background:#3b9b5a;color:#fff"></button><button id="chcB" style="display:block;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font:bold 16px sans-serif;background:#c1121f;color:#fff"></button></div>';
+document.body.appendChild(chc);
+G.choice=function(title,txt,a,b,cb){
+ document.getElementById('chcT').textContent=title;document.getElementById('chcX').textContent=txt;
+ document.getElementById('chcA').textContent=a;document.getElementById('chcB').textContent=b;
+ G.modal=true;chc.style.display='flex';
+ function done(v){chc.style.display='none';G.modal=false;document.getElementById('chcA').onclick=document.getElementById('chcB').onclick=null;cb(v);}
+ document.getElementById('chcA').onclick=function(){done('a');};document.getElementById('chcB').onclick=function(){done('b');};};
+// la scelta del capitolo 17 si ricorda nei salvataggi
+G.traitorChoice=null;
+var _es=G.extraSave;G.extraSave=function(o){if(_es)_es(o);o.traitor=G.traitorChoice;};
+var _el=G.extraLoad;G.extraLoad=function(s){if(_el)_el(s);G.traitorChoice=s.traitor||null;};
+var _rp=G.resetProgress;G.resetProgress=function(){if(_rp)_rp.apply(this,arguments);G.traitorChoice=null;};
+
+function signPole(b,x,z,txt,col){
+ var cv=document.createElement('canvas');cv.width=512;cv.height=128;var c=cv.getContext('2d');
+ c.fillStyle='#14141a';c.fillRect(0,0,512,128);c.fillStyle='#'+('000000'+col.toString(16)).slice(-6);c.fillRect(0,0,512,12);c.fillRect(0,116,512,12);
+ c.fillStyle='#fff';c.font='bold 56px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,66);
+ var sg=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
+ sg.position.set(x,5.4,z);G.scene.add(sg);b.box(x,0,z,0.25,4.8,0.25,0x333840);}
+function flush(b){b.meshes(new THREE.MeshLambertMaterial({vertexColors:true})).forEach(function(m){G.scene.add(m);});}
+
+// ---------- capitolo 16: il secondo contratto ----------
+var V={x:288,z:0},TG={x:392,z:0};
+var c16={ph:'go',t:0,tg:null,gd:[]};
+S.ext.sniper16={
+ begin:function(){
+  var W=pl.weapons;W.cecchino=true;pl.ammo.cecchino=Math.max(pl.ammo.cecchino||0,8);
+  c16.ph='go';c16.t=0;
+  if(!c16.sg){c16.sg=true;var b=new G.Batch();signPole(b,V.x,V.z+6,'POSTAZIONE',0xffd23b);flush(b);}
+  c16.tg=G.spawnFoe({role:'vip',look:'vip',x:TG.x,z:TG.z,a:Math.PI/2,hp:60,vip:true,armed:false,sweep:false,flee:false,tag:'c16',group:'c16',name:'Console Ruggeri',callsCops:false});
+  G.spawnFoe({role:'guard',x:TG.x-8,z:TG.z-1,a:-Math.PI/2,hp:70,tag:'c16',group:'c16',callsCops:false,sweep:false,name:'Guardia'});
+  G.spawnFoe({role:'guard',x:TG.x-5,z:TG.z+1,a:-Math.PI/2,hp:70,tag:'c16',group:'c16',callsCops:false,sweep:false,name:'Guardia'});
+  G.msg('Salvo ti ha dato il fucile di precisione (tasto Z o Mirino)',4);},
+ target:function(){if(c16.ph==='go')return{x:V.x,z:V.z,name:'POSTAZIONE',col:0xffd23b};
+  var t=c16.tg;if(t&&t.down<=0)return{x:t.x,z:t.z,red:true,name:'CONSOLE RUGGERI'};return null;},
+ text:function(){if(c16.ph==='go')return 'Vai alla POSTAZIONE a est, lungo la strada per il lago';
+  return 'Elimina il Console Ruggeri sul molo (zoom: Z/Mirino) · tempo '+Math.max(0,Math.ceil(100-c16.t))+'s';},
+ update:function(dt){
+  var t=c16.tg;if(!t){S.advance();return;}
+  if(c16.ph==='go'){if(Math.hypot(pl.x-V.x,pl.z-V.z)<20&&pl.mode==='foot'){c16.ph='aim';c16.t=0;G.msg('Sei in posizione: il Console è a 100 metri. Prendi il mirino!',4);if(pl.weapon!=='cecchino')G.selectWeapon('cecchino');}
+   else if(Math.hypot(pl.x-V.x,pl.z-V.z)<20&&pl.mode==='car')G.msg('Scendi dall\'auto (E) per sparare',1.5);
+   return;}
+  c16.t+=dt;
+  if(t.down>0){var bonus=c16.t<45?1500:0;pl.money+=4500+bonus;G.msg('Bersaglio eliminato: +$'+(4500+bonus)+(bonus?' (bonus precisione)':''),4);if(G.sfx)G.sfx('cash');S.advance();return;}
+  if(c16.t>100){S.fail('Il Console è salpato: occasione persa');}},
+ clean:function(){G.clearFoes('c16');c16.tg=null;}};
+G.STORY.push({title:'Il secondo contratto',retry:0,brief:[
+ 'Un altro contratto, ma stavolta niente corpo a corpo. Il Console Ruggeri passa dal molo del Porto del Lago Nero per salire sulla sua barca. Ha due guardie che non lo mollano mai.',
+ 'Ti dò il fucile di precisione. Dalla strada che porta al lago, a est del cancello, c\'è una postazione a un centinaio di metri dal molo, con la linea libera. Scendi dall\'auto, premi Z (o Mirino sul telefono) e trascina per puntare.',
+ 'Hai cento secondi da quando sei in posizione: poi la barca parte. Un colpo basta, ma le guardie sentiranno e correranno da te: non farti raggiungere.',
+ 'Sparare fa rumore: avrai la polizia alle calcagna per un po\'. Vai e torna di corsa.'],
+ steps:[
+ {t:'sniper16',txt:'Il colpo dal molo',hint:function(where,t,K){return 'La postazione è lungo la strada che esce dal cancello est, verso il lago. Scendi a piedi, equipaggia il fucile di precisione e premi Z per lo zoom: trascina per puntare il Console sul molo (punto rosso) e spara con '+K('Spazio')+'. Un colpo basta.';}},
+ {t:'clean',txt:'Sparisci e semina la polizia'},
+ {t:'say',who:'Salvo',txt:'Pulito. Ma c\'è una cosa che non mi torna: sapevano che il testimone e la villa erano nostri. Don Aurelio ha chiesto di te: vuole scoprire chi parla.'}]});
+
+// ---------- capitolo 17: il traditore ----------
+var SUS=[
+ {poi:'m1',name:'Contabile Rizzi',look:'accountant',txt:'Io? Ero in ufficio col cassiere tutta la settimana! Se cerchi un traditore guarda l\'autista: da quando guida la limousine ha un orologio nuovo e non ha più un debito. Lo trovi in giro per i negozi, di solito vicino al VESTITI & CO.'},
+ {poi:'moda2',name:'Cassiere Moro',look:'vip',txt:'Mercoledì ho visto Gallo, l\'autista, dietro la farmacia con due uomini dei Bellandi. Parlavano a bassa voce e lui guardava sempre alle spalle. Non dirgli che te l\'ho detto io, ti prego.'},
+ {poi:'farm',name:'Autista Gallo',look:'valet',txt:'Io... io non ho fatto niente! Voi non capite, mi avevano minacciato la famiglia, io... non volevo...'}];
+var c17={i:0,ph:'q',f:null,car:null,hits:0,away:0,hitT:0,done:false,g:null};
+function susPos(k){var p=G.poiById[SUS[k].poi];return{x:p.x+(p.x>0?-2.5:2.5),z:p.z+2.5};}
+S.ext.traitor={
+ begin:function(){c17.i=0;c17.ph='q';c17.f=null;c17.car=null;c17.hits=0;c17.away=0;c17.done=false;c17.g=null;
+  SUS.forEach(function(s,k){var p=susPos(k);s.f=G.spawnFoe({role:'guard',look:s.look,x:p.x,z:p.z,a:Math.PI*k,hp:40,armed:false,sweep:false,tag:'c17',group:'c17'+k,name:s.name,callsCops:false,flee:false});});
+  G.msg('Tre sospettati: Rizzi, Moro e l\'autista Gallo. Parla con loro',4);},
+ target:function(){
+  if(c17.ph==='q'){var s=SUS[c17.i];if(s.f)return{x:s.f.x,z:s.f.z,name:s.name.toUpperCase(),col:0x3bd1ff};}
+  if(c17.ph==='chase'&&c17.car)return{x:c17.car.x,z:c17.car.z,red:true,name:'GALLO'};
+  if(c17.ph==='end'&&c17.g)return{x:c17.g.x,z:c17.g.z,red:true,name:'GALLO'};return null;},
+ text:function(){
+  if(c17.ph==='q')return 'Interroga '+SUS[c17.i].name+' (avvicinati a piedi) · '+(c17.i+1)+'/3';
+  if(c17.ph==='chase')return 'Gallo scappa in auto! Fermalo: speronalo (3 colpi) o spara alla sua auto';
+  if(c17.ph==='talk')return 'Ascolta Gallo...';
+  return 'Decidi cosa fare di Gallo';},
+ update:function(dt){
+  if(c17.done)return;
+  if(c17.ph==='q'){var s=SUS[c17.i];if(!s.f)return;
+   if(pl.mode==='foot'&&Math.hypot(pl.x-s.f.x,pl.z-s.f.z)<3.8&&!G.modal){c17.ph='talk';
+    G.say(s.name,s.txt,function(){
+     if(c17.i<2){c17.i++;c17.ph='q';return;}
+     // Gallo scappa: l'auto era lì vicino
+     var g=SUS[2].f,x=g.x,z=g.z;g.p.g.visible=false;g.down=1;g.x=9999;
+     G._forceModel=null;var c=G.spawnParked(0x2a2a30,'sedan',x+3,z+1,0);c.parked=false;c.ai=true;c.vmax=17;c.sp=6;c.rhp=3;c.hp=90;c.flee=true;
+     G.reroute(c);c17.car=c;c17.ph='chase';c17.away=0;G.msg('Gallo scappa in auto! Inseguilo!',3);});}
+   return;}
+  if(c17.ph==='chase'){
+   var c=c17.car;if(!c||G.cars.indexOf(c)<0){S.fail('Gallo è sparito: riprova');return;}
+   var d=Math.hypot(c.x-pl.x,c.z-pl.z);
+   if(d>240){c17.away+=dt;G.msg('Gallo ti sta sfuggendo!',1);if(c17.away>12){S.fail('Gallo è scappato');return;}}else c17.away=0;
+   c.ai=true;c.parked=false;if(c.vmax<17)c.vmax=17;
+   if(c17.hitT>0)c17.hitT-=dt;
+   if(pl.mode==='car'&&d<4.2&&Math.abs(pl.car.sp)>9&&c17.hitT<=0){c17.hitT=1.2;c.rhp--;pl.car.sp*=0.6;c.sp*=0.5;if(G.sfx)G.sfx('crash');G.msg('Colpito! ('+(3-c.rhp)+'/3)',1.2);}
+   if(c.rhp<=0||c.dead||c.wreck){c.ai=false;c.sp=0;c.dead=true;
+    var gf=G.spawnFoe({role:'guard',look:'valet',x:c.x+2.5,z:c.z,a:0,hp:40,armed:false,sweep:false,tag:'c17',group:'c17g',name:'Autista Gallo',callsCops:false});
+    c17.g=gf;c17.ph='talk';
+    G.say('Gallo','Basta, basta! Hai ragione, sono stato io. I Bellandi mi hanno promesso una vita tranquilla. Ora lo so che era una bugia. Fai quello che devi.',function(){
+     c17.ph='end';
+     G.choice('Che fine fa Gallo?','Gallo ha tradito la Famiglia, ma è anche un uomo spaventato. Don Aurelio lascia a te la decisione.','Perdonarlo','Eliminarlo',function(v){
+      c17.done=true;
+      if(v==='a'){G.traitorChoice='spared';G.msg('Gallo giura fedeltà: ti aiuterà ancora.',4);if(c17.g){c17.g.flee=true;}}
+      else{G.traitorChoice='killed';if(c17.g&&G.foeHit)G.foeHit(c17.g,999,true);G.msg('Il traditore non parlerà più.',4);}
+      S.advance();});});}
+  }},
+ clean:function(){G.clearFoes('c17');if(c17.car&&G.cars.indexOf(c17.car)>=0&&!(pl.mode==='car'&&pl.car===c17.car))G.removeCar(c17.car);c17.car=null;}};
+G.STORY.push({title:'Il traditore',retry:0,brief:[
+ 'Qualcuno ci ha venduto. Il testimone, la villa, il Console: i Bellandi sapevano sempre dove colpire. Don Aurelio ha tre sospettati e nessuna prova.',
+ 'Il contabile Rizzi, il cassiere Moro e l\'autista Gallo. Vai da ciascuno e ascolta cosa dice: uno mente, e non sempre il più nervoso.',
+ 'Quando lo scopri non fermarti a parlare: i traditori scappano. Raggiungilo e fermalo, a colpi di paraurti o di pistola.',
+ 'E poi dovrai decidere. Don Aurelio non vuole sapere come: vuole solo che la cosa sia chiusa. Ma la scelta ricadrà su di te, e avrà conseguenze nell\'ultimo capitolo.'],
+ steps:[
+ {t:'traitor',txt:'Trova il traditore',hint:function(where,t,K){return 'Ogni sospettato è un punto azzurro sulla mappa/bussola. Vai a piedi accanto a lui per interrogarlo. Il terzo scappa in auto: se stai a piedi cerca un\'auto; in auto speronalo ad almeno 9 m/s per tre volte.';}},
+ {t:'clean',txt:'Semina la polizia'},
+ {t:'say',who:'Don Aurelio',txt:'Pulito, come ti ho insegnato. Ma sappi che i Bellandi non erano gli unici: il Marchese Valdi ha pagato tutto. Domani lascia la città dal porto del lago, con i soldi di tutti. È l\'ultima corsa.'}]});
+
+// ---------- capitolo 18: l'ultima corsa ----------
+var PORT={x:340,z:0},PIEREND={x:392,z:0};
+var c18={ph:'go',boss:null,t:0};
+S.ext.finale={
+ begin:function(){c18.ph='go';c18.boss=null;c18.t=0;},
+ target:function(){if(c18.ph==='go')return{x:PORT.x,z:PORT.z,name:'PORTO DEL LAGO NERO',col:0x3bd1ff};
+  var b=c18.boss;if(b&&b.down<=0)return{x:b.x,z:b.z,red:true,name:'MARCHESE VALDI'};return null;},
+ text:function(){if(c18.ph==='go')return 'Vai al Porto del Lago Nero (est): puoi arrivare in auto, in barca o in elicottero';
+  var b=c18.boss,n=G.foesAlive('c18');return 'Elimina il Marchese Valdi sul molo (punto rosso) · uomini rimasti '+n;},
+ update:function(dt){
+  if(c18.ph==='go'){
+   if(Math.hypot(pl.x-PORT.x,pl.z-PORT.z)<95||Math.hypot(pl.x-PIEREND.x,pl.z-PIEREND.z)<110){
+    c18.ph='fight';var sp=G.traitorChoice==='spared';
+    c18.boss=G.spawnFoe({role:'boss',look:'boss',x:PIEREND.x-1,z:0,a:-Math.PI/2,hp:170,vip:true,armed:true,tag:'c18',group:'c18',name:'Marchese Valdi',callsCops:false,dmg:7,fire:0.8,acc:0.42,sweep:true});
+    G.spawnFoe({role:'guard',x:PIEREND.x-6,z:-1,a:-Math.PI/2,hp:80,tag:'c18',group:'c18',callsCops:false,sweep:true,name:'Guardia del Marchese',dmg:6});
+    G.spawnFoe({role:'guard',x:PIEREND.x-11,z:1,a:-Math.PI/2,hp:80,tag:'c18',group:'c18',callsCops:false,sweep:true,name:'Guardia del Marchese',dmg:6});
+    var land=[[326,-14],[326,14],[336,-22],[336,22],[346,-9],[346,9]],cnt=sp?3:6;
+    for(var i=0;i<cnt;i++){var q=land[i];G.spawnFoe({role:'thug',look:'thug',x:q[0],z:q[1],a:Math.PI/2*(i%2?1:-1),hp:60,tag:'c18',group:'c18',callsCops:false,sweep:true,name:'Sgherro del Marchese',patrol:i%2?[[q[0],q[1]],[q[0]+8,q[1]]]:null});}
+    G.msg(sp?'Gallo ha messo fuori uso metà della sorveglianza: hai meno uomini contro!':'Il porto è presidiato: tutti gli uomini del Marchese sono qui',5);
+    if(sp){pl.hp=100;}
+   }return;}
+  var b=c18.boss;if(!b){S.advance();return;}
+  if(b.down>0){pl.money+=10000;G.msg('Il Marchese Valdi è caduto: +$10000',4);if(G.sfx)G.sfx('cash');S.advance();}},
+ clean:function(){G.clearFoes('c18');c18.boss=null;}};
+// finale a schermo: due finali, a seconda della scelta su Gallo
+var END={
+ spared:{t:'FINALE · LA FAMIGLIA',l:['Il Marchese Valdi è finito, e con lui l\'ultima minaccia. Don Aurelio ti stringe la mano e ti presenta, per la prima volta, ai suoi uomini come uno di loro.','Gallo, perdonato, guida di nuovo la limousine. Dice che il perdono è un debito che non si estingue mai: e, mentre lo dice, ti porta in giro per la città senza mai alzare lo sguardo.','Le strade ora sono tue. Il garage ha tre dipendenti in più, Salvo ha smesso di sudare quando suona il telefono e Duchessa ha comprato un secondo elicottero.','La Famiglia è salva: e forse è la parte più difficile.']},
+ killed:{t:'FINALE · IL RISPETTO',l:['Il Marchese Valdi è finito, e con lui l\'ultima minaccia. Don Aurelio ti porge un sigaro e non ti guarda: quando uno come te chiude un conto, sa farlo da solo.','Gallo non c\'è più. Nessuno ne parla, ma tutti sanno chi ha fatto la scelta. Il rispetto in città si misura così: nei silenzi quando entri.','Hai una villa in collina, un garage pieno di auto che non ti servono e un elicottero con il tuo nome sulla fiancata.','Ma di notte, quando la città tace, c\'è sempre qualcuno che ti guarda dall\'ombra.']}};
+var endEl=document.createElement('div');
+endEl.style.cssText='position:fixed;inset:0;z-index:16;background:#07060a;color:#fff;font-family:Georgia,serif;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;overflow:auto';
+endEl.innerHTML='<div style="max-width:520px;text-align:center"><div style="font-size:13px;letter-spacing:4px;color:#d9a838">ASFALTO ROVENTE</div><div id="endT" style="font-size:28px;font-weight:bold;margin:12px 0 18px;color:#ffd23b"></div><div id="endL" style="font-size:16px;line-height:1.55;text-align:left"></div><div style="margin-top:22px;font-size:13px;color:#aaa">Grazie per aver giocato.</div><button id="endB" style="margin-top:18px;padding:14px 28px;border-radius:12px;border:0;background:#ffd23b;color:#111;font:bold 17px sans-serif">Continua a giocare</button></div>';
+document.body.appendChild(endEl);
+S.ext.ending={
+ begin:function(){var e=END[G.traitorChoice==='spared'?'spared':'killed'];
+  document.getElementById('endT').textContent=e.t;
+  document.getElementById('endL').innerHTML=e.l.map(function(p){var d=document.createElement('p');d.textContent=p;return d.outerHTML;}).join('');
+  G.modal=true;endEl.style.display='flex';
+  document.getElementById('endB').onclick=function(){endEl.style.display='none';G.modal=false;S.advance();};},
+ update:function(){},
+ text:function(){return 'Fine';},
+ clean:function(){endEl.style.display='none';}};
+G.STORY.push({title:'L\'ultima corsa',retry:0,brief:[
+ 'Il Marchese Valdi ha pagato i Bellandi, comprato il traditore e rubato i soldi di tre famiglie. Domani si imbarca dal Porto del Lago Nero con tutto il bottino. Non deve partire.',
+ 'Ha le sue guardie sul molo e a terra, e un capo che non ha mai perso una partita. Hai tutto quello che ti serve: pistola silenziata, fucile di precisione, auto, barca, elicottero.',
+ 'Il porto è a est, oltre il cancello. Puoi arrivare in auto lungo la strada del lago, dall\'acqua con una barca, o dall\'alto con l\'elicottero dell\'eliporto. Come arrivi è affar tuo.',
+ 'Se hai perdonato Gallo, ti ha già dato una mano. Se no, dovrai fare da solo. In ogni caso: questa è l\'ultima corsa.'],
+ steps:[
+ {t:'finale',txt:'Ferma il Marchese Valdi',hint:function(where,t,K){return 'Il Porto del Lago Nero è a est, oltre il cancello della città. Il Marchese è sul molo (punto rosso): le guardie a terra ti vedono arrivare, quindi o fai piazza pulita o ti avvicini dall\'acqua. Usa il fucile di precisione con Z se vuoi colpirlo da lontano.';}},
+ {t:'clean',txt:'Sparisci e semina la polizia'},
+ {t:'ending'}]});
 })();
 
 (function(){

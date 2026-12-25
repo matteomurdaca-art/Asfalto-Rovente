@@ -208,7 +208,7 @@ G.extraLoad=function(s){var p=G.pl;
  G.applyOutfit();G.refreshWeaponMesh();
  if(s.story){S.idx=Math.min(s.story.idx||0,CH.length);S.done=!!s.story.done;S.active=false;if(S.done&&(s.story.idx||0)<CH.length){S.done=false;S.idx=s.story.idx;}}};
 G.resetProgress=function(){var p=G.pl;cleanup();S.idx=0;S.done=false;S.active=false;S.cur=null;S.step=-1;
- p.weapons={mazza:false,pistola:false,fucile:false,silenziata:false};p.ammo={pistola:0,fucile:0,silenziata:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
+ p.weapons={mazza:false,pistola:false,fucile:false,silenziata:false,cecchino:false};p.ammo={pistola:0,fucile:0,silenziata:0,cecchino:0};p.weapon='pugni';p.outfit=0;p.owned=[0];G.rob=null;
  G.applyOutfit();G.refreshWeaponMesh();for(var i=0;i<G.pois.length;i++)G.pois[i].cool=0;G.closeModal();};
 S.advance=advance;S.fail=fail; // usati dai passi aggiunti da altri moduli (S.ext)
 G.resumeStoryAfterLoad=function(){if(!S.active&&!S.done&&S.idx>0){startChapter(S.idx);}};

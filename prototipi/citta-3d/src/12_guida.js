@@ -60,7 +60,7 @@ function K(k){var c=G.coarse;
  if(k==='Escendi')return c?'il tasto «Scendi»':'il tasto E';
  if(k==='atk')return c?'il grande tasto rosso':'Spazio';
  if(k==='arma')return c?'il tasto «Arma»':'Q';return k;}
-var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza',silenziata:'la pistola silenziata'};
+var WN={pistola:'la pistola',fucile:'il fucile a pompa',mazza:'la mazza',silenziata:'la pistola silenziata',cecchino:'il fucile di precisione'};
 function seeIt(t){return ' Sulla minimappa segui la linea tratteggiata; in città la colonna di luce e la freccia con il nome ti mostrano dove andare.';}
 function hintText(){
  var pl=G.pl,st=S.cur,t=tgt(),car=pl.mode==='car';

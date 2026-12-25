@@ -41,6 +41,10 @@
 - [x] Elicottero: decollo, quota (R/F o tasti Su/Giù a destra), atterraggio anche sui tetti, camera che segue virate e salita/discesa
 - [x] Capitolo 12 "Le ali di Duchessa": anelli in quota, atterraggio all'eliporto, consegna alla cascina
 - [x] Capitolo 13 "Il casinò": pista a sbalzo sulla torre, caveau, elicottero della polizia che spara
+- [x] Fucile di precisione con mirino/zoom (tasto Z o pulsante Mirino), in vendita all'armeria
+- [x] Auto rivali che inseguono, speronano e sparano; difesa a ondate; assalto alla villa
+- [x] Capitoli 14-15: "Il testimone" (scorta in limousine) e "Guerra tra famiglie"
+- [x] Capitoli 16-18: "Il secondo contratto" (cecchino), "Il traditore" (indagine, inseguimento, scelta), "L'ultima corsa" (finale al porto, due finali)
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 

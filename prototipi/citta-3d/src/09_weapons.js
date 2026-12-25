@@ -1,10 +1,10 @@
 // Armi: pugni, mazza, pistola, fucile a pompa
 (function(){
 var pl=G.pl;
-pl.weapons={mazza:false,pistola:false,fucile:false,silenziata:false};pl.ammo={pistola:0,fucile:0,silenziata:0};pl.weapon='pugni';pl.atkT=0;
-var ORDER=['pugni','mazza','pistola','silenziata','fucile'];
-var NAMES={pugni:'Pugni',mazza:'Mazza',pistola:'Pistola',fucile:'Fucile a pompa',silenziata:'Pistola silenziata'};
-var CFG={pistola:{range:55,cd:0.32,dmg:34,rays:1,spread:0.02,cone:0.3},fucile:{range:24,cd:0.9,dmg:36,rays:5,spread:0.13,cone:0.4},silenziata:{range:40,cd:0.5,dmg:34,rays:1,spread:0.012,cone:0.28,silent:true}};
+pl.weapons={mazza:false,pistola:false,fucile:false,silenziata:false,cecchino:false};pl.ammo={pistola:0,fucile:0,silenziata:0,cecchino:0};pl.weapon='pugni';pl.atkT=0;
+var ORDER=['pugni','mazza','pistola','silenziata','fucile','cecchino'];
+var NAMES={pugni:'Pugni',mazza:'Mazza',pistola:'Pistola',fucile:'Fucile a pompa',silenziata:'Pistola silenziata',cecchino:'Fucile di precisione'};
+var CFG={pistola:{range:55,cd:0.32,dmg:34,rays:1,spread:0.02,cone:0.3},fucile:{range:24,cd:0.9,dmg:36,rays:5,spread:0.13,cone:0.4},silenziata:{range:40,cd:0.5,dmg:34,rays:1,spread:0.012,cone:0.28,silent:true},cecchino:{range:170,cd:1.3,dmg:100,rays:1,spread:0.003,cone:0.045}};
 G.weaponLabel=function(){var w=pl.weapon;return NAMES[w]+(CFG[w]?' · '+(pl.ammo[w]||0):'');};
 G.refreshWeaponMesh=function(){
  var arm=pl.model.armR,old=arm.children.filter(function(c){return c.userData.wpn;});old.forEach(function(c){arm.remove(c);});
@@ -12,6 +12,7 @@ G.refreshWeaponMesh=function(){
  if(w==='pistola'||w==='silenziata'){m=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.32),mat(0x1b1b1f));m.position.set(0,-.62,.12);
   if(w==='silenziata'){var sp=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.22,8),mat(0x0b0b0d));sp.rotation.x=Math.PI/2;sp.position.set(0,.025,.26);m.add(sp);}}
  else if(w==='fucile'){m=new THREE.Mesh(new THREE.BoxGeometry(.1,.12,1.0),mat(0x2a2a2f));m.position.set(0,-.62,.4);}
+ else if(w==='cecchino'){m=new THREE.Mesh(new THREE.BoxGeometry(.08,.1,1.45),mat(0x20262b));m.position.set(0,-.62,.55);var sc=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.32,8),mat(0x0b0b0d));sc.rotation.x=Math.PI/2;sc.position.set(0,.09,.1);m.add(sc);}
  else if(w==='mazza'){m=new THREE.Mesh(new THREE.BoxGeometry(.09,.95,.09),mat(0x8b5a2b));m.position.set(0,-.45,.1);m.rotation.x=-.5;}
  if(m){m.userData.wpn=1;arm.add(m);}};
 G.selectWeapon=function(n){if(n!=='pugni'&&!pl.weapons[n])return;pl.weapon=n;G.refreshWeaponMesh();G.msg(NAMES[n],1.2);};
@@ -77,7 +78,7 @@ var copT=0;
 G.updateWeapons=function(dt){
  if(pl.atkT>0)pl.atkT-=dt;
  if(G.tracers){for(var i=G.tracers.length-1;i>=0;i--){var l=G.tracers[i];l.userData.life-=dt;if(l.userData.life<=0){G.scene.remove(l);l.geometry.dispose();G.tracers.splice(i,1);}}}
- if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
+ if(pl.mode==='foot'&&(pl.weapon==='pistola'||pl.weapon==='silenziata'||pl.weapon==='fucile'||pl.weapon==='cecchino')&&pl.punchT<=0)pl.model.armR.rotation.x=-1.45;
  // la polizia spara se sei molto ricercato
  if(pl.wanted>=3){for(var k=0;k<G.cars.length;k++){var c=G.cars[k];if(!c.police||!c.chase||c.dead)continue;
   var d=Math.hypot(c.x-pl.x,c.z-pl.z);if(d>38||d<4)continue;if(pl.car&&pl.car.heli&&pl.car.alt>14)continue;c.shootT=(c.shootT||Math.random())-dt;

@@ -456,7 +456,7 @@ function grab(){var S=IN;if(!S||S.grabT>0||!canLoot())return;S.grabT=1.3;setLoot
 // ---------- combattimento ----------
 function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone'||f.st==='shop')return;
  // il reattivo para qualche colpo dato a mani nude o con la mazza
- if(f.st==='fight'&&f.wind<=0&&f.stun<=0&&pl.weapon!=='pistola'&&pl.weapon!=='fucile'&&pl.weapon!=='silenziata'&&Math.random()<(pl.weapon==='pugni'?.35:.2)){say('Parato!',true,.8);G.sfx&&G.sfx('hit');return;}
+ if(f.st==='fight'&&f.wind<=0&&f.stun<=0&&pl.weapon!=='pistola'&&pl.weapon!=='fucile'&&pl.weapon!=='silenziata'&&pl.weapon!=='cecchino'&&Math.random()<(pl.weapon==='pugni'?.35:.2)){say('Parato!',true,.8);G.sfx&&G.sfx('hit');return;}
  f.hp-=dmg;S.fought=true;if(f.wind<=0||Math.random()<.4){f.stun=.3;f.wind=0;f.atk=Math.min(f.atk,.35);}G.sfx&&G.sfx('hit');
  if(f.st!=='fight'&&f.hp>0){ // chi viene colpito senza motivo reagisce comunque o scappa
   if(f.tipo==='reattivo'||f.st==='idle'){f.tipo='reattivo';startFight();}}
@@ -464,7 +464,7 @@ function foeHit(dmg){var S=IN,f=S.foe;if(f.st==='down'||f.st==='gone'||f.st==='s
 function startFight(){var S=IN,f=S.foe;if(f.st==='fight')return;f.st='fight';f.atk=.6;if(f.club)f.club.visible=true;
  foeUI.style.display='block';foeUI.firstChild.textContent=f.who;say(rnd(LINES.reattivo),true,2.2);}
 function inAttack(){
- var S=IN;if(!S||S.dead||pl.atkT>0||pl.punchT>0||S.grabT>0)return;var f=S.foe,w=pl.weapon,gun=w==='pistola'||w==='fucile'||w==='silenziata';
+ var S=IN;if(!S||S.dead||pl.atkT>0||pl.punchT>0||S.grabT>0)return;var f=S.foe,w=pl.weapon,gun=w==='pistola'||w==='fucile'||w==='silenziata'||w==='cecchino';
  if(gun&&!(pl.ammo[w]>0)){G.msg('Senza munizioni!',1.5);return;}
  var dx=f.x-S.x,dz=f.z-S.z,d=Math.hypot(dx,dz),ang=Math.atan2(dx,dz),off=Math.abs(G.wrap(ang-S.a));
  // si gira da solo verso il cassiere se è davanti
@@ -498,7 +498,7 @@ G.updateInterior=function(dt){
  var nx=S.x+S.vx*dt,nz=S.z+S.vz*dt;if(!rm.hit(nx,S.z,.35)&&!near(nx,S.z))S.x=nx;if(!rm.hit(S.x,nz,.35)&&!near(S.x,nz))S.z=nz;
  spd=Math.hypot(S.vx,S.vz);if(spd>.4)S.a+=G.wrap(Math.atan2(S.vx,S.vz)-S.a)*Math.min(1,dt*12);
  m.g.position.set(S.x,0,S.z);m.g.rotation.y=S.a;G.animPerson(m,spd,dt,pl.punchT);
- if((pl.weapon==='pistola'||pl.weapon==='fucile'||pl.weapon==='silenziata')&&pl.punchT<=0)m.armR.rotation.x=-1.45;
+ if((pl.weapon==='pistola'||pl.weapon==='fucile'||pl.weapon==='silenziata'||pl.weapon==='cecchino')&&pl.punchT<=0)m.armR.rotation.x=-1.45;
  if(S.grabT>0){S.grabT-=dt;m.armL.rotation.x=-1.2+Math.sin(G.t*18)*.3;m.armR.rotation.x=-1.2-Math.sin(G.t*18)*.3;S.a+=G.wrap(Math.PI-S.a)*Math.min(1,dt*10);
   if(S.grabT<=0){var r=ROB[S.type]||ROB.market,amt=Math.round(G.rrand(r.min,r.max)/10)*10;S.loot=amt;S.taken=true;pl.money+=amt;
    rm.drawer.children.forEach(function(c,i){if(i>0)c.visible=false;});G.sfx&&G.sfx('hit');
