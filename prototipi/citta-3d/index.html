@@ -146,7 +146,7 @@ button{font-size:16px;padding:9px 14px;border:0;border-radius:8px;background:#e6
 <div id="menu" class="main"><div class="kick" id="mKick">★ Città · Mafia · Motori ★</div><h1 id="mTitle" class="big" style="margin:0"><span>Asfalto</span><span class="b2">Rovente</span></h1><div class="road" id="mRoad"></div><div id="mSub" style="max-width:420px"></div>
 <button id="bCont">Continua</button><button id="bNew">Nuova partita</button><button id="bResume">Riprendi</button><button id="bExit">Esci (salva)</button>
 <button id="bHelp">Come si gioca</button><button id="bSndM">Audio</button>
-<div id="mVer" style="font-size:11px;opacity:.55">Versione 25/12 09:04</div>
+<div id="mVer" style="font-size:11px;opacity:.55">Versione 26/12 18:27</div>
 <div id="mHelp">Tastiera: WASD o frecce = muoviti / guida · Maiusc = corri · E = entra nei negozi, sali o scendi dai veicoli · Spazio = colpisci/spara (a piedi) o freno a mano (in veicolo) · Q = cambia arma · trascina il mouse = gira la camera · Esc = pausa · H = suggerimento.<br>Touch: joystick in basso a sinistra, trascina a destra per la camera, pulsanti in basso a destra (si illuminano quando li premi).<br>Il luogo da raggiungere ha il nome e una freccia sullo schermo e una linea tratteggiata sulla minimappa. Il tasto &#128161; Suggerimento (2 volte per livello) ti dice cosa fare adesso.<br>Storia: vai al BAR SCIARRA, dove il boss Don Aurelio ti spiega il lavoro di ogni livello. Negozi: cerchi colorati con insegna (abiti, armeria, cinque market da rapinare). Se spari, colpisci o rubi veicoli, la polizia ti insegue.</div></div>
 <div id="dlg"><div class="card"><div id="dlgWho"></div><div id="dlgTxt"></div><button id="dlgBtn">Avanti &#9654;</button></div></div>
 <div id="shop"><div class="card"><h2 id="shopTitle" style="margin:0 0 4px"></h2><div id="shopMoney"></div><div id="shopList"></div><button id="shopClose" style="margin-top:8px;background:#555">Chiudi</button></div></div>
@@ -2870,7 +2870,7 @@ function frame(t){
 var SPEED=40; // caratteri al secondo
 function cur(){return B.lines[B.i]||'';}
 function render(){
- var txt=cur();$('briefTxt').textContent=txt.slice(0,Math.floor(B.shown));
+ var txt=cur();if(B._v!==B.i||B._vo!==B.openT){B._v=B.i;B._vo=B.openT;if(G.voice&&(!B.who||/Aurelio/.test(B.who)))G.voice(txt);}$('briefTxt').textContent=txt.slice(0,Math.floor(B.shown));
  var done=B.shown>=txt.length,last=B.i>=B.lines.length-1;
  $('briefBtn').textContent=!done?'Salta \u25B6\u25B6':last?(B.accept||'Accetta il lavoro'):'Avanti \u25B6';
  $('briefBtn').classList.toggle('go',done&&last);
@@ -2887,7 +2887,7 @@ function next(){
  if(B.shown<txt.length){B.shown=txt.length;render();return;}
  if(B.i<B.lines.length-1){B.i++;B.shown=0;render();return;}
  close();}
-function close(){B.open=false;cancelAnimationFrame(B.raf);$('brief').style.display='none';G.modal=false;var cb=B.cb;B.cb=null;if(cb)cb();}
+function close(){if(G.voiceStop)G.voiceStop();B.open=false;cancelAnimationFrame(B.raf);$('brief').style.display='none';G.modal=false;var cb=B.cb;B.cb=null;if(cb)cb();}
 G.showBrief=function(o,cb){
  B.lines=o.lines.map(function(s){return G.gtxt?G.gtxt(s):s;});B.i=0;B.shown=0;B.cb=cb;B.accept=o.accept;
  $('briefLvl').textContent=o.level||'';$('briefTitle').textContent=o.title||'';$('briefWhoN').textContent=o.who||'Don Aurelio Ferrante';
@@ -3423,7 +3423,7 @@ var pl=G.pl,IN=null;G.inside=null;
 var ROB={market:{min:150,max:400,w:2},gioielleria:{min:600,max:1000,w:3},banca:{min:2500,max:4000,w:4},farmacia:{min:250,max:550,w:2},tabacchi:{min:180,max:420,w:2},alimentari:{min:120,max:350,w:2}};
 G.ROB=ROB;
 // probabilità dei caratteri [remissivo, scappa, reattivo]
-var ODDS={market:[.45,.3,.25],gioielleria:[.35,.3,.35],banca:[.3,.2,.5],farmacia:[.5,.3,.2],tabacchi:[.4,.25,.35],alimentari:[.45,.3,.25]};
+var ODDS={market:[.2,.25,.55],gioielleria:[.15,.25,.6],banca:[.1,.15,.75],farmacia:[.25,.3,.45],tabacchi:[.2,.25,.55],alimentari:[.2,.25,.55]};
 var FOE={market:{hp:130,dmg:10,who:'Il cassiere'},gioielleria:{hp:140,dmg:12,who:'Il gioielliere'},banca:{hp:170,dmg:16,who:'La guardia'},farmacia:{hp:120,dmg:9,who:'Il farmacista'},tabacchi:{hp:140,dmg:11,who:'Il tabaccaio'},alimentari:{hp:120,dmg:10,who:'Il negoziante'}};
 var PDMG={pugni:22,mazza:40,pistola:48,fucile:95};
 var LINES={
@@ -3826,7 +3826,7 @@ G.enterLocale=function(p){
   var pm=G.makePerson(look),wrap=new THREE.Group();wrap.add(pm.g);rm.sc.add(wrap);
   var foe={p:pm,g:wrap,x:d.reg.x,z:c.z0-.85,a:0,tipo:p.cassiere,st:'idle',hp:(FOE[type]||FOE.market).hp,max:(FOE[type]||FOE.market).hp,
    dmg:(FOE[type]||FOE.market).dmg,who:(FOE[type]||FOE.market).who,t:0,atk:0,wind:0,stun:0,pT:0,fall:0,said:0};
-  if(p.cassiere==='reattivo'&&(type==='banca'||type==='market'||type==='tabacchi')){
+  if(p.cassiere==='reattivo'&&type!=='armeria'){
    var w=new THREE.Mesh(new THREE.BoxGeometry(.08,type==='banca'?.6:.9,.08),lam({color:type==='banca'?0x111111:0x8b5a2b}));w.position.set(0,-.45,.1);w.rotation.x=-.5;w.visible=false;pm.armR.add(w);foe.club=w;}
   // il protagonista entra nella stanza
   G.scene.remove(pl.model.g);rm.sc.add(pl.model.g);
@@ -3890,7 +3890,9 @@ var fl=null;function flash(){var S=IN;if(!fl){fl=new THREE.PointLight(0xffd27a,3
 var bubT=0;
 function say(t,red,s){if(!t){bub.style.display='none';bubT=0;return;}bub.textContent=t;bub.classList.toggle('r',!!red);bub.style.display='block';bubT=s||2.5;}
 function reveal(){var S=IN,f=S.foe;if(f.st!=='idle')return;
- if(f.tipo==='remissivo'){f.st='surrender';say(rnd(LINES.remissivo),false,3);G.msg(f.who+' si arrende: prendi la refurtiva dalla cassa',3);}
+ if(f.tipo==='remissivo'){f.st='surrender';say(rnd(LINES.remissivo),false,3);
+  if(Math.random()<0.4){S.alarm=true;G.msg(f.who+' si arrende, ma ha premuto il pulsante antirapina! Fai in fretta',3.5);}
+  else G.msg(f.who+' si arrende: prendi la refurtiva dalla cassa',3);}
  else if(f.tipo==='scappa'){f.st='flee';f.t=0;S.alarm=true;say(rnd(LINES.scappa),false,2.2);G.msg(f.who+' scappa dal retro! Svelto, prendi la cassa',3);}
  else startFight();}
 
@@ -5966,6 +5968,38 @@ G.STORY.push({title:'L\'ultima corsa',retry:0,brief:[
  {t:'finale',txt:'Ferma il Marchese Valdi',hint:function(where,t,K){return 'Il Porto del Lago Nero è a est, oltre il cancello della città. Il Marchese è sul molo (punto rosso): le guardie a terra ti vedono arrivare, quindi o fai piazza pulita o ti avvicini dall\'acqua. Usa il fucile di precisione con Z se vuoi colpirlo da lontano.';}},
  {t:'clean',txt:'Sparisci e semina la polizia'},
  {t:'ending'}]});
+})();
+
+// Voce del Padrino (Don Aurelio): sintesi vocale italiana, bassa e lenta. Gratis: usa la voce del dispositivo.
+(function(){
+var SS=window.speechSynthesis,ok=!!(SS&&window.SpeechSynthesisUtterance);
+var on=true;try{on=localStorage.getItem('ar_voce')!=='0';}catch(e){}
+var voice=null;
+function pick(){
+ if(!ok)return;var vs=SS.getVoices()||[];if(!vs.length)return;
+ var it=vs.filter(function(v){return /^it/i.test(v.lang);});
+ voice=it.filter(function(v){return /luca|cosimo|diego|marco|male|uomo|giorgio/i.test(v.name);})[0]||it[0]||null;}
+if(ok){pick();if(SS.onvoiceschanged!==undefined)SS.onvoiceschanged=pick;}
+G.voiceStop=function(){if(ok){try{SS.cancel();}catch(e){}}};
+G.voice=function(txt){
+ if(!ok||!on||!txt)return;
+ try{SS.cancel();
+  var t=String(G.gtxt?G.gtxt(txt):txt).replace(/[\u{1F300}-\u{1FAFF}]/gu,'').replace(/\s+/g,' ');
+  var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';if(!voice)pick();if(voice)u.voice=voice;
+  u.pitch=0.35;u.rate=0.8;u.volume=1;SS.speak(u);}catch(e){}};
+// dialoghi di Don Aurelio
+var _say=G.say;G.say=function(who,txt,cb){if(/Aurelio/.test(who||''))G.voice(txt);else G.voiceStop();return _say.apply(this,arguments);};
+// ferma la voce quando il dialogo o il briefing si chiudono
+var dlg=document.getElementById('dlg'),brf=document.getElementById('brief');
+var _um=G.updateMission;G.updateMission=function(){
+ if(ok&&SS.speaking&&dlg&&brf&&dlg.style.display==='none'&&brf.style.display==='none')G.voiceStop();
+ return _um.apply(this,arguments);};
+// pulsante nella barra in alto
+var tb=document.getElementById('topbtn');
+if(tb&&ok){var b=document.createElement('button');b.id='bVoce';b.title='Voce del Padrino';
+ var ref=function(){b.textContent=on?'\uD83D\uDDE3':'\uD83E\uDD10';b.style.opacity=on?1:.6;};ref();
+ b.addEventListener('click',function(e){e.stopPropagation();on=!on;try{localStorage.setItem('ar_voce',on?'1':'0');}catch(x){}if(!on)G.voiceStop();ref();});
+ tb.insertBefore(b,tb.firstChild);}
 })();
 
 (function(){

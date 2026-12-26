@@ -45,6 +45,7 @@
 - [x] Auto rivali che inseguono, speronano e sparano; difesa a ondate; assalto alla villa
 - [x] Capitoli 14-15: "Il testimone" (scorta in limousine) e "Guerra tra famiglie"
 - [x] Capitoli 16-18: "Il secondo contratto" (cecchino), "Il traditore" (indagine, inseguimento, scelta), "L'ultima corsa" (finale al porto, due finali)
+- [x] Voce del Padrino (sintesi vocale bassa e lenta, tasto per disattivarla) e negozianti più reattivi alle rapine (più reattivi, più allarmi)
 - [ ] Meccanica delle rapine ai market da definire (per ora: arma in mano, E nel cerchio, resti qualche secondo)
 - [ ] Altre missioni, nemici a piedi, più armi e veicoli, suoni migliori
 

@@ -346,7 +346,7 @@ function frame(t){
 var SPEED=40; // caratteri al secondo
 function cur(){return B.lines[B.i]||'';}
 function render(){
- var txt=cur();$('briefTxt').textContent=txt.slice(0,Math.floor(B.shown));
+ var txt=cur();if(B._v!==B.i||B._vo!==B.openT){B._v=B.i;B._vo=B.openT;if(G.voice&&(!B.who||/Aurelio/.test(B.who)))G.voice(txt);}$('briefTxt').textContent=txt.slice(0,Math.floor(B.shown));
  var done=B.shown>=txt.length,last=B.i>=B.lines.length-1;
  $('briefBtn').textContent=!done?'Salta \u25B6\u25B6':last?(B.accept||'Accetta il lavoro'):'Avanti \u25B6';
  $('briefBtn').classList.toggle('go',done&&last);
@@ -363,7 +363,7 @@ function next(){
  if(B.shown<txt.length){B.shown=txt.length;render();return;}
  if(B.i<B.lines.length-1){B.i++;B.shown=0;render();return;}
  close();}
-function close(){B.open=false;cancelAnimationFrame(B.raf);$('brief').style.display='none';G.modal=false;var cb=B.cb;B.cb=null;if(cb)cb();}
+function close(){if(G.voiceStop)G.voiceStop();B.open=false;cancelAnimationFrame(B.raf);$('brief').style.display='none';G.modal=false;var cb=B.cb;B.cb=null;if(cb)cb();}
 G.showBrief=function(o,cb){
  B.lines=o.lines.map(function(s){return G.gtxt?G.gtxt(s):s;});B.i=0;B.shown=0;B.cb=cb;B.accept=o.accept;
  $('briefLvl').textContent=o.level||'';$('briefTitle').textContent=o.title||'';$('briefWhoN').textContent=o.who||'Don Aurelio Ferrante';

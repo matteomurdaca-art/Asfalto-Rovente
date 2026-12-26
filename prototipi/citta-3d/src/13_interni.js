@@ -11,7 +11,7 @@ var pl=G.pl,IN=null;G.inside=null;
 var ROB={market:{min:150,max:400,w:2},gioielleria:{min:600,max:1000,w:3},banca:{min:2500,max:4000,w:4},farmacia:{min:250,max:550,w:2},tabacchi:{min:180,max:420,w:2},alimentari:{min:120,max:350,w:2}};
 G.ROB=ROB;
 // probabilità dei caratteri [remissivo, scappa, reattivo]
-var ODDS={market:[.45,.3,.25],gioielleria:[.35,.3,.35],banca:[.3,.2,.5],farmacia:[.5,.3,.2],tabacchi:[.4,.25,.35],alimentari:[.45,.3,.25]};
+var ODDS={market:[.2,.25,.55],gioielleria:[.15,.25,.6],banca:[.1,.15,.75],farmacia:[.25,.3,.45],tabacchi:[.2,.25,.55],alimentari:[.2,.25,.55]};
 var FOE={market:{hp:130,dmg:10,who:'Il cassiere'},gioielleria:{hp:140,dmg:12,who:'Il gioielliere'},banca:{hp:170,dmg:16,who:'La guardia'},farmacia:{hp:120,dmg:9,who:'Il farmacista'},tabacchi:{hp:140,dmg:11,who:'Il tabaccaio'},alimentari:{hp:120,dmg:10,who:'Il negoziante'}};
 var PDMG={pugni:22,mazza:40,pistola:48,fucile:95};
 var LINES={
@@ -414,7 +414,7 @@ G.enterLocale=function(p){
   var pm=G.makePerson(look),wrap=new THREE.Group();wrap.add(pm.g);rm.sc.add(wrap);
   var foe={p:pm,g:wrap,x:d.reg.x,z:c.z0-.85,a:0,tipo:p.cassiere,st:'idle',hp:(FOE[type]||FOE.market).hp,max:(FOE[type]||FOE.market).hp,
    dmg:(FOE[type]||FOE.market).dmg,who:(FOE[type]||FOE.market).who,t:0,atk:0,wind:0,stun:0,pT:0,fall:0,said:0};
-  if(p.cassiere==='reattivo'&&(type==='banca'||type==='market'||type==='tabacchi')){
+  if(p.cassiere==='reattivo'&&type!=='armeria'){
    var w=new THREE.Mesh(new THREE.BoxGeometry(.08,type==='banca'?.6:.9,.08),lam({color:type==='banca'?0x111111:0x8b5a2b}));w.position.set(0,-.45,.1);w.rotation.x=-.5;w.visible=false;pm.armR.add(w);foe.club=w;}
   // il protagonista entra nella stanza
   G.scene.remove(pl.model.g);rm.sc.add(pl.model.g);
@@ -478,7 +478,9 @@ var fl=null;function flash(){var S=IN;if(!fl){fl=new THREE.PointLight(0xffd27a,3
 var bubT=0;
 function say(t,red,s){if(!t){bub.style.display='none';bubT=0;return;}bub.textContent=t;bub.classList.toggle('r',!!red);bub.style.display='block';bubT=s||2.5;}
 function reveal(){var S=IN,f=S.foe;if(f.st!=='idle')return;
- if(f.tipo==='remissivo'){f.st='surrender';say(rnd(LINES.remissivo),false,3);G.msg(f.who+' si arrende: prendi la refurtiva dalla cassa',3);}
+ if(f.tipo==='remissivo'){f.st='surrender';say(rnd(LINES.remissivo),false,3);
+  if(Math.random()<0.4){S.alarm=true;G.msg(f.who+' si arrende, ma ha premuto il pulsante antirapina! Fai in fretta',3.5);}
+  else G.msg(f.who+' si arrende: prendi la refurtiva dalla cassa',3);}
  else if(f.tipo==='scappa'){f.st='flee';f.t=0;S.alarm=true;say(rnd(LINES.scappa),false,2.2);G.msg(f.who+' scappa dal retro! Svelto, prendi la cassa',3);}
  else startFight();}
 
